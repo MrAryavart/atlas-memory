@@ -122,6 +122,17 @@ CREATE TABLE IF NOT EXISTS atom_feedback (
   last_at      TEXT
 );
 
+-- Evidence table: every independent source that supports an atom. A dedup
+-- merge does NOT throw the incoming provenance away — it is recorded here so
+-- one canonical claim can carry many supporting sources.
+CREATE TABLE IF NOT EXISTS atom_sources (
+  atom_id    TEXT NOT NULL,
+  source_ref TEXT NOT NULL,
+  first_seen TEXT NOT NULL,
+  last_seen  TEXT NOT NULL,
+  PRIMARY KEY (atom_id, source_ref)
+);
+
 -- ATLAS Wiki (Phase 12): pages are rendered views over atoms, shared by
 -- agents and humans. Prose lives here; facts are atoms tagged wiki:<slug>.
 CREATE TABLE IF NOT EXISTS wiki_pages (
@@ -179,6 +190,7 @@ END;
 
 VALID_KINDS = {"preference", "fact", "identity", "decision", "metric", "lesson", "entity", "task", "event"}
 VALID_VERACITY = {"stated", "tool", "inferred", "imported"}
+VERACITY_RANK = {"stated": 4, "tool": 3, "imported": 2, "inferred": 1}
 
 # --- dedup guard: semantic similarity is NOT factual equivalence --------------
 # High cosine similarity can pair two claims that are NOT duplicates: a current
@@ -306,6 +318,13 @@ class AtlasStore:
         if "merged_into" not in cols:
             conn.execute("ALTER TABLE atoms ADD COLUMN merged_into TEXT")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_atoms_merged_into ON atoms(merged_into)")
+        # Backfill the evidence table for stores created before it existed.
+        n_src = conn.execute("SELECT COUNT(*) AS c FROM atom_sources").fetchone()["c"]
+        if n_src == 0:
+            conn.execute(
+                "INSERT OR IGNORE INTO atom_sources (atom_id, source_ref, first_seen, last_seen) "
+                "SELECT id, source_ref, created_at, updated_at FROM atoms"
+            )
 
     def close(self) -> None:
         conn = getattr(self._local, "conn", None)
@@ -435,12 +454,27 @@ class AtlasStore:
                 # lose information — write the new atom instead.
                 existing = None
             if existing is not None:
+                # Merge without losing evidence: union tags, keep the stronger
+                # veracity and the higher confidence, and record the incoming
+                # source in atom_sources so one claim can carry many sources.
+                merged_tags = json.loads(existing["tags"] or "[]")
+                for t in tags or []:
+                    if t not in merged_tags:
+                        merged_tags.append(t)
+                merged_veracity = (
+                    veracity
+                    if VERACITY_RANK.get(veracity, 0) > VERACITY_RANK.get(existing["veracity"], 0)
+                    else existing["veracity"]
+                )
+                merged_confidence = max(float(existing["confidence"] or 0), float(confidence))
                 self.conn.execute(
                     "UPDATE atoms SET importance = MAX(importance, ?), updated_at = ?, "
-                    "pinned = MAX(pinned, ?), "
-                    "supersedes = COALESCE(?, supersedes) WHERE id = ?",
-                    (importance, now, int(pinned), supersedes, existing["id"]),
+                    "pinned = MAX(pinned, ?), supersedes = COALESCE(?, supersedes), "
+                    "tags = ?, veracity = ?, confidence = ? WHERE id = ?",
+                    (importance, now, int(pinned), supersedes, json.dumps(merged_tags),
+                     merged_veracity, merged_confidence, existing["id"]),
                 )
+                self._record_source(existing["id"], source_ref, now)
                 self.conn.commit()
                 row = self.get_by_id(existing["id"])
                 row["deduped"] = True
@@ -465,6 +499,7 @@ class AtlasStore:
             "INSERT OR REPLACE INTO atom_embeddings(atom_id, embedding) VALUES (?, ?)",
             (atom_id, json.dumps(embedding)),
         )
+        self._record_source(atom_id, source_ref, now)
         self.conn.commit()
         with self._lock:
             self._vec_rows[atom_id] = embedding
@@ -509,6 +544,27 @@ class AtlasStore:
         if row is None:
             return {}
         return dict(row)
+
+    def _record_source(self, atom_id: str, source_ref: str, now: str) -> None:
+        """Record independent evidence for an atom (does not overwrite old rows)."""
+        if not source_ref:
+            return
+        self.conn.execute(
+            "INSERT INTO atom_sources (atom_id, source_ref, first_seen, last_seen) VALUES (?,?,?,?) "
+            "ON CONFLICT(atom_id, source_ref) DO UPDATE SET last_seen=excluded.last_seen",
+            (atom_id, source_ref, now, now),
+        )
+
+    def get_sources(self, atom_id: str) -> List[Dict[str, Any]]:
+        """All sources supporting an atom (primary + every merged duplicate's source)."""
+        return [
+            dict(r)
+            for r in self.conn.execute(
+                "SELECT atom_id, source_ref, first_seen, last_seen FROM atom_sources "
+                "WHERE atom_id=? ORDER BY first_seen",
+                (atom_id,),
+            )
+        ]
 
     def _rowid_of(self, atom_id: str) -> int:
         return self.conn.execute("SELECT rowid FROM atoms WHERE id=?", (atom_id,)).fetchone()["rowid"]
@@ -626,6 +682,9 @@ class AtlasStore:
             if not include_superseded and atom["merged_into"]:
                 continue
             score = rrf * (0.5 + 0.5 * atom["importance"])
+            conf = float(atom["confidence"] if atom["confidence"] is not None else 0.7)
+            w = config.RECALL_CONFIDENCE_WEIGHT
+            score *= (1.0 - w) + w * max(0.0, min(1.0, conf))
             if feedback:
                 fb = self.conn.execute(
                     "SELECT used FROM atom_feedback WHERE atom_id=?", (atom_id,)
@@ -683,13 +742,17 @@ class AtlasStore:
         if recall_id:
             row = self.conn.execute("SELECT * FROM recall_log WHERE id=?", (recall_id,)).fetchone()
         elif atom_id:
+            # Only attach to a recall that actually returned this atom. Never
+            # fall back to "the latest recall" — that misattributes feedback.
             for cand in self.conn.execute(
                 "SELECT * FROM recall_log WHERE result_ids LIKE ? ORDER BY id DESC LIMIT 20",
                 (f'%"{atom_id}"%',),
             ):
                 row = cand
                 break
-        if row is None:
+            if row is None:
+                return {"ok": False, "error": f"no recall_log row returned {atom_id}; pass recall_id explicitly"}
+        else:
             row = self.conn.execute("SELECT * FROM recall_log ORDER BY id DESC LIMIT 1").fetchone()
         if row is None:
             return {"ok": False, "error": "no recall_log row to attach the verdict to"}

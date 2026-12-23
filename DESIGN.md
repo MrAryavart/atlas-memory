@@ -114,7 +114,7 @@ sources: [at_..., at_...]
 `atoms` (id, text, kind, veracity, confidence, source_ref, importance, created_at,
 updated_at, valid_until, supersedes, merged_into, pinned, tags) · `atoms_fts` (FTS5,
 external content) · `atoms_vec` (vec0) · `atom_embeddings` (JSON vectors) · `review_queue` ·
-`edges(from_id, to_id, relation, weight)` · `meta` · `recall_log` · `atom_feedback` ·
+`edges(from_id, to_id, relation, weight)` · `meta` · `recall_log` · `atom_feedback` · `atom_sources` (every independent source supporting an atom) ·
 `wiki_pages` · `wiki_revisions` · `thought_log`.
 
 ## 3. Telemetry — is memory useful?

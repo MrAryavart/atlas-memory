@@ -67,6 +67,15 @@ def main():
             check("invalid mode rejected", True)
         with_fb = s.search("support ticket response", limit=3, mode="hybrid", feedback=True, log=False)
         check("feedback=True works", len(with_fb) > 0)
+
+        print("\n4. confidence-aware ranking")
+        s.put("The office opens at 9am.", kind="fact", veracity="inferred", confidence=0.30,
+              source_ref="t:5", importance=0.5, dedup=False)
+        hi = s.put("The office opens at 9am sharp.", kind="fact", veracity="stated",
+                   confidence=0.95, source_ref="t:6", importance=0.5, dedup=False)
+        ranked = s.search("when does the office open", limit=3, mode="hybrid", log=False)
+        check("higher-confidence atom ranks above low-confidence near-twin",
+              ranked and ranked[0]["id"] == hi["id"], str([(r["text"][:30], r["confidence"]) for r in ranked]))
         s.close()
 
     print("=" * 60)

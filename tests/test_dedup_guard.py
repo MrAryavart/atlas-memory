@@ -65,6 +65,19 @@ def main():
         e = s.put("The support plan is not $129 per month.", kind="fact", veracity="stated",
                   source_ref="t:5", importance=0.7)
         check("negation is a new atom (not merged)", e["id"] not in (a["id"], b["id"]), str(e)[:80])
+
+        print("\n3. a dedup merge keeps incoming evidence")
+        p1 = s.put("The onboarding call lasts 45 minutes.", kind="fact", veracity="inferred",
+                   confidence=0.5, source_ref="call:1", tags=["onboarding"], importance=0.5)
+        p2 = s.put("The onboarding call lasts 45 minutes.", kind="fact", veracity="stated",
+                   confidence=0.95, source_ref="doc:2", tags=["training"], importance=0.6)
+        check("compatible duplicate merges", p2["id"] == p1["id"] and p2.get("deduped"), str(p2)[:80])
+        merged = s.get_by_id(p1["id"])
+        check("tags unioned", '"onboarding"' in merged["tags"] and '"training"' in merged["tags"], merged["tags"])
+        check("veracity upgraded to the stronger tag", merged["veracity"] == "stated", merged["veracity"])
+        check("confidence raised to max", float(merged["confidence"]) == 0.95, str(merged["confidence"]))
+        srcs = [x["source_ref"] for x in s.get_sources(p1["id"])]
+        check("both independent sources recorded", srcs == ["call:1", "doc:2"], str(srcs))
         s.close()
 
     print("=" * 60)

@@ -126,6 +126,20 @@ scripts/            # maintenance: dedup-sweep, reembed, consolidate, relink, co
 tests/              # 8 self-contained test scripts (throwaway DB each)
 ```
 
+## Privacy and network
+
+- **Local, no network at query time:** storage (SQLite), embeddings (fastembed
+  bge-small), recall, thoughts, the wiki and all maintenance scripts run on the
+  machine. No hosted service, no API key needed to recall.
+- **Extraction can call an LLM.** The extraction stage (turn -> atoms) uses the
+  Hermes host auxiliary model when available, otherwise it POSTs the transcript
+  to an OpenAI-compatible endpoint you configure via `ATLAS_LLM_BASE_URL`,
+  `ATLAS_LLM_API_KEY`, `ATLAS_LLM_MODEL`. If neither is set, extraction does
+  not run. Conversation content sent for extraction leaves the machine in that
+  case — configure a local model if that matters to you.
+- **Tiers are labels, not access control.** `private` / `fleet` / `public` on
+  wiki pages describe intent; they are not enforced permissions.
+
 ## Benchmarks
 
 See [`BENCHMARKS.md`](BENCHMARKS.md) — retrieval ablation, RRF tuning, and the

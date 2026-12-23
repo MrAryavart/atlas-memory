@@ -72,6 +72,20 @@ def main():
         check("report counts recalls", rep["recalls"] >= 2, str(rep))
         check("report has verdict mix", rep["verdicts"].get("used", 0) >= 1, str(rep["verdicts"]))
 
+        print("\n3b. verdict cannot attach to a recall that never returned the atom")
+        other = s.put("Unrelated fact with no recall yet.", kind="fact", veracity="stated",
+                      source_ref="test:9", dedup=False)
+        before_row = s.conn.execute(
+            "SELECT id, verdict FROM recall_log ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        res = s.verdict("used", atom_id=other["id"])
+        check("verdict rejected when atom was never recalled", res.get("ok") is False, str(res))
+        after_row = s.conn.execute(
+            "SELECT id, verdict FROM recall_log ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        check("latest recall's verdict unchanged", before_row["id"] == after_row["id"]
+              and before_row["verdict"] == after_row["verdict"], str(dict(after_row)))
+
         print("\n4. merged duplicates are hidden from recall")
         m = s.put("ATLAS keeps its store in SQLite using WAL mode.",
                   kind="fact", veracity="tool", source_ref="test:3", dedup=False)
