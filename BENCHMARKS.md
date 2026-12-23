@@ -10,7 +10,7 @@ python scripts/atlas-bench.py
 ## Method
 
 - **Corpus**: a deterministic synthetic set on a throwaway DB — 20 gold facts,
-  10 identifier facts, 300 auto-generated distractors (320 atoms).
+  10 identifier facts, 300 auto-generated distractors (330 atoms).
 - **Queries**: 50 in total — 20 lexical (share words with the fact), 20
   paraphrased (almost no word overlap), 10 exact-identifier lookups (`NET-4471`,
   `PO-20931`, `HR-07`, …).

@@ -8,7 +8,7 @@ BENCHMARKS.md so anyone can reproduce them:
     python scripts/atlas-bench.py
 
 Metrics: Recall@1, Recall@5, MRR over 40 queries (20 lexical, 20 paraphrased)
-against 20 gold facts + 300 auto-generated distractors. Then the proactive
+against 20 gold facts + 10 identifier facts + 300 auto-generated distractors. Then the proactive
 "thoughts" gate: 20 relevant contexts + 20 irrelevant ones — how often does it
 deliver the right atom, and how often does it stay silent?
 """
@@ -166,7 +166,7 @@ def main() -> int:
               f"| " + " ".join(f"{k}:R1={v['recall@1']:.2f}" for k, v in res["by_kind"].items()))
         return res
 
-    print(f"corpus: {len(GOLD)} gold + {len(distractors())} distractors, {len(queries)} queries")
+    print(f"corpus: {len(GOLD)} gold + {len(ID_GOLD)} identifier + {len(distractors())} distractors ({len(GOLD) + len(ID_GOLD) + len(distractors())} atoms), {len(queries)} queries")
     rows = [
         evaluate("fts (BM25 only)", mode="fts"),
         evaluate("vec (cosine only)", mode="vec"),
