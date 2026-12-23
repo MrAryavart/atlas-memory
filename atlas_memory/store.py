@@ -1,0 +1,812 @@
+"""ATLAS store — SQLite schema (atoms + FTS5 + vec0) and operations.
+
+Phase 2 scope:
+  - atoms table (design doc §4 schema)
+  - FTS5 virtual table for keyword recall
+  - vec0 virtual table (sqlite-vec) for semantic recall
+  - put / get_by_id / search (hybrid RRF: BM25 + vector + importance)
+  - dedup on write (embedding sim threshold)
+  - expiry filtering (valid_until)
+  - importance decay read-through (design doc §8)
+
+Storage is local SQLite. Embeddings are computed by embedding.py using
+local fastembed (bge-small-en-v1.5, 384d) — no network, no cost.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import sqlite3
+import threading
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+import sqlite_vec
+
+from . import config
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS atoms (
+  id          TEXT PRIMARY KEY,
+  text        TEXT NOT NULL,
+  kind        TEXT NOT NULL,            -- preference|fact|identity|decision|metric|lesson|entity
+  veracity    TEXT NOT NULL,            -- stated|tool|inferred|imported
+  confidence  REAL NOT NULL DEFAULT 0.7,
+  source_ref  TEXT NOT NULL,            -- session:msgid | file:line | doc:page
+  importance  REAL NOT NULL DEFAULT 0.5,
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL,
+  valid_until TEXT,
+  supersedes  TEXT,                     -- id of the older atom this atom replaces
+  merged_into TEXT,                     -- id of the atom this duplicate was folded into
+  pinned      INTEGER NOT NULL DEFAULT 0,
+  tags        TEXT                      -- JSON array
+);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS atoms_fts USING fts5(
+  text,
+  content='atoms',
+  content_rowid='rowid'
+);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS atoms_vec USING vec0(
+  embedding float[{dim}]
+);
+
+-- Plain JSON embedding store (Phase 2 brute-force search): vec0's binary
+-- format doesn't round-trip json.loads, so we keep a simple table instead.
+CREATE TABLE IF NOT EXISTS atom_embeddings (
+  atom_id    TEXT PRIMARY KEY,
+  embedding  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_emb_atom ON atom_embeddings(atom_id);
+
+CREATE TABLE IF NOT EXISTS review_queue (
+  id          TEXT PRIMARY KEY,
+  text        TEXT NOT NULL,
+  kind        TEXT NOT NULL,
+  veracity    TEXT NOT NULL,            -- inferred items land here by default
+  confidence  REAL NOT NULL,
+  source_ref  TEXT NOT NULL,
+  created_at  TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'pending'  -- pending|approved|rejected
+);
+
+CREATE TABLE IF NOT EXISTS edges (
+  from_id    TEXT NOT NULL,
+  to_id      TEXT NOT NULL,
+  relation   TEXT NOT NULL,
+  weight     REAL NOT NULL DEFAULT 0.5,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (from_id, to_id, relation)
+);
+
+CREATE INDEX IF NOT EXISTS idx_atoms_kind ON atoms(kind);
+CREATE INDEX IF NOT EXISTS idx_atoms_veracity ON atoms(veracity);
+CREATE INDEX IF NOT EXISTS idx_atoms_valid_until ON atoms(valid_until);
+CREATE INDEX IF NOT EXISTS idx_atoms_importance ON atoms(importance);
+
+-- Provider-internal bookkeeping (decay last-run, etc.)
+CREATE TABLE IF NOT EXISTS meta (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+-- Every recall is logged (Phase 11 telemetry): what was asked, what came back,
+-- how long it took, and what the agent/reader said the recall was worth.
+CREATE TABLE IF NOT EXISTS recall_log (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts          TEXT NOT NULL,
+  query       TEXT NOT NULL,
+  source      TEXT,                                 -- prefetch|tool|cli|test
+  n_results   INTEGER NOT NULL DEFAULT 0,
+  result_ids  TEXT,                                 -- JSON array of atom ids
+  latency_ms  REAL,
+  verdict     TEXT,                                 -- used|already_knew|all_clear|outdated
+  verdict_at  TEXT,
+  verdict_atom_id TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_recall_log_ts ON recall_log(ts);
+
+-- Per-atom usefulness counters, folded from recall verdicts.
+CREATE TABLE IF NOT EXISTS atom_feedback (
+  atom_id      TEXT PRIMARY KEY,
+  used         INTEGER NOT NULL DEFAULT 0,
+  already_knew INTEGER NOT NULL DEFAULT 0,
+  all_clear    INTEGER NOT NULL DEFAULT 0,
+  outdated     INTEGER NOT NULL DEFAULT 0,
+  last_at      TEXT
+);
+
+-- ATLAS Wiki (Phase 12): pages are rendered views over atoms, shared by
+-- agents and humans. Prose lives here; facts are atoms tagged wiki:<slug>.
+CREATE TABLE IF NOT EXISTS wiki_pages (
+  slug        TEXT PRIMARY KEY,
+  title       TEXT NOT NULL,
+  summary     TEXT NOT NULL DEFAULT '',
+  body        TEXT NOT NULL DEFAULT '',
+  tier        TEXT NOT NULL DEFAULT 'public',     -- private|fleet|public
+  owners      TEXT NOT NULL DEFAULT '[]',         -- JSON array
+  updated_at  TEXT NOT NULL,
+  created_at  TEXT NOT NULL,
+  source_ref  TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS wiki_revisions (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug        TEXT NOT NULL,
+  ts          TEXT NOT NULL,
+  title       TEXT,
+  summary     TEXT,
+  body        TEXT,
+  atom_ids    TEXT,                                -- JSON array (the facts on the page at that revision)
+  source_ref  TEXT,
+  note        TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_wiki_rev_slug ON wiki_revisions(slug);
+
+-- ATLAS Thoughts (Phase 13): proactive recall. One thought is offered at a
+-- time, gated by relevance and by whether the reader already knew it.
+CREATE TABLE IF NOT EXISTS thought_log (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts        TEXT NOT NULL,
+  context   TEXT NOT NULL,
+  atom_id   TEXT,
+  sim       REAL,
+  delivered INTEGER NOT NULL DEFAULT 1,
+  reason    TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_thought_atom ON thought_log(atom_id);
+CREATE INDEX IF NOT EXISTS idx_thought_ts ON thought_log(ts);
+"""
+
+# Keep FTS5 in sync with atoms (external-content table)
+FTS_TRIGGERS = """
+CREATE TRIGGER IF NOT EXISTS atoms_ai AFTER INSERT ON atoms BEGIN
+  INSERT INTO atoms_fts(rowid, text) VALUES (new.rowid, new.text);
+END;
+CREATE TRIGGER IF NOT EXISTS atoms_ad AFTER DELETE ON atoms BEGIN
+  INSERT INTO atoms_fts(atoms_fts, rowid, text) VALUES ('delete', old.rowid, old.text);
+END;
+CREATE TRIGGER IF NOT EXISTS atoms_au AFTER UPDATE ON atoms BEGIN
+  INSERT INTO atoms_fts(atoms_fts, rowid, text) VALUES ('delete', old.rowid, old.text);
+  INSERT INTO atoms_fts(rowid, text) VALUES (new.rowid, new.text);
+END;
+"""
+
+VALID_KINDS = {"preference", "fact", "identity", "decision", "metric", "lesson", "entity", "task", "event"}
+VALID_VERACITY = {"stated", "tool", "inferred", "imported"}
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+class AtlasStore:
+    """SQLite-backed store for ATLAS. WAL mode; one connection PER THREAD.
+
+    Thread-safety: the Hermes gateway calls the provider from multiple
+    threads (each session/tool call can run on a different thread). SQLite
+    connections are bound to the creating thread, so a single shared
+    connection raises "SQLite objects created in a thread can only be used
+    in that same thread". We keep a thread-local connection instead; WAL
+    mode handles concurrent access across connections. The embedder and the
+    recent-write vector cache are shared mutable state, guarded by _lock.
+    """
+
+    def __init__(self, db_path: Optional[str] = None):
+        self.db_path = str(db_path or config.db_path())
+        self._local = threading.local()
+        self._lock = threading.RLock()  # guards _embedder + _vec_rows (shared across threads)
+        self._embedder = None  # lazy import in embedding.py
+        self._vec_rows: Dict[str, List[float]] = {}  # id -> embedding (recent writes)
+        # Full-corpus vector index: (ids, L2-normalized matrix, data stamp).
+        # Rebuilt lazily whenever the atoms table's count/max-rowid/sum-rowid changes
+        # (i.e. any insert/delete from any process). Fixes the LIMIT 2000 blind spot.
+        self._matrix = None
+        self._matrix_ids: List[str] = []
+        self._matrix_stamp: Optional[tuple] = None
+
+    # -- lifecycle ----------------------------------------------------------
+
+    def _new_conn(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.enable_load_extension(True)
+        sqlite_vec.load(conn)
+        conn.executescript(SCHEMA_SQL.format(dim=config.EMBEDDING_DIM))
+        conn.executescript(FTS_TRIGGERS)
+        self._migrate(conn)
+        conn.commit()
+        return conn
+
+    def open(self) -> "AtlasStore":
+        os.makedirs(os.path.dirname(os.path.abspath(self.db_path)), exist_ok=True)
+        # Touch the thread-local so the calling thread has a connection.
+        _ = self.conn
+        return self
+
+    def _migrate(self, conn: sqlite3.Connection) -> None:
+        """Idempotent schema upgrades for DBs created by older versions.
+
+        CREATE TABLE IF NOT EXISTS never adds columns to an existing table,
+        so columns added after launch are ALTERed in here.
+        """
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(atoms)")}
+        if "pinned" not in cols:
+            conn.execute("ALTER TABLE atoms ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_atoms_pinned ON atoms(pinned)")
+        if "merged_into" not in cols:
+            conn.execute("ALTER TABLE atoms ADD COLUMN merged_into TEXT")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_atoms_merged_into ON atoms(merged_into)")
+
+    def close(self) -> None:
+        conn = getattr(self._local, "conn", None)
+        if conn is not None:
+            conn.close()
+            self._local.conn = None
+
+    @property
+    def conn(self) -> sqlite3.Connection:
+        conn = getattr(self._local, "conn", None)
+        if conn is None:
+            conn = self._new_conn()
+            self._local.conn = conn
+        return conn
+
+    # -- embeddings ---------------------------------------------------------
+
+    def _get_embedder(self):
+        with self._lock:
+            if self._embedder is None:
+                from .embedding import get_embedder
+                self._embedder = get_embedder()
+            return self._embedder
+
+    def _embed(self, texts: List[str]) -> List[List[float]]:
+        return [[float(x) for x in v] for v in self._get_embedder().embed(texts)]
+
+    # -- full-corpus vector index ------------------------------------------
+
+    def _data_stamp(self) -> tuple:
+        """Cheap fingerprint of the atoms table: any insert/delete changes it."""
+        r = self.conn.execute(
+            "SELECT COUNT(*) AS c, COALESCE(MAX(rowid),0) AS m, COALESCE(SUM(rowid),0) AS s FROM atoms"
+        ).fetchone()
+        return (r["c"], r["m"], r["s"])
+
+    def _vector_index(self):
+        """Return (ids, normalized float32 matrix) for EVERY atom with an embedding.
+
+        Cached and rebuilt only when the atoms table's fingerprint changes. This is
+        what replaces the old `SELECT id FROM atoms LIMIT 2000` scans: recall and
+        dedup now see the whole store (4,200+ atoms), not the oldest 2,000 rows.
+        """
+        import numpy as np
+
+        stamp = self._data_stamp()
+        with self._lock:
+            if self._matrix is not None and self._matrix_stamp == stamp:
+                return self._matrix_ids, self._matrix
+        rows = self.conn.execute(
+            "SELECT a.id AS id, e.embedding AS emb FROM atoms a "
+            "JOIN atom_embeddings e ON e.atom_id = a.id"
+        ).fetchall()
+        ids = [r["id"] for r in rows]
+        if not rows:
+            mat = np.zeros((0, config.EMBEDDING_DIM), dtype=np.float32)
+        else:
+            mat = np.asarray([json.loads(r["emb"]) for r in rows], dtype=np.float32)
+            norms = np.linalg.norm(mat, axis=1, keepdims=True)
+            norms[norms == 0] = 1.0
+            mat = mat / norms
+        with self._lock:
+            self._matrix_ids, self._matrix, self._matrix_stamp = ids, mat, stamp
+        return ids, mat
+
+    @staticmethod
+    def _normalize(q) -> "object":
+        import numpy as np
+
+        v = np.asarray(q, dtype=np.float32)
+        n = float(np.linalg.norm(v))
+        return v / n if n else v
+
+    # -- writes -------------------------------------------------------------
+
+    def put(
+        self,
+        text: str,
+        *,
+        kind: str = "fact",
+        veracity: str = "stated",
+        confidence: float = config.DEFAULT_CONFIDENCE,
+        source_ref: str = "manual:test",
+        importance: float = config.DEFAULT_IMPORTANCE,
+        tags: Optional[List[str]] = None,
+        valid_until: Optional[str] = None,
+        supersedes: Optional[str] = None,
+        pinned: bool = False,
+        dedup: bool = True,
+    ) -> Dict[str, Any]:
+        """Insert an atom. Returns the stored record dict.
+
+        dedup=True runs an embedding-similarity check first; if a near-
+        duplicate exists (sim >= DEDUP_SIM_THRESHOLD), we update the
+        existing atom's updated_at/importance instead of inserting.
+
+        supersedes=<atom_id> marks this atom as the successor of another
+        (version chaining): recall excludes the superseded atom unless
+        include_superseded=True.
+
+        pinned=True marks the atom as permanent: importance decay never
+        touches it and recall always keeps it eligible.
+        """
+        if kind not in VALID_KINDS:
+            raise ValueError(f"invalid kind {kind!r}; expected one of {sorted(VALID_KINDS)}")
+        if veracity not in VALID_VERACITY:
+            raise ValueError(f"invalid veracity {veracity!r}; expected one of {sorted(VALID_VERACITY)}")
+        if not (0.0 <= confidence <= 1.0):
+            raise ValueError("confidence must be in [0,1]")
+        if not (0.0 <= importance <= 1.0):
+            raise ValueError("importance must be in [0,1]")
+
+        now = _now()
+        atom_id = f"at_{time.time_ns()}"
+
+        # Dedup: check against existing atoms via vector similarity.
+        # When supersedes is explicitly provided we SKIP dedup — a version
+        # chain must create a new atom (the whole point is a new version),
+        # otherwise identical-text updates (e.g. task completion) would merge
+        # into the old atom and self-supersede, losing the update.
+        embedding = self._embed([text])[0]
+        if dedup and not supersedes:
+            existing = self._dedup_candidate(text, embedding)
+            if existing is not None:
+                self.conn.execute(
+                    "UPDATE atoms SET importance = MAX(importance, ?), updated_at = ?, "
+                    "pinned = MAX(pinned, ?), "
+                    "supersedes = COALESCE(?, supersedes) WHERE id = ?",
+                    (importance, now, int(pinned), supersedes, existing["id"]),
+                )
+                self.conn.commit()
+                row = self.get_by_id(existing["id"])
+                row["deduped"] = True
+                return row
+
+        self.conn.execute(
+            """INSERT INTO atoms
+               (id, text, kind, veracity, confidence, source_ref, importance,
+                created_at, updated_at, valid_until, supersedes, pinned, tags)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                atom_id, text, kind, veracity, confidence, source_ref, importance,
+                now, now, valid_until, supersedes, int(pinned),
+                json.dumps(tags or []),
+            ),
+        )
+        self.conn.execute(
+            "INSERT INTO atoms_vec(rowid, embedding) VALUES (?, ?)",
+            (self._rowid_of(atom_id), json.dumps(embedding)),
+        )
+        self.conn.execute(
+            "INSERT OR REPLACE INTO atom_embeddings(atom_id, embedding) VALUES (?, ?)",
+            (atom_id, json.dumps(embedding)),
+        )
+        self.conn.commit()
+        with self._lock:
+            self._vec_rows[atom_id] = embedding
+
+        return self.get_by_id(atom_id)
+
+    def _dedup_candidate(self, text: str, emb: Optional[List[float]] = None) -> Optional[sqlite3.Row]:
+        """Return the most-similar existing atom if sim >= threshold.
+
+        Full-store numpy scan (was: first 2,000 rows only). Superseded atoms are
+        skipped — merging a new fact into a hidden old version would silently make
+        the new fact invisible to recall.
+        """
+        import numpy as np
+
+        emb = emb if emb is not None else self._embed([text])[0]
+        ids, mat = self._vector_index()
+        if not ids:
+            return None
+        sims = mat @ self._normalize(emb)
+        superseded = {
+            r["supersedes"]
+            for r in self.conn.execute("SELECT supersedes FROM atoms WHERE supersedes IS NOT NULL")
+        }
+        for i in np.argsort(-sims):
+            i = int(i)
+            if float(sims[i]) < config.DEDUP_SIM_THRESHOLD:
+                break
+            aid = ids[i]
+            if aid in superseded:
+                continue
+            row = self.conn.execute("SELECT * FROM atoms WHERE id=?", (aid,)).fetchone()
+            if row is None or row["merged_into"]:
+                continue
+            return row
+        return None
+
+    # -- reads --------------------------------------------------------------
+
+    def get_by_id(self, atom_id: str) -> Dict[str, Any]:
+        row = self.conn.execute("SELECT * FROM atoms WHERE id=?", (atom_id,)).fetchone()
+        if row is None:
+            return {}
+        return dict(row)
+
+    def _rowid_of(self, atom_id: str) -> int:
+        return self.conn.execute("SELECT rowid FROM atoms WHERE id=?", (atom_id,)).fetchone()["rowid"]
+
+    def _vector_of(self, atom_id: str) -> Optional[List[float]]:
+        with self._lock:
+            if atom_id in self._vec_rows:
+                return self._vec_rows[atom_id]
+        row = self.conn.execute(
+            "SELECT embedding FROM atom_embeddings WHERE atom_id=?", (atom_id,)
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            return json.loads(row["embedding"])
+        except Exception:
+            return None
+
+    def search(
+        self,
+        query: str,
+        *,
+        limit: int = config.RECALL_TOP_K,
+        include_expired: bool = False,
+        include_superseded: bool = False,
+        log: bool = True,
+        source: str = "search",
+    ) -> List[Dict[str, Any]]:
+        """Hybrid recall: BM25 (FTS5) + vector (cosine) + importance, fused
+        with RRF (Reciprocal Rank Fusion). Returns atoms sorted by score.
+
+        Superseded atoms (targets of another atom's `supersedes`) and merged
+        duplicates (merged_into) are excluded by default — the newest version
+        of a fact is what recall returns. Pass include_superseded=True to see
+        the full history.
+
+        Every recall is logged to recall_log (timing, result ids) unless
+        log=False; pass source= to tag the caller (prefetch|tool|cli|...).
+        """
+        t0 = time.perf_counter()
+        # Opportunistic maintenance: decay importance of stale atoms at most
+        # once per decay interval (cheap meta check; no cron, no bot tell).
+        self._maybe_decay()
+
+        # Atom IDs that have been superseded (an atom whose id appears in any
+        # other atom's `supersedes` column is an OLD version — hide it).
+        superseded_ids: set[str] = set()
+        if not include_superseded:
+            superseded_ids = {
+                r["supersedes"]
+                for r in self.conn.execute(
+                    "SELECT supersedes FROM atoms WHERE supersedes IS NOT NULL"
+                )
+            }
+
+        q_emb = self._embed([query])[0]
+
+        # 1) FTS5 (keyword) hits
+        fts_rows = []
+        try:
+            fts_rows = self.conn.execute(
+                "SELECT rowid, bm25(atoms_fts) AS rank FROM atoms_fts WHERE atoms_fts MATCH ? ORDER BY rank LIMIT ?",
+                (_fts_query(query), limit * 4),
+            ).fetchall()
+        except Exception:
+            fts_rows = []  # query syntax errors -> keyword path empty
+
+        # 2) Vector (semantic) hits — full-corpus numpy scan over the cached
+        #    normalized matrix. This is what makes every atom semantically
+        #    reachable; the previous Phase-2 loop only scanned the oldest 2,000 rows.
+        import numpy as np
+
+        vec_hits = []
+        ids, mat = self._vector_index()
+        if len(ids):
+            sims = mat @ self._normalize(q_emb)
+            top = np.argsort(-sims)[: limit * 4]
+            vec_hits = [(ids[int(i)], float(sims[int(i)])) for i in top]
+
+        # 3) RRF fusion
+        fused: Dict[str, float] = {}
+        for fts_row in fts_rows:
+            rowid = fts_row["rowid"]
+            atom = self.conn.execute("SELECT * FROM atoms WHERE rowid=?", (rowid,)).fetchone()
+            if atom is None:
+                continue
+            fused[atom["id"]] = fused.get(atom["id"], 0.0) + 1.0 / (config.RECALL_RRF_K + len(fused) + 1)
+        for rank, (atom_id, sim) in enumerate(vec_hits):
+            fused[atom_id] = fused.get(atom_id, 0.0) + 1.0 / (config.RECALL_RRF_K + rank + 1)
+
+        # 4) Importance boost + expiry/supersede filter
+        results = []
+        now = _now()
+        for atom_id, rrf in fused.items():
+            atom = self.conn.execute("SELECT * FROM atoms WHERE id=?", (atom_id,)).fetchone()
+            if atom is None:
+                continue
+            if not include_expired and atom["valid_until"] and atom["valid_until"] < now:
+                continue
+            if atom_id in superseded_ids:
+                continue
+            if not include_superseded and atom["merged_into"]:
+                continue
+            score = rrf * (0.5 + 0.5 * atom["importance"])
+            d = dict(atom)
+            d["score"] = round(score, 6)
+            results.append(d)
+
+        results.sort(key=lambda x: x["score"], reverse=True)
+        out = results[:limit]
+        if log:
+            try:
+                self._log_recall(query, out, (time.perf_counter() - t0) * 1000.0, source)
+            except Exception:
+                pass  # telemetry must never break recall
+        return out
+
+    # -- recall telemetry (Phase 11) ---------------------------------------
+
+    def _log_recall(self, query: str, results: List[Dict[str, Any]], latency_ms: float, source: str) -> None:
+        self.conn.execute(
+            "INSERT INTO recall_log (ts, query, source, n_results, result_ids, latency_ms) "
+            "VALUES (?,?,?,?,?,?)",
+            (
+                _now(), query[:2000], source, len(results),
+                json.dumps([r.get("id") for r in results]), round(latency_ms, 1),
+            ),
+        )
+        # keep the log bounded: prune entries older than 90 days
+        cutoff = datetime.now(timezone.utc).timestamp() - 90 * 86400
+        row = self.conn.execute("SELECT MAX(id) AS m FROM recall_log").fetchone()
+        self.conn.commit()
+        if row and row["m"] and int(row["m"]) % 500 == 0:
+            self.conn.execute(
+                "DELETE FROM recall_log WHERE ts < ?",
+                (datetime.fromtimestamp(cutoff, timezone.utc).isoformat(),),
+            )
+            self.conn.commit()
+
+    def verdict(self, verdict: str, *, atom_id: str = "", recall_id: int = 0,
+                query: str = "") -> Dict[str, Any]:
+        """Record what a recall was worth: used | already_knew | all_clear | outdated.
+
+        Attaches to the latest matching recall_log row, updates atom_feedback,
+        and returns the row. An 'outdated' verdict is a signal to run
+        atlas-correct.py, it does not change the atom by itself.
+        """
+        verdict = verdict.strip().lower()
+        if verdict not in {"used", "already_knew", "all_clear", "outdated"}:
+            return {"ok": False, "error": "verdict must be used|already_knew|all_clear|outdated"}
+        now = _now()
+        row = None
+        if recall_id:
+            row = self.conn.execute("SELECT * FROM recall_log WHERE id=?", (recall_id,)).fetchone()
+        elif atom_id:
+            for cand in self.conn.execute(
+                "SELECT * FROM recall_log WHERE result_ids LIKE ? ORDER BY id DESC LIMIT 20",
+                (f'%"{atom_id}"%',),
+            ):
+                row = cand
+                break
+        if row is None:
+            row = self.conn.execute("SELECT * FROM recall_log ORDER BY id DESC LIMIT 1").fetchone()
+        if row is None:
+            return {"ok": False, "error": "no recall_log row to attach the verdict to"}
+        self.conn.execute(
+            "UPDATE recall_log SET verdict=?, verdict_at=?, verdict_atom_id=? WHERE id=?",
+            (verdict, now, atom_id or None, row["id"]),
+        )
+        if atom_id:
+            self.conn.execute(
+                "INSERT INTO atom_feedback (atom_id, used, already_knew, all_clear, outdated, last_at) "
+                "VALUES (?,0,0,0,0,?) ON CONFLICT(atom_id) DO NOTHING",
+                (atom_id, now),
+            )
+            self.conn.execute(
+                f"UPDATE atom_feedback SET {verdict} = {verdict} + 1, last_at=? WHERE atom_id=?",
+                (now, atom_id),
+            )
+        self.conn.commit()
+        return {"ok": True, "recall_id": row["id"], "verdict": verdict, "atom_id": atom_id or None}
+
+    def recall_report(self, days: int = 7) -> Dict[str, Any]:
+        """Weekly funnel: volume, latency, verdict distribution, top atoms."""
+        cutoff = (datetime.now(timezone.utc).timestamp() - days * 86400)
+        cut_iso = datetime.fromtimestamp(cutoff, timezone.utc).isoformat()
+        rows = self.conn.execute(
+            "SELECT * FROM recall_log WHERE ts >= ?", (cut_iso,)
+        ).fetchall()
+        lat = sorted(float(r["latency_ms"] or 0) for r in rows)
+        verdicts: Dict[str, int] = {}
+        for r in rows:
+            if r["verdict"]:
+                verdicts[r["verdict"]] = verdicts.get(r["verdict"], 0) + 1
+        top = [dict(r) for r in self.conn.execute(
+            "SELECT * FROM atom_feedback ORDER BY used DESC, last_at DESC LIMIT 10"
+        )]
+        return {
+            "days": days,
+            "recalls": len(rows),
+            "avg_results": round(sum(r["n_results"] for r in rows) / len(rows), 2) if rows else 0,
+            "latency_ms": {
+                "p50": lat[len(lat) // 2] if lat else 0,
+                "p95": lat[int(len(lat) * 0.95) - 1] if lat else 0,
+            },
+            "verdicts": verdicts,
+            "top_atoms": top,
+        }
+
+    # -- curation primitives (Phase 8 will schedule these) ------------------
+
+    def decay_importance(self, days: int = config.IMPORTANCE_DECAY_HALFLIFE_DAYS) -> int:
+        """Half-life decay: importance *= 0.5 every N days without update.
+
+        Pinned atoms (permanent facts) are never decayed.
+        """
+        cutoff = datetime.now(timezone.utc).timestamp() - days * 86400
+        rows = self.conn.execute(
+            "SELECT id, updated_at, importance FROM atoms "
+            "WHERE importance > 0.05 AND pinned = 0"
+        ).fetchall()
+        n = 0
+        for r in rows:
+            try:
+                ts = datetime.fromisoformat(r["updated_at"]).timestamp()
+            except Exception:
+                continue
+            if ts < cutoff:
+                new_imp = r["importance"] * 0.5
+                self.conn.execute("UPDATE atoms SET importance=? WHERE id=?", (new_imp, r["id"]))
+                n += 1
+        self.conn.commit()
+        return n
+
+    def _maybe_decay(self) -> None:
+        """Run importance decay at most once per half-life interval.
+
+        Uses the meta table to remember the last run, so recall calls are
+        cheap (one indexed lookup) and decay happens opportunistically —
+        no cron, no fixed schedule (bot-tell rule).
+        """
+        row = self.conn.execute(
+            "SELECT value FROM meta WHERE key='decay_last_run'"
+        ).fetchone()
+        last_run = float(row["value"]) if row else 0.0
+        interval_s = config.IMPORTANCE_DECAY_HALFLIFE_DAYS * 86400
+        if time.time() - last_run >= interval_s:
+            self.decay_importance()
+            self.conn.execute(
+                "INSERT OR REPLACE INTO meta(key, value) VALUES ('decay_last_run', ?)",
+                (str(time.time()),),
+            )
+            self.conn.commit()
+
+    # -- review queue (honesty layer: inferred/low-confidence land here) ----
+
+    def open_tasks(self, limit: int = 50) -> List[Dict[str, Any]]:
+        """All open (not completed) task atoms, newest first.
+
+        Tasks are kind='task'. A completed task is represented by a NEWER
+        task atom with supersedes=<old_id> whose text starts with '[DONE]'.
+        """
+        return self.search("kind task open", limit=limit, include_expired=False, log=False)
+
+    def recent_events(self, days: int = 7, limit: int = 20) -> List[Dict[str, Any]]:
+        """Events (kind='event') from the last N days, newest first."""
+        cutoff = datetime.now(timezone.utc).timestamp() - days * 86400
+        rows = self.conn.execute(
+            "SELECT * FROM atoms WHERE kind='event' ORDER BY created_at DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            try:
+                ts = datetime.fromisoformat(r["created_at"]).timestamp()
+            except Exception:
+                continue
+            if ts >= cutoff:
+                out.append(dict(r))
+        return out
+
+    def add_review(self, text: str, *, kind: str, veracity: str, confidence: float,
+                   source_ref: str) -> Dict[str, Any]:
+        """Add a candidate to the review queue (never auto-promotes)."""
+        now = _now()
+        rid = f"rv_{time.time_ns()}"
+        self.conn.execute(
+            "INSERT INTO review_queue (id, text, kind, veracity, confidence, source_ref, created_at, status) "
+            "VALUES (?,?,?,?,?,?,?, 'pending')",
+            (rid, text, kind, veracity, confidence, source_ref, now),
+        )
+        self.conn.commit()
+        return {"id": rid, "text": text, "kind": kind, "veracity": veracity,
+                "confidence": confidence, "source_ref": source_ref, "status": "pending"}
+
+    def list_review(self, status: str = "pending", limit: int = 50) -> List[Dict[str, Any]]:
+        rows = self.conn.execute(
+            "SELECT * FROM review_queue WHERE status=? ORDER BY created_at LIMIT ?",
+            (status, limit),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def review_decision(self, review_id: str, approve: bool, *, source_ref: str = "manual:review") -> Dict[str, Any]:
+        """Approve (promote to atom, veracity stays inferred but now human-backed)
+        or reject (mark rejected, never becomes memory)."""
+        row = self.conn.execute("SELECT * FROM review_queue WHERE id=?", (review_id,)).fetchone()
+        if row is None:
+            return {"ok": False, "error": f"review item {review_id} not found"}
+        if row["status"] != "pending":
+            return {"ok": False, "error": f"review item {review_id} already {row['status']}"}
+
+        if approve:
+            atom = self.put(
+                text=row["text"], kind=row["kind"], veracity=row["veracity"],
+                confidence=row["confidence"], source_ref=f"{row['source_ref']} | {source_ref}",
+            )
+            self.conn.execute("UPDATE review_queue SET status='approved' WHERE id=?", (review_id,))
+            self.conn.commit()
+            return {"ok": True, "action": "approved", "atom_id": atom["id"]}
+        self.conn.execute("UPDATE review_queue SET status='rejected' WHERE id=?", (review_id,))
+        self.conn.commit()
+        return {"ok": True, "action": "rejected"}
+
+    def stats(self) -> Dict[str, Any]:
+        n_atoms = self.conn.execute("SELECT COUNT(*) c FROM atoms").fetchone()["c"]
+        n_fts = self.conn.execute("SELECT COUNT(*) c FROM atoms_fts").fetchone()["c"]
+        n_vec = self.conn.execute("SELECT COUNT(*) c FROM atoms_vec").fetchone()["c"]
+        kinds = {
+            r["kind"]: r["c"]
+            for r in self.conn.execute("SELECT kind, COUNT(*) c FROM atoms GROUP BY kind")
+        }
+        veracity = {
+            r["veracity"]: r["c"]
+            for r in self.conn.execute("SELECT veracity, COUNT(*) c FROM atoms GROUP BY veracity")
+        }
+        return {
+            "db_path": self.db_path,
+            "atoms": n_atoms,
+            "fts_rows": n_fts,
+            "vec_rows": n_vec,
+            "kinds": kinds,
+            "veracity": veracity,
+        }
+
+
+def _fts_query(query: str) -> str:
+    """Build a safe FTS5 MATCH query: quote each token, OR them.
+
+    OR semantics: a multi-word query must not require every word to appear
+    in a single atom (recall-first; RRF + importance rank the results).
+    """
+    tokens = [t for t in query.replace('"', " ").split() if t]
+    if not tokens:
+        return '""'
+    if len(tokens) == 1:
+        return f'"{tokens[0]}"'
+    return " OR ".join(f'"{t}"' for t in tokens)
+
+
+def _cosine(a: List[float], b: List[float]) -> float:
+    """Cosine similarity of two vectors."""
+    if not a or not b or len(a) != len(b):
+        return 0.0
+    dot = sum(x * y for x, y in zip(a, b))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    if na == 0.0 or nb == 0.0:
+        return 0.0
+    return dot / (na * nb)

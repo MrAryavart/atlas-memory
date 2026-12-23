@@ -1,0 +1,14 @@
+# Local data and history — never commit
+data/
+memory/
+archive/
+backups/
+*.db
+*.db-wal
+*.db-shm
+*.bak-*
+*.pyc
+__pycache__/
+.venv/
+venv/
+.env

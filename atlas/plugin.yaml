@@ -1,0 +1,18 @@
+# Hermes plugin manifest for the ATLAS memory provider.
+#
+# ATLAS lives outside ~/.hermes on purpose (see README.md) and is exposed to
+# Hermes memory discovery through a symlink at ~/.hermes/plugins/atlas.
+#
+# python_dependencies is the durable declaration of ATLAS's runtime deps. Hermes
+# PM builds a fresh dependency environment generation whenever the enabled
+# feature set changes (extras, platforms, updates), and a hand-installed package
+# does NOT survive that. Declaring them here makes PM install them into every
+# generation it builds, so ATLAS keeps loading after an update or a new platform
+# is enabled.
+name: atlas
+version: 0.3.0
+description: ATLAS layered memory provider for Hermes (L1 atoms, L2 scenarios, L3 persona)
+manifest_version: 1
+python_dependencies:
+  - sqlite-vec>=0.1.6
+  - fastembed>=0.3.0
