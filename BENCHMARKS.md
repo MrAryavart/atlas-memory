@@ -30,6 +30,8 @@ python scripts/atlas-bench.py
 | vec (cosine only) | 0.840 | 0.980 | 0.891 | 0.95 | 0.65 | 1.00 |
 | **hybrid (RRF + importance)** | **0.820** | **0.980** | **0.876** | 0.90 | 0.65 | 1.00 |
 | hybrid + feedback boost | 0.820 | 0.980 | 0.876 | 0.90 | 0.65 | 1.00 |
+| baseline: recency (latest 5) | 0.020 | 0.100 | 0.046 | — | — | — |
+| baseline: importance (top 5) | 0.020 | 0.100 | 0.046 | — | — | — |
 
 What the numbers say, plainly:
 
@@ -39,12 +41,37 @@ What the numbers say, plainly:
 - Hybrid sits at parity with the stronger single signal (MRR 0.876 vs 0.891)
   and is the default because it never loses much on either query class and does
   not silently fail on identifier-style lookups.
+- Query-independent baselines (newest 5, most important 5) score 0.02 R@1:
+  ordering by recency or importance is not retrieval.
 - **Tuning mattered**: the original fusion used RRF `k=60` with equal weights,
   which scored MRR 0.79 on the 40-query version of this set. Changing to `k=10`
   with `RECALL_FTS_WEIGHT=0.35` (config.py) lifted hybrid MRR to 0.88.
 - The feedback row equals hybrid because this is a fresh DB — no recall
   verdicts exist to boost. Feedback is measured instead by the live funnel
   (`atlas report`, `thoughts funnel`): checks → delivered → verdict mix.
+
+## How this relates to other memory systems
+
+No head-to-head runtime numbers against Mem0, Zep/Graphiti, Letta or Hindsight
+have been run by this project — a fair comparison needs the same corpus, same
+answer model and same judge, and none of those were published runs. What can be
+compared today is the design contract:
+
+| | ATLAS | Mem0 | Zep / Graphiti | Letta | Hindsight |
+|---|---|---|---|---|---|
+| primary store | one SQLite file, local | hosted or OSS + vector store | graph DB (Neo4j etc.) | Postgres/pgvector | Postgres + vector |
+| retrieval | FTS5 + local bge-small, RRF | LLM extraction + vector | temporal knowledge graph | vector over archival memory | multi-strategy bank search |
+| claim lifecycle | `supersedes` + `merged_into` + `atom_sources` | add/update/delete by LLM | edge invalidation by time | block rewrite by LLM | consolidation rewrite |
+| provenance | every atom has `source_ref` + veracity | metadata | edges with episodes | block history | source documents |
+| human view | wiki rendered over atoms | dashboards | graph UI | memory blocks | profiles |
+| proactive recall | `thoughts` gate (relevance floor, cooldown, learns) | no | no | no | thoughts (LLM-driven) |
+| cost at query time | $0, offline | embedding/LLM calls | embedding calls | depends | LLM calls |
+
+The honest summary: ATLAS trades scale and LLM-driven extraction for local
+control, explicit provenance and deterministic behaviour. If you need millions
+of memories or managed infrastructure, Zep/Letta class systems are the right
+tool. If you want your agent's memory to fit in one auditable file and cost
+nothing to query, that is the trade ATLAS makes.
 
 ## Thoughts gate
 

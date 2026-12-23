@@ -1,156 +1,174 @@
-# ATLAS — local-first memory for agents and the people they work for
+# ATLAS
 
-One SQLite store. Every claim is an **atom**: one sentence, a source, a
-confidence, and a veracity tag — `stated` (a person said it), `tool` (observed
-from output), `inferred` (agent reasoning, sits in a review queue), `imported`.
-Changed facts never contradict; they **supersede**. Duplicates never pile up;
-they **merge**. Recall is hybrid BM25 + local embeddings, fused with RRF.
+**Local-first memory for agents and the people they work for.**
 
-No hosted service, no API cost, no network at query time.
+[![tests](https://github.com/MrAryavart/atlas-memory/actions/workflows/tests.yml/badge.svg)](https://github.com/MrAryavart/atlas-memory/actions/workflows/tests.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![release](https://img.shields.io/badge/release-v0.7.0-brightgreen)](https://github.com/MrAryavart/atlas-memory/releases)
+[![python](https://img.shields.io/badge/python-3.11%2B-3776AB)](pyproject.toml)
 
-> A claim cannot exist twice in two places, and every claim can be traced to
-> the sentence it came from.
+One SQLite file. Every claim is an **atom** — one sentence, a source, a confidence, a
+veracity tag (`stated` / `tool` / `inferred` / `imported`). Changed facts never contradict,
+they **supersede**. Duplicates never pile up, they **merge** without losing sources. Recall
+is hybrid BM25 + local embeddings, fused with RRF. Nothing calls a network at query time.
 
-## What it does
+> A claim cannot exist twice in two places, and every claim can be traced to the sentence it came from.
 
-| Layer | What | How |
-|---|---|---|
-| **Recall** | relevant atoms for a query | hybrid FTS5 + local fastembed (bge-small, 384d), full-corpus, RRF + importance |
-| **Curation** | honesty + freshness | veracity tags, `supersedes` chains, `merged_into` dedup, `pinned`, decay, review queue, correction ledger |
-| **Telemetry** | is memory actually useful | every recall logged in `recall_log`; verdicts (`used / already_knew / all_clear / outdated`) folded into `atom_feedback` |
-| **Thoughts** | memory that speaks up | proactive recall: relevance floor, cooldown, learns from verdicts |
-| **Wiki** | shared by agents and humans | pages rendered over atoms; every fact cites its atom id; agent edits go through review |
-| **Consolidation** | dream cycle | dedup sweep + relink (edges, duplicate drift, value conflicts) |
-
-## Tools exposed to the agent
-
-| Tool | Purpose |
-|---|---|
-| `atlas_put` | Store one atom (veracity-tagged) |
-| `atlas_get` | Hybrid recall (FTS + vector + importance, RRF-fused), full-corpus |
-| `atlas_verdict` | Judge a recall: `used` / `already_knew` / `all_clear` / `outdated` |
-| `atlas_report` | Recall telemetry: volume, latency, verdict mix, top atoms |
-| `atlas_thoughts` | Proactive recall: one gated thought for the current context, plus the funnel |
-| `atlas_wiki` | Shared pages over atoms: list / show / upsert (review-gated) / add_facts / render |
-| `atlas_stats` | Store health: atoms / FTS / vector counts, kind & veracity breakdown |
-| `atlas_capture` | Force-flush the current session buffer through extraction |
-| `atlas_review_queue` | List items awaiting human review |
-| `atlas_review_decision` | Approve (promote to atom) or reject a review item |
-| `atlas_persona` | Read or rebuild the L3 persona |
-| `atlas_scenarios` | List L2 scenario files |
-
-## Quickstart
+## Try it in 30 seconds
 
 ```bash
 pip install sqlite-vec fastembed numpy
-# or, from a checkout:
-pip install -e . --no-deps
+git clone https://github.com/MrAryavart/atlas-memory && cd atlas-memory
+python scripts/atlas-demo.py        # fictional demo store, zero setup
+for t in tests/test_*.py; do python "$t" || exit 1; done   # 9 suites, 165 checks
+```
 
-python scripts/atlas-demo.py   # fictional demo store, no setup needed
+```
+recall: 4 hits
+  - Acme's support plan is priced at $99/mo. [at_...]
+thought: ATLAS thought (relevant to this turn, sim 0.71): Acme's support plan is priced at $99/mo. ...
+wiki page: data/demo-memory/wiki/acme.md
+```
+
+## Why it is different
+
+| Most memory layers | ATLAS |
+|---|---|
+| store chat summaries or vectors | store **atomic claims** with `source_ref`, confidence, veracity |
+| overwrite or delete old facts | **supersede** chains + `merged_into` (history stays auditable) |
+| merge by cosine similarity | merge only if `claims_compatible()` — changed values, negations, `used to` variants never fold |
+| wait to be asked | **thoughts**: proactive recall gated by relevance, cooldown and your own verdicts |
+| opaque ranking | `explain=True` shows fts rank, vector sim, RRF, importance, confidence, score |
+| no human view | **wiki pages** rendered over atoms, every bullet cites its atom id |
+| hosted service, per-query cost | one file, local embeddings, **$0 and offline at query time** |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    A[conversations / tools / imports] --> B[(SQLite: atoms · embeddings · edges · atom_sources)]
+    B --> C[Recall<br/>FTS5 + local bge-small, RRF, explain]
+    B --> D[Thoughts<br/>proactive gate: relevance floor, cooldown, verdicts]
+    B --> E[Consolidation<br/>relink · conflict queue · dedup guard]
+    B --> F[Wiki<br/>pages rendered over atoms, review-gated edits]
+    C --> G[agent context]
+    D --> G
+    F --> H[humans]
+```
+
+## Benchmarks
+
+Synthetic deterministic ablation, 330 atoms / 50 queries — reproduce with
+`python scripts/atlas-bench.py` (method and caveats in [BENCHMARKS.md](BENCHMARKS.md)):
+
+| mode | Recall@1 | Recall@5 | MRR |
+|---|---|---|---|
+| FTS5 / BM25 only | 0.580 | 0.660 | 0.609 |
+| vector only | 0.840 | 0.980 | 0.891 |
+| **hybrid (default)** | **0.820** | **0.980** | **0.876** |
+| recency baseline | 0.020 | 0.100 | 0.046 |
+
+Thoughts gate: 14/20 relevant contexts delivered a memory, 10/14 correct, **0/20** on
+irrelevant contexts. We also state clearly what is not measured — no head-to-head run
+against Mem0 / Zep / Letta / Hindsight, and no sdebench run yet.
+
+## What is inside
+
+| Layer | What it does |
+|---|---|
+| **Recall** | hybrid FTS5 + bge-small embeddings (384d, local), RRF + importance + confidence; modes `fts`/`vec`/`hybrid`; `explain=True` |
+| **Curation** | veracity tags, `supersedes`, `merged_into`, `atom_sources` evidence table, `pinned`, decay, review queue, correction ledger |
+| **Thoughts** | proactive recall: cosine floor 0.62, 12 h cooldown, suppressed after 2× `already_knew`, learns from verdicts |
+| **Consolidation** | relink edges, conflict → review queue, dedup sweep (`--dedup`), re-embed repair |
+| **Telemetry** | every recall logged (`recall_log`); verdicts `used / already_knew / all_clear / outdated`; `atlas report`; funnel |
+| **Wiki** | pages over atoms (prose + cited facts), revision history, agent edits go through review, markdown render |
+| **Graph** | `related(atom_id, hops=N)` recursive-CTE traversal over `edges` |
+| **Portability** | JSONL export/import with ids, timestamps and status preserved |
+
+## CLI
+
+```bash
 atlas stats
 atlas recall "what does the support plan cost"
-atlas report 7
+atlas explain "support plan price"        # ranking breakdown per atom
+atlas thoughts "how much do we charge?"   # proactive gate
+atlas report 7                            # recall telemetry
 atlas wiki list
+atlas related at_... --hops 2             # graph neighbours
+atlas export memories.jsonl               # portability
 ```
 
-Python:
+## Use as a Hermes memory provider
 
-```python
-from atlas_memory.store import AtlasStore
+1. Place the code outside `~/.hermes/plugins/` (e.g. `~/atlas-memory/`).
+2. `ln -s /path/to/atlas-memory/atlas ~/.hermes/plugins/atlas`
+3. `hermes config set memory.provider atlas`, then enable the plugin (`hermes plugins enable atlas`)
+   if it sits on the disabled list.
+4. Restart the gateway. The provider exposes the `atlas_*` tools below.
 
-s = AtlasStore().open()
-s.put("The support plan is priced at $99/mo.", kind="fact",
-      veracity="stated", source_ref="session:2026-12-23", importance=0.8)
-
-hits = s.search("support plan price")
-s.verdict("used", atom_id=hits[0]["id"])
-
-from atlas_memory import thoughts, wiki
-print(thoughts.consider(s, "how much do we charge for support?"))
-```
-
-Defaults: the DB lives at `data/atlas.db` inside the checkout and the rendered
-memory (persona, scenarios, wiki markdown) under `memory/`. Override with
-`ATLAS_DB_PATH` and `ATLAS_MEMORY_DIR`.
+| Tool | Purpose |
+|---|---|
+| `atlas_put` / `atlas_get` | store an atom / hybrid recall (`explain=True` optional) |
+| `atlas_verdict` / `atlas_report` | judge a recall / read telemetry |
+| `atlas_thoughts` | proactive recall + funnel |
+| `atlas_wiki` | pages over atoms: list / show / upsert (review-gated) / add_facts / render |
+| `atlas_stats` / `atlas_capture` | health / force extraction flush |
+| `atlas_review_queue` / `atlas_review_decision` | review workflow |
+| `atlas_persona` / `atlas_scenarios` | L3 identity card / L2 episodic files |
 
 ## Maintenance scripts
 
 | Script | Purpose |
 |---|---|
-| `scripts/atlas-dedup-sweep.py` | fold near-duplicate atoms (cosine ≥ 0.92) into one keeper; losers marked `merged_into`, never deleted. Dry run by default. |
-| `scripts/atlas-reembed.py` | detect and repair embeddings written by a degenerate/older model (fresh-vs-stored cosine < 0.95) |
+| `scripts/atlas-dedup-sweep.py` | fold cosine ≥ 0.92 near-duplicates into one keeper (`merged_into`, never deleted); dry run by default |
+| `scripts/atlas-reembed.py` | detect + repair embeddings that disagree with the current model (cos < 0.95) |
 | `scripts/atlas-consolidate.py` | dream cycle: relink → conflicts to review queue → optional dedup sweep |
-| `scripts/atlas-correct.py` | wrong answer → superseding atom + correction ledger of source docs to patch |
 | `scripts/atlas-relink.py` | edges, duplicate drift, unit-bearing value conflicts, fading atoms |
-| `scripts/atlas-bench.py` | retrieval ablation (FTS vs vector vs hybrid) + thoughts-gate benchmark |
-
-Run them with the same Python that has the dependencies installed, e.g.
-`python scripts/atlas-dedup-sweep.py` (dry run) then `--write`.
+| `scripts/atlas-correct.py` | wrong answer → superseding atom + source-doc correction ledger |
+| `scripts/atlas-bench.py` | retrieval ablation + thoughts-gate benchmark |
 
 ## Tests
 
 ```bash
-python tests/test_store.py
-python tests/test_extraction.py
-python tests/test_persona.py
-python tests/test_telemetry.py
-python tests/test_thoughts.py
-python tests/test_wiki.py
-python tests/test_dedup_guard.py
-python tests/test_search_modes.py
-python tests/test_extras.py
+python tests/test_store.py          # schema, put/get, hybrid recall, expiry, decay, supersede
+python tests/test_extraction.py     # guardrailed extraction, review routing, triggers
+python tests/test_persona.py        # L2 scenarios + L3 persona
+python tests/test_telemetry.py      # recall_log, verdicts, reports
+python tests/test_thoughts.py       # proactive gate, cooldown, suppression, funnel
+python tests/test_wiki.py           # pages, revisions, review-gated edits, render
+python tests/test_dedup_guard.py    # claims_compatible, merge evidence (atom_sources)
+python tests/test_search_modes.py   # fts/vec/hybrid, feedback, confidence ranking
+python tests/test_extras.py         # explain, graph hops, JSONL roundtrip, importance nudge
 ```
 
-Every suite uses a throwaway DB and never touches a live store.
-
-## Using it as a Hermes memory provider
-
-1. Place the code anywhere outside `~/.hermes/plugins/` (e.g. `~/atlas-memory/`).
-2. Symlink the bridge: `ln -s /path/to/atlas-memory/atlas ~/.hermes/plugins/atlas`.
-3. In `~/.hermes/config.yaml` set `memory.provider: atlas`.
-4. Restart the Hermes gateway from a shell outside the running gateway.
-
-The provider only loads when `memory.provider: atlas` is set.
-
-## Layout
-
-```
-atlas_memory/
-├── __init__.py     # AtlasMemoryProvider (Hermes MemoryProvider ABC) + register()
-├── config.py       # paths, budgets, defaults
-├── store.py        # SQLite schema: atoms + FTS5 + vec0 + telemetry + wiki/thoughts tables
-├── embedding.py    # fastembed wrapper (bge-small-en-v1.5, 384d, local)
-├── wiki.py         # pages over atoms: render, revisions, review-gated edits
-├── thoughts.py     # proactive recall: consider gate, funnel
-├── tools.py        # tool schemas + handlers (atlas_put, atlas_get, atlas_wiki, ...)
-scripts/            # maintenance: dedup-sweep, reembed, consolidate, relink, correct
-tests/              # 9 self-contained test scripts (throwaway DB each)
-```
+Every suite runs on a throwaway DB; 9 suites, 165 checks, no network.
 
 ## Privacy and network
 
-- **Local, no network at query time:** storage (SQLite), embeddings (fastembed
-  bge-small), recall, thoughts, the wiki and all maintenance scripts run on the
-  machine. No hosted service, no API key needed to recall.
-- **Extraction can call an LLM.** The extraction stage (turn -> atoms) uses the
-  Hermes host auxiliary model when available, otherwise it POSTs the transcript
-  to an OpenAI-compatible endpoint you configure via `ATLAS_LLM_BASE_URL`,
-  `ATLAS_LLM_API_KEY`, `ATLAS_LLM_MODEL`. If neither is set, extraction does
-  not run. Conversation content sent for extraction leaves the machine in that
-  case — configure a local model if that matters to you.
-- **Tiers are labels, not access control.** `private` / `fleet` / `public` on
-  wiki pages describe intent; they are not enforced permissions.
+- **Local, no network at query time:** storage, embeddings (fastembed bge-small), recall,
+  thoughts, wiki and maintenance scripts all run on the machine.
+- **Extraction can call an LLM.** The extraction stage (turns → atoms) uses the host
+  auxiliary model when available, otherwise an OpenAI-compatible endpoint configured via
+  `ATLAS_LLM_BASE_URL`, `ATLAS_LLM_API_KEY`, `ATLAS_LLM_MODEL`. If neither is set,
+  extraction does not run. Transcripts sent through extraction leave the machine in that
+  case — point it at a local model if that matters.
+- **Tiers are labels, not access control.** `private` / `fleet` / `public` on wiki pages
+  describe intent; they are not enforced permissions.
 
-## Benchmarks
+## Limits (stated plainly)
 
-See [`BENCHMARKS.md`](BENCHMARKS.md) — retrieval ablation, RRF tuning, and the
-proactive-thoughts gate; reproduce with `python scripts/atlas-bench.py`.
+Full-corpus numpy vector scan is comfortable to ~100k atoms, not millions. No cross-encoder
+reranker yet (on the roadmap, gated by the benchmark). Extraction quality is not
+benchmarked yet. No built-in encryption or backup orchestration. Wiki tiers are not
+enforced. Multi-hop traversal exists (`related`), graph-assisted recall does not yet fold
+into `atlas_get` ranking.
 
-## Design
+## Contributing
 
-See [`DESIGN.md`](DESIGN.md) for the architecture, the measured gaps against
-the state of the art (including proactive "Thoughts"-style delivery), and the
-build order.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Design rationale and phase plan are in
+[DESIGN.md](DESIGN.md); measurements and methods in [BENCHMARKS.md](BENCHMARKS.md);
+history in [CHANGELOG.md](CHANGELOG.md). Issues and PRs welcome — if a memory you
+expected is missing, an `explain=True` block is the fastest way to reproduce it.
 
 ## License
 

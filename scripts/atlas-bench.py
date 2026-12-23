@@ -166,12 +166,34 @@ def main() -> int:
               f"| " + " ".join(f"{k}:R1={v['recall@1']:.2f}" for k, v in res["by_kind"].items()))
         return res
 
+    def baseline(name, order):
+        """Query-independent baseline: the top-N atoms by some fixed ordering."""
+        top = [r["id"] for r in s.conn.execute(
+            f"SELECT id FROM atoms WHERE merged_into IS NULL ORDER BY {order} LIMIT ?", (args.limit,))]
+        r1 = r5 = 0
+        rr = 0.0
+        for kind, q, gold in queries:
+            if gold in top:
+                rank = top.index(gold) + 1
+                rr += 1.0 / rank
+                if rank <= 1:
+                    r1 += 1
+                if rank <= 5:
+                    r5 += 1
+        n = len(queries)
+        res = {"mode": name, "recall@1": round(r1 / n, 3), "recall@5": round(r5 / n, 3),
+               "mrr": round(rr / n, 3)}
+        print(f"{name:28s} R@1={res['recall@1']:.3f} R@5={res['recall@5']:.3f} MRR={res['mrr']:.3f}")
+        return res
+
     print(f"corpus: {len(GOLD)} gold + {len(ID_GOLD)} identifier + {len(distractors())} distractors ({len(GOLD) + len(ID_GOLD) + len(distractors())} atoms), {len(queries)} queries")
     rows = [
         evaluate("fts (BM25 only)", mode="fts"),
         evaluate("vec (cosine only)", mode="vec"),
         evaluate("hybrid (RRF+importance)", mode="hybrid"),
         evaluate("hybrid + feedback", mode="hybrid", feedback=True),
+        baseline("baseline: recency (latest 5)", "created_at DESC"),
+        baseline("baseline: importance (top 5)", "importance DESC"),
     ]
 
     # --- thoughts gate -----------------------------------------------------
