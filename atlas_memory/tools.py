@@ -67,6 +67,7 @@ def tool_schemas() -> List[Dict[str, Any]]:
                     "query": {"type": "string"},
                     "limit": {"type": "integer", "default": config.RECALL_TOP_K, "minimum": 1, "maximum": 20},
                     "include_superseded": {"type": "boolean", "default": False, "description": "include old-version atoms in results"},
+                    "explain": {"type": "boolean", "default": False, "description": "attach the ranking breakdown per atom (fts_rank, vec_rank, vec_sim, rrf, importance, confidence, score)"},
                 },
                 "required": ["query"],
             },
@@ -234,6 +235,7 @@ def handle_tool_call(store, tool_name: str, args: Dict[str, Any]) -> str:
             limit=int(args.get("limit", config.RECALL_TOP_K)),
             include_superseded=bool(args.get("include_superseded", False)),
             source="tool",
+            explain=bool(args.get("explain", False)),
         )
         return json.dumps({"ok": True, "results": results}, default=str)
     if tool_name == "atlas_stats":

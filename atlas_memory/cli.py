@@ -70,6 +70,33 @@ def main(argv=None) -> int:
         print(json.dumps(s.search(" ".join(args) or "test", limit=8), indent=2, default=str))
         s.close()
 
+    elif cmd == "explain":
+        s = _store()
+        print(json.dumps(s.search(" ".join(args) or "test", limit=8, explain=True, log=False),
+                         indent=2, default=str))
+        s.close()
+
+    elif cmd == "related":
+        # related <atom_id> [--hops N] [--limit N]
+        s = _store()
+        opts = _flags(args[1:], {"--hops", "--limit"})
+        print(json.dumps(s.related(args[0], hops=int(opts.get("--hops", 1)),
+                                    limit=int(opts.get("--limit", 25))), indent=2, default=str))
+        s.close()
+
+    elif cmd == "export":
+        s = _store()
+        path = args[0] if args else "atlas-export.jsonl"
+        n = s.export_jsonl(path)
+        print(json.dumps({"ok": True, "atoms": n, "path": path}))
+        s.close()
+
+    elif cmd == "import":
+        s = _store()
+        path = args[0]
+        print(json.dumps({"ok": True, **s.import_jsonl(path)}, indent=2))
+        s.close()
+
     elif cmd == "persona":
         from .persona import render_persona
         from . import config

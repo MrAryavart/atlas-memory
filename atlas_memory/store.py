@@ -566,6 +566,91 @@ class AtlasStore:
             )
         ]
 
+    # -- graph + portability -------------------------------------------------
+
+    def related(self, atom_id: str, hops: int = 1, limit: int = 25) -> List[Dict[str, Any]]:
+        """Neighbours of an atom in the edges graph (both directions), up to `hops`."""
+        rows = self.conn.execute(
+            """
+            WITH RECURSIVE walk(id, depth) AS (
+                SELECT to_id, 1 FROM edges WHERE from_id = ?
+                UNION
+                SELECT from_id, 1 FROM edges WHERE to_id = ?
+                UNION
+                SELECT e.to_id, w.depth + 1 FROM edges e JOIN walk w ON e.from_id = w.id
+                    WHERE w.depth + 1 <= ?
+                UNION
+                SELECT e.from_id, w.depth + 1 FROM edges e JOIN walk w ON e.to_id = w.id
+                    WHERE w.depth + 1 <= ?
+            )
+            SELECT a.*, MIN(w.depth) AS depth
+            FROM walk w JOIN atoms a ON a.id = w.id
+            WHERE a.id != ? AND a.merged_into IS NULL
+            GROUP BY a.id
+            ORDER BY depth, a.importance DESC
+            LIMIT ?
+            """,
+            (atom_id, atom_id, hops, hops, atom_id, limit),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    EXPORT_FIELDS = (
+        "id", "text", "kind", "veracity", "confidence", "source_ref", "importance",
+        "created_at", "updated_at", "valid_until", "supersedes", "merged_into", "pinned", "tags",
+    )
+
+    def export_jsonl(self, path: str) -> int:
+        """Portability: write every atom (all statuses) as JSONL. Embeddings are recomputed on import."""
+        n = 0
+        with open(path, "w", encoding="utf-8") as f:
+            cols = ", ".join(self.EXPORT_FIELDS)
+            for r in self.conn.execute(f"SELECT {cols} FROM atoms ORDER BY rowid"):
+                f.write(json.dumps({k: r[k] for k in self.EXPORT_FIELDS}) + "\n")
+                n += 1
+        return n
+
+    def import_jsonl(self, path: str, *, reembed: bool = True) -> Dict[str, int]:
+        """Portability: import atoms from JSONL, preserving ids/timestamps/status.
+
+        Existing ids are skipped. Embeddings are recomputed for imported atoms.
+        """
+        inserted = skipped = 0
+        cols = ", ".join(self.EXPORT_FIELDS)
+        placeholders = ",".join("?" for _ in self.EXPORT_FIELDS)
+        with open(path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                rec = json.loads(line)
+                aid = rec.get("id")
+                if not aid or self.conn.execute("SELECT 1 FROM atoms WHERE id=?", (aid,)).fetchone():
+                    skipped += 1
+                    continue
+                values = []
+                for k in self.EXPORT_FIELDS:
+                    v = rec.get(k)
+                    values.append(json.dumps(v) if k == "tags" and not isinstance(v, str) else v)
+                self.conn.execute(
+                    f"INSERT INTO atoms ({cols}) VALUES ({placeholders})", values
+                )
+                if reembed:
+                    emb = self._embed([rec["text"]])[0]
+                    self.conn.execute(
+                        "INSERT INTO atoms_vec(rowid, embedding) VALUES (?, ?)",
+                        (self._rowid_of(aid), json.dumps(emb)),
+                    )
+                    self.conn.execute(
+                        "INSERT OR REPLACE INTO atom_embeddings(atom_id, embedding) VALUES (?, ?)",
+                        (aid, json.dumps(emb)),
+                    )
+                self._record_source(aid, rec.get("source_ref") or "import:jsonl", _now())
+                inserted += 1
+        self.conn.commit()
+        with self._lock:
+            self._matrix = None
+        return {"inserted": inserted, "skipped": skipped}
+
     def _rowid_of(self, atom_id: str) -> int:
         return self.conn.execute("SELECT rowid FROM atoms WHERE id=?", (atom_id,)).fetchone()["rowid"]
 
@@ -594,6 +679,7 @@ class AtlasStore:
         source: str = "search",
         mode: str = "hybrid",
         feedback: bool = False,
+        explain: bool = False,
     ) -> List[Dict[str, Any]]:
         """Recall: BM25 (FTS5) + vector (cosine) + importance, fused with RRF.
 
@@ -655,15 +741,21 @@ class AtlasStore:
 
         # 3) RRF fusion
         fused: Dict[str, float] = {}
-        for fts_row in fts_rows:
+        parts: Dict[str, Dict[str, Any]] = {}
+        for rank, fts_row in enumerate(fts_rows):
             rowid = fts_row["rowid"]
             atom = self.conn.execute("SELECT * FROM atoms WHERE rowid=?", (rowid,)).fetchone()
             if atom is None:
                 continue
+            p = parts.setdefault(atom["id"], {})
+            p.setdefault("fts_rank", rank + 1)
             fused[atom["id"]] = fused.get(atom["id"], 0.0) + config.RECALL_FTS_WEIGHT / (
-                config.RECALL_RRF_K + len(fused) + 1
+                config.RECALL_RRF_K + rank + 1
             )
         for rank, (atom_id, sim) in enumerate(vec_hits):
+            p = parts.setdefault(atom_id, {})
+            p.setdefault("vec_rank", rank + 1)
+            p.setdefault("vec_sim", round(float(sim), 4))
             fused[atom_id] = fused.get(atom_id, 0.0) + config.RECALL_VEC_WEIGHT / (
                 config.RECALL_RRF_K + rank + 1
             )
@@ -693,6 +785,18 @@ class AtlasStore:
                     score *= 1.0 + 0.25 * math.log1p(fb["used"])
             d = dict(atom)
             d["score"] = round(score, 6)
+            if explain:
+                pp = parts.get(atom_id, {})
+                d["explain"] = {
+                    "fts_rank": pp.get("fts_rank"),
+                    "vec_rank": pp.get("vec_rank"),
+                    "vec_sim": pp.get("vec_sim"),
+                    "rrf": round(rrf, 6),
+                    "importance": atom["importance"],
+                    "confidence": atom["confidence"],
+                    "veracity": atom["veracity"],
+                    "score": round(score, 6),
+                }
             results.append(d)
 
         results.sort(key=lambda x: x["score"], reverse=True)
@@ -770,6 +874,16 @@ class AtlasStore:
                 f"UPDATE atom_feedback SET {verdict} = {verdict} + 1, last_at=? WHERE atom_id=?",
                 (now, atom_id),
             )
+            # Feedback nudges importance: a memory that changed behaviour gets
+            # slightly more weight; one called outdated fades.
+            if verdict == "used":
+                self.conn.execute(
+                    "UPDATE atoms SET importance = MIN(1.0, importance + 0.05) WHERE id=?", (atom_id,)
+                )
+            elif verdict == "outdated":
+                self.conn.execute(
+                    "UPDATE atoms SET importance = importance * 0.85 WHERE id=?", (atom_id,)
+                )
         self.conn.commit()
         return {"ok": True, "recall_id": row["id"], "verdict": verdict, "atom_id": atom_id or None}
 

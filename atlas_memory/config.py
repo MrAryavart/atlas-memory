@@ -35,8 +35,11 @@ ATOMS_BUDGET = 1200
 CANVAS_BUDGET = 500
 
 # Embedding model (matches Mnemosyne stack: local fastembed, 384d, $0)
-EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
-EMBEDDING_DIM = 384
+# Local fastembed model. Swap via env for other languages/models
+# (e.g. ATLAS_EMBEDDING_MODEL=BAAI/bge-m3, ATLAS_EMBEDDING_DIM=1024). The dim is baked
+# into the vec0 table at creation, so changing it requires a fresh store or re-embed.
+EMBEDDING_MODEL = os.environ.get("ATLAS_EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
+EMBEDDING_DIM = int(os.environ.get("ATLAS_EMBEDDING_DIM", "384"))
 
 # Curation defaults — design doc §8
 IMPORTANCE_DECAY_HALFLIFE_DAYS = 90
