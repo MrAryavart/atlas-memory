@@ -71,7 +71,7 @@ def main() -> int:
 
     import numpy as np
     from atlas_memory import config
-    from atlas_memory.store import AtlasStore
+    from atlas_memory.store import AtlasStore, claims_compatible
 
     threshold = args.threshold or config.DEDUP_SIM_THRESHOLD
     store = AtlasStore().open()
@@ -98,14 +98,21 @@ def main() -> int:
 
     uf = UnionFind()
     n_pairs = 0
+    skipped_incompatible = 0
     if n:
         sims = sub @ sub.T
         np.fill_diagonal(sims, 0.0)
         ii, jj = np.where(np.triu(sims, 1) >= threshold)
+        text_of = {aid: rows[aid]["text"] for aid in live_ids}
         for a, b in zip(ii.tolist(), jj.tolist()):
+            # semantic similarity is not factual equivalence: never fold a
+            # changed price/negation/temporal variant into its near-identical twin
+            if not claims_compatible(text_of[live_ids[a]], text_of[live_ids[b]]):
+                skipped_incompatible += 1
+                continue
             uf.union(live_ids[a], live_ids[b])
             n_pairs += 1
-    print(f"ATLAS_DEDUP: live={n} pairs>=threshold={n_pairs}")
+    print(f"ATLAS_DEDUP: live={n} pairs>=threshold={n_pairs} skipped_incompatible={skipped_incompatible}")
 
     clusters = {}
     for aid in live_ids:

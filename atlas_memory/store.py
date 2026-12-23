@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -179,6 +180,66 @@ END;
 VALID_KINDS = {"preference", "fact", "identity", "decision", "metric", "lesson", "entity", "task", "event"}
 VALID_VERACITY = {"stated", "tool", "inferred", "imported"}
 
+# --- dedup guard: semantic similarity is NOT factual equivalence --------------
+# High cosine similarity can pair two claims that are NOT duplicates: a current
+# price and its old price, a statement and its negation, "costs $99" and "used
+# to cost $99". Merging those loses information, so put() and the dedup sweep
+# refuse to merge unless the claims are compatible.
+
+# Unit-bearing values with the same unit must not disagree between the two
+# texts. (Bare numbers are codes/ports/dates — not compared.)
+_VALUE_RX = re.compile(
+    r"(?P<cur>C\$|CA\$|\$)\s?(?P<curnum>\d[\d,]*(?:\.\d+)?)"
+    r"|(?P<pct>\d[\d,]*(?:\.\d+)?)\s?%"
+    r"|(?P<pernum>\d[\d,]*(?:\.\d+)?)\s?/\s?(?:mo|month|hr|hour|wk|week|yr|year)\b",
+    re.IGNORECASE,
+)
+
+# Markers that flip the meaning of a claim relative to its near-identical twin.
+# If one text has it and the other does not, they are not the same claim.
+_TEMPORAL_MARKERS = [
+    r"\bused to\b", r"\bno longer\b", r"\bformerly\b", r"\bpreviously\b",
+    r"\bwill be\b", r"\bwon'?t be\b", r"\bwill not\b", r"\bscheduled to\b",
+    r"\bplanned\b", r"\bupcoming\b", r"\bdeprecated\b", r"\bretired\b",
+    r"\bnot\b", r"\bnever\b", r"\bwas\b", r"\bwere\b", r"\bwasn'?t\b",
+    r"\bwere not\b", r"\bisn'?t\b", r"\bdoesn'?t\b", r"\bdo not\b", r"\bdoes not\b",
+    r"\bbefore\b", r"\bafter\b", r"\buntil\b",
+]
+_TEMPORAL_RX = [re.compile(p, re.IGNORECASE) for p in _TEMPORAL_MARKERS]
+
+
+def _unit_values(text: str) -> Dict[str, set]:
+    """Unit-bearing values grouped by unit ('usd', 'pct', 'per')."""
+    out: Dict[str, set] = {}
+    for m in _VALUE_RX.finditer(text or ""):
+        if m.group("curnum"):
+            out.setdefault("currency", set()).add(float(m.group("curnum").replace(",", "")))
+        elif m.group("pct"):
+            out.setdefault("pct", set()).add(float(m.group("pct").replace(",", "")))
+        elif m.group("pernum"):
+            out.setdefault("per", set()).add(float(m.group("pernum").replace(",", "")))
+    return out
+
+
+def claims_compatible(a: str, b: str) -> bool:
+    """False when two near-duplicate texts are NOT the same claim.
+
+    Cheap, deterministic guard used before any dedup merge. Refuses when:
+      - both texts state unit-bearing values of the same unit and the sets differ
+        (a price/rate change is an update, not a duplicate)
+      - a negation/temporal marker appears in exactly one of the two texts
+        ("costs $99" vs "used to cost $99", "is live" vs "is not live")
+    """
+    va, vb = _unit_values(a), _unit_values(b)
+    for unit in va.keys() & vb.keys():
+        if va[unit] != vb[unit]:
+            return False
+    la, lb = a or "", b or ""
+    for rx in _TEMPORAL_RX:
+        if bool(rx.search(la)) != bool(rx.search(lb)):
+            return False
+    return True
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -215,6 +276,8 @@ class AtlasStore:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA busy_timeout=5000")   # concurrent writers wait instead of failing
+        conn.execute("PRAGMA synchronous=NORMAL")
         conn.execute("PRAGMA foreign_keys=ON")
         conn.enable_load_extension(True)
         sqlite_vec.load(conn)
@@ -366,6 +429,11 @@ class AtlasStore:
         embedding = self._embed([text])[0]
         if dedup and not supersedes:
             existing = self._dedup_candidate(text, embedding)
+            if existing is not None and not claims_compatible(text, existing["text"]):
+                # Wording is near-identical but it is a different claim (a changed
+                # value, a negation, a historical/temporal variant). Merging would
+                # lose information — write the new atom instead.
+                existing = None
             if existing is not None:
                 self.conn.execute(
                     "UPDATE atoms SET importance = MAX(importance, ?), updated_at = ?, "

@@ -75,6 +75,12 @@ The gate is deterministic and free; a model-backed judge can sit behind the same
   atom is kept (pinned > veracity rank > importance > length > oldest), tags are unioned,
   and the rest get `merged_into = keeper` (hidden from recall, never deleted).
 
+Every merge — at write time and in the sweep — is gated by `claims_compatible()`: two
+near-identical texts are NOT merged when they disagree on a unit-bearing value (`$99/mo` vs
+`$129/mo`, `67%` vs `61%`), or when a negation/temporal marker (`used to`, `no longer`, `not`,
+`formerly`, `scheduled to`) appears in only one of them. Semantic similarity is a heuristic
+for "looks like a duplicate", not evidence that two claims assert the same thing.
+
 `scripts/atlas-reembed.py` detects and repairs embeddings that disagree with the current
 model (fresh-vs-stored cosine < 0.95) — a batch written by a degenerate or older model would
 otherwise make semantic recall near-random.

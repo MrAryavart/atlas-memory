@@ -95,6 +95,7 @@ python tests/test_persona.py
 python tests/test_telemetry.py
 python tests/test_thoughts.py
 python tests/test_wiki.py
+python tests/test_dedup_guard.py
 ```
 
 Every suite uses a throwaway DB and never touches a live store.
@@ -120,7 +121,7 @@ atlas_memory/
 ├── thoughts.py     # proactive recall: consider gate, funnel
 ├── tools.py        # tool schemas + handlers (atlas_put, atlas_get, atlas_wiki, ...)
 scripts/            # maintenance: dedup-sweep, reembed, consolidate, relink, correct
-tests/              # 6 self-contained test scripts (throwaway DB each)
+tests/              # 7 self-contained test scripts (throwaway DB each)
 ```
 
 ## Design
