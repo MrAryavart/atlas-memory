@@ -82,6 +82,7 @@ memory (persona, scenarios, wiki markdown) under `memory/`. Override with
 | `scripts/atlas-consolidate.py` | dream cycle: relink → conflicts to review queue → optional dedup sweep |
 | `scripts/atlas-correct.py` | wrong answer → superseding atom + correction ledger of source docs to patch |
 | `scripts/atlas-relink.py` | edges, duplicate drift, unit-bearing value conflicts, fading atoms |
+| `scripts/atlas-bench.py` | retrieval ablation (FTS vs vector vs hybrid) + thoughts-gate benchmark |
 
 Run them with the same Python that has the dependencies installed, e.g.
 `python scripts/atlas-dedup-sweep.py` (dry run) then `--write`.
@@ -96,6 +97,7 @@ python tests/test_telemetry.py
 python tests/test_thoughts.py
 python tests/test_wiki.py
 python tests/test_dedup_guard.py
+python tests/test_search_modes.py
 ```
 
 Every suite uses a throwaway DB and never touches a live store.
@@ -121,8 +123,13 @@ atlas_memory/
 ├── thoughts.py     # proactive recall: consider gate, funnel
 ├── tools.py        # tool schemas + handlers (atlas_put, atlas_get, atlas_wiki, ...)
 scripts/            # maintenance: dedup-sweep, reembed, consolidate, relink, correct
-tests/              # 7 self-contained test scripts (throwaway DB each)
+tests/              # 8 self-contained test scripts (throwaway DB each)
 ```
+
+## Benchmarks
+
+See [`BENCHMARKS.md`](BENCHMARKS.md) — retrieval ablation, RRF tuning, and the
+proactive-thoughts gate; reproduce with `python scripts/atlas-bench.py`.
 
 ## Design
 

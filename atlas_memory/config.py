@@ -46,7 +46,9 @@ DEFAULT_CONFIDENCE = 0.7
 
 # Recall defaults — design doc §5
 RECALL_TOP_K = 8
-RECALL_RRF_K = 60  # RRF fusion constant
+RECALL_RRF_K = 10          # RRF fusion constant (tuned on the bench: sharper top ranks)
+RECALL_FTS_WEIGHT = 0.35   # BM25 is a precision signal, not an equal voter next to cosine
+RECALL_VEC_WEIGHT = 1.0
 
 # Extraction triggers — design doc §7 (human-irregular, NEVER fixed cron)
 EXTRACT_EVERY_N_TURNS = 40    # message-count trigger

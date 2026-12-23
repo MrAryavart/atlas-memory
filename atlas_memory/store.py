@@ -536,9 +536,14 @@ class AtlasStore:
         include_superseded: bool = False,
         log: bool = True,
         source: str = "search",
+        mode: str = "hybrid",
+        feedback: bool = False,
     ) -> List[Dict[str, Any]]:
-        """Hybrid recall: BM25 (FTS5) + vector (cosine) + importance, fused
-        with RRF (Reciprocal Rank Fusion). Returns atoms sorted by score.
+        """Recall: BM25 (FTS5) + vector (cosine) + importance, fused with RRF.
+
+        mode: "hybrid" (default) | "fts" (BM25 only) | "vec" (cosine only).
+        feedback: boost atoms the reader has marked `used` in atom_feedback.
+        Returns atoms sorted by score.
 
         Superseded atoms (targets of another atom's `supersedes`) and merged
         duplicates (merged_into) are excluded by default — the newest version
@@ -548,6 +553,8 @@ class AtlasStore:
         Every recall is logged to recall_log (timing, result ids) unless
         log=False; pass source= to tag the caller (prefetch|tool|cli|...).
         """
+        if mode not in {"hybrid", "fts", "vec"}:
+            raise ValueError(f"invalid search mode {mode!r}; expected hybrid|fts|vec")
         t0 = time.perf_counter()
         # Opportunistic maintenance: decay importance of stale atoms at most
         # once per decay interval (cheap meta check; no cron, no bot tell).
@@ -564,17 +571,18 @@ class AtlasStore:
                 )
             }
 
-        q_emb = self._embed([query])[0]
+        q_emb = self._embed([query])[0] if mode != "fts" else None
 
         # 1) FTS5 (keyword) hits
         fts_rows = []
-        try:
-            fts_rows = self.conn.execute(
-                "SELECT rowid, bm25(atoms_fts) AS rank FROM atoms_fts WHERE atoms_fts MATCH ? ORDER BY rank LIMIT ?",
-                (_fts_query(query), limit * 4),
-            ).fetchall()
-        except Exception:
-            fts_rows = []  # query syntax errors -> keyword path empty
+        if mode != "vec":
+            try:
+                fts_rows = self.conn.execute(
+                    "SELECT rowid, bm25(atoms_fts) AS rank FROM atoms_fts WHERE atoms_fts MATCH ? ORDER BY rank LIMIT ?",
+                    (_fts_query(query), limit * 4),
+                ).fetchall()
+            except Exception:
+                fts_rows = []  # query syntax errors -> keyword path empty
 
         # 2) Vector (semantic) hits — full-corpus numpy scan over the cached
         #    normalized matrix. This is what makes every atom semantically
@@ -582,11 +590,12 @@ class AtlasStore:
         import numpy as np
 
         vec_hits = []
-        ids, mat = self._vector_index()
-        if len(ids):
-            sims = mat @ self._normalize(q_emb)
-            top = np.argsort(-sims)[: limit * 4]
-            vec_hits = [(ids[int(i)], float(sims[int(i)])) for i in top]
+        if mode != "fts" and q_emb is not None:
+            ids, mat = self._vector_index()
+            if len(ids):
+                sims = mat @ self._normalize(q_emb)
+                top = np.argsort(-sims)[: limit * 4]
+                vec_hits = [(ids[int(i)], float(sims[int(i)])) for i in top]
 
         # 3) RRF fusion
         fused: Dict[str, float] = {}
@@ -595,9 +604,13 @@ class AtlasStore:
             atom = self.conn.execute("SELECT * FROM atoms WHERE rowid=?", (rowid,)).fetchone()
             if atom is None:
                 continue
-            fused[atom["id"]] = fused.get(atom["id"], 0.0) + 1.0 / (config.RECALL_RRF_K + len(fused) + 1)
+            fused[atom["id"]] = fused.get(atom["id"], 0.0) + config.RECALL_FTS_WEIGHT / (
+                config.RECALL_RRF_K + len(fused) + 1
+            )
         for rank, (atom_id, sim) in enumerate(vec_hits):
-            fused[atom_id] = fused.get(atom_id, 0.0) + 1.0 / (config.RECALL_RRF_K + rank + 1)
+            fused[atom_id] = fused.get(atom_id, 0.0) + config.RECALL_VEC_WEIGHT / (
+                config.RECALL_RRF_K + rank + 1
+            )
 
         # 4) Importance boost + expiry/supersede filter
         results = []
@@ -613,6 +626,12 @@ class AtlasStore:
             if not include_superseded and atom["merged_into"]:
                 continue
             score = rrf * (0.5 + 0.5 * atom["importance"])
+            if feedback:
+                fb = self.conn.execute(
+                    "SELECT used FROM atom_feedback WHERE atom_id=?", (atom_id,)
+                ).fetchone()
+                if fb and fb["used"]:
+                    score *= 1.0 + 0.25 * math.log1p(fb["used"])
             d = dict(atom)
             d["score"] = round(score, 6)
             results.append(d)
