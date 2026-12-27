@@ -116,7 +116,7 @@ embeddings, fused with RRF. Nothing calls a network at query time.
 
 | Layer | What it does |
 |---|---|
-| **Recall** | hybrid FTS5 + bge-small embeddings (384d, local), RRF + importance + confidence; modes `fts`/`vec`/`hybrid`; `explain=True` |
+| **Recall** | hybrid FTS5 + bge-small embeddings (384d, local), RRF + importance + confidence; modes `fts`/`vec`/`hybrid`; `explain=True`; optional local cross-encoder rerank (`ATLAS_RERANK_MODEL=jinaai/jina-reranker-v1-turbo-en`, off by default — measured in [docs/LOCOMO-IMPROVEMENTS.md](docs/LOCOMO-IMPROVEMENTS.md)) |
 | **Curation** | veracity tags, `supersedes`, `merged_into`, `atom_sources` evidence table, `pinned`, decay, review queue, correction ledger |
 | **Thoughts** | proactive recall: cosine floor 0.62, 12 h cooldown, suppressed after 2× `already_knew`, learns from verdicts |
 | **Maintenance** | runs itself (jittered 12 h ± 4 h, background thread, lease-guarded): decay · relink · conflicts → review queue · dedup sweep · ANALYZE |
@@ -228,7 +228,7 @@ encryption or backup orchestration. Wiki tiers are not enforced. Multi-hop trave
 ## Tests
 
 ```bash
-for t in tests/test_*.py; do python "$t" || exit 1; done    # 12 suites, 256 checks, no network
+for t in tests/test_*.py; do python "$t" || exit 1; done    # 13 suites, 270 checks, no network
 ```
 
 Every suite is a self-contained script on a throwaway DB (no live store is touched). Individually:
@@ -236,7 +236,8 @@ Every suite is a self-contained script on a throwaway DB (no live store is touch
 `test_extraction.py` (guardrailed extraction, review routing) · `test_persona.py` ·
 `test_telemetry.py` · `test_thoughts.py` · `test_wiki.py` · `test_dedup_guard.py` ·
 `test_search_modes.py` · `test_extras.py` · `test_maintenance.py` (self-maintenance, lease, nothing
-deleted) · `test_installer.py` (one-click install, wiring, uninstall) · `test_mcp.py` (MCP protocol).
+deleted) · `test_installer.py` (one-click install, wiring, uninstall) · `test_mcp.py` (MCP protocol) ·
+`test_rerank.py` (optional cross-encoder: ordering, explain entry, fallbacks).
 
 ## Contributing
 
