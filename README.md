@@ -14,6 +14,18 @@ is hybrid BM25 + local embeddings, fused with RRF. Nothing calls a network at qu
 
 > A claim cannot exist twice in two places, and every claim can be traced to the sentence it came from.
 
+## Watch it work (1:41)
+
+[![ATLAS explainer — one file, one command, every claim traceable](docs/media/atlas-explainer-poster.jpg)](docs/media/atlas-explainer.mp4)
+
+The full **5-minute** walkthrough — the atom, veracity and the review queue, hybrid recall and its
+benchmark, supersede/merge/pin/decay, the self-maintenance pass, thoughts, verdicts, the wiki and graph,
+how it compares to Mem0 / Zep / Letta / Hindsight / Mnemosyne (vendor numbers, labelled as such), and the
+one-line install — is attached to the [v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/tag/v0.8.0).
+
+<!-- To make the thumbnail above play inline instead of downloading, drag the mp4 into this README
+     through GitHub's web editor and replace the link target with the https://github.com/user-attachments/... URL. -->
+
 ## Install — one line, then nothing
 
 ```bash
