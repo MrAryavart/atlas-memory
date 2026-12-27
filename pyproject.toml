@@ -20,8 +20,24 @@ atlas = "atlas_memory.cli:main"
 
 [project.optional-dependencies]
 # nothing extra is required for a one-click install; this is for contributors
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]
 include = ["atlas_memory*"]
 exclude = ["tests*", "data*", "scripts*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = [".venv", "data", "docs"]
+
+[tool.ruff.lint]
+# Deliberately small: pycodestyle errors + pyflakes. The codebase predates a linter,
+# so the rule set is the one that is already true rather than a style rewrite.
+select = ["E", "F"]
+ignore = ["E501", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+# test suites import after setting ATLAS_DB_PATH, and one-liner lambdas there are fine
+"tests/*" = ["E402", "F401", "F841"]
+"scripts/*" = ["F841"]

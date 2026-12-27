@@ -1,0 +1,30 @@
+name: Feature request
+description: Propose a capability, or a question about the design
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before opening: the [roadmap](https://github.com/MrAryavart/atlas-memory/blob/main/ROADMAP.md)
+        lists what is planned and what is explicitly **not** planned (hosted service, second
+        database, cron capture, auto-resolving conflicts, hard deletes).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation, not the solution — it helps to know what you were doing.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you have in mind
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Design constraints (CONTRIBUTING.md §1)
+      options:
+        - label: "This keeps memory in one SQLite file (no second database)"
+        - label: "This does not add a network call at query time"
+        - label: "Nothing inferred becomes a fact without a review gate"
+        - label: "I need a conversation about the design before code (will open as a discussion)"

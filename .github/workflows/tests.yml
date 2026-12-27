@@ -4,20 +4,40 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
+          cache: pip
       - name: Install dependencies
-        run: pip install sqlite-vec fastembed numpy
-      - name: Run test suites
+        run: |
+          pip install --quiet sqlite-vec fastembed numpy
+          pip install --quiet -e . --no-deps
+      - name: Run test suites (12 suites, 256 checks)
         run: |
           for t in tests/test_*.py; do
             echo "== $t"
             python "$t" || exit 1
           done
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint (ruff)
+        run: |
+          pip install --quiet ruff
+          ruff check .

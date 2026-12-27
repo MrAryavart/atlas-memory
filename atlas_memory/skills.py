@@ -11,15 +11,12 @@ filesystem stats — no LLM.
 
 from __future__ import annotations
 
-import json
-import os
 import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict
 
-from . import config
 
 SKILLS_DIR = Path.home() / ".hermes" / "skills"
 
