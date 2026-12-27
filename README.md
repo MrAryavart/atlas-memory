@@ -4,8 +4,8 @@
 
 [![tests](https://github.com/MrAryavart/atlas-memory/actions/workflows/tests.yml/badge.svg)](https://github.com/MrAryavart/atlas-memory/actions/workflows/tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![release](https://img.shields.io/badge/release-v0.7.0-brightgreen)](https://github.com/MrAryavart/atlas-memory/releases)
-[![python](https://img.shields.io/badge/python-3.11%2B-3776AB)](pyproject.toml)
+[![release](https://img.shields.io/badge/release-v0.8.0-brightgreen)](https://github.com/MrAryavart/atlas-memory/releases)
+[![python](https://img.shields.io/badge/python-3.10%2B-3776AB)](pyproject.toml)
 
 One SQLite file. Every claim is an **atom** — one sentence, a source, a confidence, a
 veracity tag (`stated` / `tool` / `inferred` / `imported`). Changed facts never contradict,
@@ -14,13 +14,49 @@ is hybrid BM25 + local embeddings, fused with RRF. Nothing calls a network at qu
 
 > A claim cannot exist twice in two places, and every claim can be traced to the sentence it came from.
 
-## Try it in 30 seconds
+## Install — one line, then nothing
 
 ```bash
-pip install sqlite-vec fastembed numpy
+curl -fsSL https://raw.githubusercontent.com/MrAryavart/atlas-memory/main/install.sh | sh
+```
+
+That is the whole setup. The installer makes a private environment under `~/.atlas`,
+downloads the local embedding model, wires ATLAS into every AI client it finds
+(Claude Desktop, Cursor, VS Code, Windsurf, Zed, Codex CLI) over MCP, and runs the
+first maintenance pass. Every config file it touches is backed up first.
+
+**There is no cron job, no service and no audit to run.** ATLAS maintains itself:
+the whole pass — importance decay, re-linking, conflict flagging, review queue, duplicate
+folding, ANALYZE — runs on a jittered 12 h ± 4 h interval, inside whichever process opens
+the store first, on a background thread, guarded by a lease so two agents cannot collide.
+It writes its own reports to `~/.atlas/reports/`. A failure is recorded and retried, never
+raised at you.
+
+```
+$ atlas status
+ATLAS 0.8.0
+  store        /home/you/.atlas/atlas.db
+  atoms        1284  {'fact': 812, 'preference': 96, ...}
+  review       3 item(s) waiting — ignoring them is fine
+  maintenance  7 pass(es), last 2026-12-27T09:12:04+00:00, next due in 13.4h
+  last report  /home/you/.atlas/reports/maintenance-20261227-091204.md
+```
+
+`atlas doctor` is the only check you would ever run, and `atlas uninstall [--purge]`
+undoes exactly what the installer did. If your tool is not in the list above,
+`atlas install --print-config` prints the JSON block to paste.
+
+> The PyPI name `atlas-memory` belongs to an unrelated project, so the installer
+> installs from this repository and verifies the import afterwards rather than
+> trusting the name.
+
+### Try the demo without installing
+
+```bash
 git clone https://github.com/MrAryavart/atlas-memory && cd atlas-memory
+pip install sqlite-vec fastembed numpy
 python scripts/atlas-demo.py        # fictional demo store, zero setup
-for t in tests/test_*.py; do python "$t" || exit 1; done   # 9 suites, 165 checks
+for t in tests/test_*.py; do python "$t" || exit 1; done   # 12 suites, 256 checks
 ```
 
 ```

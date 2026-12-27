@@ -281,6 +281,9 @@ class AtlasStore:
         self._matrix = None
         self._matrix_ids: List[str] = []
         self._matrix_stamp: Optional[tuple] = None
+        # Self-maintenance on open (see maintenance.py). Set False for tooling
+        # that wants a read that never writes.
+        self.maintenance_on_open = True
 
     # -- lifecycle ----------------------------------------------------------
 
@@ -303,6 +306,15 @@ class AtlasStore:
         os.makedirs(os.path.dirname(os.path.abspath(self.db_path)), exist_ok=True)
         # Touch the thread-local so the calling thread has a connection.
         _ = self.conn
+        # Self-maintenance: nobody has to remember a cron job. If the pass is
+        # due, this process starts it on a daemon thread and returns immediately.
+        if self.maintenance_on_open:
+            try:
+                from . import maintenance
+
+                maintenance.ensure(self)
+            except Exception:
+                pass          # maintenance must never be able to break a read
         return self
 
     def _migrate(self, conn: sqlite3.Connection) -> None:

@@ -22,6 +22,15 @@ Commands:
   shadow                enable SHADOW MODE (mnemosyne stays primary, atlas logs)
   cutover               Phase 10 FINAL switch (gated on a passing shadow week)
   rollback              flip provider back to mnemosyne, remove plugin link
+
+Self-sufficient install (nothing to schedule afterwards):
+  install               create the store, wire detected AI clients, first pass
+  doctor                one-command health check (exit 1 if something needs a look)
+  status                human-readable summary
+  mcp                   stdio MCP server for any MCP-capable client
+  maintain              run a maintenance pass now (it normally runs itself)
+  watch                 optional daemon; not required
+  uninstall [--purge]   reverse the wiring, keep (or remove) the store
 """
 
 from __future__ import annotations
@@ -268,6 +277,97 @@ def main(argv=None) -> int:
         from .cutover import rollback
 
         print(json.dumps(rollback(), indent=2))
+
+    elif cmd == "install":
+        # One command, nothing else to do. --print-config for clients we do not know.
+        from pathlib import Path
+
+        from .installer import install, print_config, summary
+
+        if "--print-config" in args:
+            print(print_config())
+            return 0
+        opts = _flags(args, {"--home", "--clients"})
+        home = Path(opts["--home"]).expanduser() if opts.get("--home") else None
+        clients = None
+        if opts.get("--clients"):
+            clients = [c.strip() for c in opts["--clients"].split(",") if c.strip()]
+            if clients in (["none"], ["-"]):
+                clients = []
+        rep = install(home, clients=clients, warm="--no-warm" not in args)
+        print(summary(rep))
+
+    elif cmd == "doctor":
+        from .installer import doctor
+
+        return 0 if doctor()["ok"] else 1
+
+    elif cmd == "status":
+        # A summary a person can read. Nothing here needs action.
+        from . import config as _config
+        from . import maintenance
+
+        s = _store()
+        stats = s.stats()
+        m = maintenance.status(s)
+        pending = len(s.list_review(status="pending"))
+        print(f"ATLAS {_config.PROVIDER_VERSION}")
+        print(f"  store        {s.db_path}")
+        print(f"  atoms        {stats.get('atoms')}  {stats.get('kinds')}")
+        print(f"  review       {pending} item(s) waiting — ignoring them is fine")
+        print(f"  maintenance  {m['runs']} pass(es), last {m['last_run'] or 'never'}, "
+              f"next due in {m['due_in_hours']}h")
+        if m["last_error"]:
+            print(f"  last error   {m['last_error']}")
+        if m["last_report"]:
+            print(f"  last report  {m['last_report']}")
+        s.close()
+
+    elif cmd == "uninstall":
+        from pathlib import Path
+
+        from .installer import uninstall
+
+        opts = _flags(args, {"--home"})
+        home = Path(opts["--home"]).expanduser() if opts.get("--home") else None
+        print(json.dumps(uninstall(home, purge="--purge" in args), indent=2, default=str))
+
+    elif cmd == "mcp":
+        # stdio MCP server for any MCP-capable client.
+        from .mcp import main as mcp_main
+
+        return mcp_main(args)
+
+    elif cmd == "maintain":
+        # Normally unnecessary: the pass runs itself when the store is opened.
+        from . import maintenance
+
+        s = _store()
+        if "--status" in args:
+            print(json.dumps(maintenance.status(s), indent=2, default=str))
+        else:
+            print(json.dumps(maintenance.run(s, force=True, dedup="--no-dedup" not in args),
+                             indent=2, default=str))
+        s.close()
+
+    elif cmd == "watch":
+        # Optional long-running daemon. You never need it: opening the store is enough.
+        import time as _time
+
+        from . import maintenance
+
+        hours = 6.0
+        for i, a in enumerate(args):
+            if a == "--hours" and i + 1 < len(args):
+                hours = float(args[i + 1])
+        s = _store()
+        print(f"atlas watch: maintaining {s.db_path} every ~{hours}h (Ctrl-C to stop)")
+        while True:
+            try:
+                maintenance.run(s, force=True)
+            except Exception as exc:
+                print(f"maintenance error: {type(exc).__name__}: {exc}")
+            _time.sleep(max(60.0, hours * 3600.0))
 
     else:
         print(f"unknown command: {cmd}\n{__doc__}")

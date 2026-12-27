@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-memory"
-version = "0.3.0"
-description = "Local-first memory for agents and the people they work for"
+version = "0.8.0"
+description = "Local-first memory for agents and the people they work for: one file, one command, self-maintaining"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -17,6 +17,10 @@ dependencies = [
 
 [project.scripts]
 atlas = "atlas_memory.cli:main"
+
+[project.optional-dependencies]
+# nothing extra is required for a one-click install; this is for contributors
+dev = ["pytest>=7"]
 
 [tool.setuptools.packages.find]
 include = ["atlas_memory*"]
