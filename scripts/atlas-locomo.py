@@ -56,6 +56,15 @@ ANSWER_SYSTEM = (
     "(for example 21 May 2023), not a relative phrase. No explanation."
 )
 
+ANSWER_SYSTEM_STRICT = (
+    "You answer questions about a long conversation between two people. Use only the memory excerpts "
+    "given. If an excerpt gives a relative time (yesterday, last week, next month) convert it to a "
+    "calendar date using that excerpt's [YYYY-MM-DD] prefix before answering. Copy the specific words "
+    "from the excerpt (the place, the number, the name) rather than paraphrasing them. If no excerpt "
+    "contains the answer, reply exactly: No information available. "
+    "Answer in 1-6 words, no explanation, no citation."
+)
+
 JUDGE_SYSTEM = (
     "You grade an answer. Reply with exactly one word: CORRECT or INCORRECT.\n"
     "Consider an answer CORRECT if it is factually equivalent to the reference "
@@ -189,7 +198,8 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
                             rerank=True if getattr(args, "rerank", False) else None)
         memories = "\n".join(f"- {h['text']}  [{h['source_ref'].rsplit(':', 1)[-1]}]" for h in hits)
         prompt = (f"Memories:\n{memories}\n\nQuestion: {question}\nAnswer:")
-        pred = chat([{"role": "system", "content": ANSWER_SYSTEM},
+        system_prompt = ANSWER_SYSTEM_STRICT if getattr(args, "answer_prompt", "plain") == "strict" else ANSWER_SYSTEM
+        pred = chat([{"role": "system", "content": system_prompt},
                      {"role": "user", "content": prompt}], args.answer_model,
                     max_tokens=(400 if THINKING == "enabled" else 64), thinking=(THINKING == "enabled"))
         cat = q.get("category")
@@ -263,6 +273,8 @@ def main() -> int:
     ap.add_argument("--samples", default="", help="comma-separated sample indices (default: all)")
     ap.add_argument("--limit-per-sample", type=int, default=0)
     ap.add_argument("--thinking", action="store_true", help="let the model reason (slower, costs more)")
+    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict"],
+                    help="strict: convert relative times to dates and copy the exact words from the excerpt")
     ap.add_argument("--rerank", action="store_true", help="enable the local cross-encoder reranker in recall")
     ap.add_argument("--rerank-model", default="jinaai/jina-reranker-v1-turbo-en")
     ap.add_argument("--rerank-top", type=int, default=50)
@@ -286,6 +298,7 @@ def main() -> int:
         rows.extend(run_sample(i, data[i], a, lock))
     summary = summarise(rows)
     out = {"meta": {"benchmark": "LoCoMo (locomo10.json)", "k": a.k, "mode": a.mode,
+                    "answer_prompt": a.answer_prompt,
                     "rerank": (a.rerank_model if a.rerank else None), "rerank_top_n": (a.rerank_top if a.rerank else None),
                     "answer_model": a.answer_model, "judge_model": a.judge_model,
                     "atlas_version": "0.8.0", "samples": idxs, "seconds": round(time.time() - t0, 1),
