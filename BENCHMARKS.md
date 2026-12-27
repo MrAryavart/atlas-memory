@@ -50,6 +50,13 @@ What the numbers say, plainly:
   verdicts exist to boost. Feedback is measured instead by the live funnel
   (`atlas report`, `thoughts funnel`): checks → delivered → verdict mix.
 
+## LoCoMo
+
+A full LoCoMo run (1,986 questions, `locomo10.json`, ATLAS 0.8.0, k=10 hybrid, `deepseek-flash`
+answer and judge, turns stored as atoms without LLM extraction): **61.2% overall accuracy**,
+0.454 token F1, 68.3% evidence-in-top-10. Per-category numbers, the judge check and the caveats:
+[docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md). Harness: `scripts/atlas-locomo.py`.
+
 ## How this relates to other memory systems
 
 No head-to-head runtime numbers against Mem0, Zep/Graphiti, Letta or Hindsight

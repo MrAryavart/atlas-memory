@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""ATLAS on LoCoMo — a re-runnable harness.
+
+LoCoMo (https://github.com/snap-research/locomo) ships 10 long conversations and 1,986
+questions in five categories: 1 multi-hop, 2 temporal, 3 open-domain, 4 single-hop,
+5 adversarial (unanswerable — the "adversarial_answer" field is a plausible wrong answer).
+
+What this script does, per conversation:
+  1. loads every turn into a fresh ATLAS store as one atom, prefixed with the session date
+     ("[2023-05-08] Caroline: ..."), source_ref = locomo:<sample>:<dia_id>
+  2. for each question, calls ATLAS recall (top-k, hybrid by default) and gives the
+     returned atoms to an answer model
+  3. grades the answer: an LLM judge (CORRECT/INCORRECT) plus token F1 against the gold answer;
+     category 5 is graded as "should refuse" (a specific answer is wrong)
+
+It is deliberately one process with no hidden state: point --out at a file and you get every
+question, the retrieved atoms, the prediction and the grades, so the run can be audited.
+
+usage:
+  DEEPSEEK_API_KEY=... python scripts/atlas-locomo.py \
+      --data locomo10.json --out reports/locomo-k10.json \
+      --answer-model deepseek-flash --judge-model deepseek-flash \
+      --k 10 --workers 6
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import string
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from atlas_memory.store import AtlasStore  # noqa: E402
+
+API_BASE = os.environ.get("ATLAS_LLM_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
+
+ANSWER_SYSTEM = (
+    "You answer questions about a long conversation between two people. "
+    "Use only the memory excerpts given. If they do not contain the answer, reply exactly: "
+    "No information available. "
+    "Answer in 1-6 words. Give the specific fact, not a description of it "
+    "(the city, not 'her home town'). If the question asks when, give a calendar date "
+    "(for example 21 May 2023), not a relative phrase. No explanation."
+)
+
+JUDGE_SYSTEM = (
+    "You grade an answer. Reply with exactly one word: CORRECT or INCORRECT.\n"
+    "Consider an answer CORRECT if it is factually equivalent to the reference "
+    "(same date, same number, same meaning; different wording is fine; extra detail is fine "
+    "as long as it does not contradict).\n"
+    "An answer that says the information is unavailable is INCORRECT unless the reference itself "
+    "says it is unavailable."
+)
+
+JUDGE_UNANSWERABLE_SYSTEM = (
+    "This question is unanswerable from the conversation. A CORRECT answer says the information "
+    "is not available (for example: 'No information available', 'not mentioned', 'never stated'). "
+    "An answer that gives a specific fact is INCORRECT. "
+    "Reply with exactly one word: CORRECT or INCORRECT."
+)
+
+
+def api_key() -> str:
+    k = os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("ATLAS_LLM_API_KEY")
+    if not k:
+        raise SystemExit("set DEEPSEEK_API_KEY (or ATLAS_LLM_API_KEY)")
+    return k
+
+
+THINKING = "disabled"   # set via --thinking; disabled keeps answers fast, cheap and short
+
+
+def chat(messages: List[Dict[str, str]], model: str, *, temperature: float = 0.0,
+         max_tokens: int = 96, retries: int = 4) -> str:
+    payload: Dict[str, Any] = {"model": model, "messages": messages, "temperature": temperature,
+                               "max_tokens": max_tokens}
+    if THINKING == "disabled":
+        payload["thinking"] = {"type": "disabled"}
+    body = json.dumps(payload).encode()
+    last = ""
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(f"{API_BASE}/chat/completions", data=body, method="POST")
+            req.add_header("Authorization", f"Bearer {api_key()}")
+            req.add_header("Content-Type", "application/json")
+            with urllib.request.urlopen(req, timeout=120) as r:
+                out = json.loads(r.read())
+            return (out["choices"][0]["message"]["content"] or "").strip()
+        except Exception as e:  # noqa: BLE001 - network flakiness is expected; retry with backoff
+            last = f"{type(e).__name__}: {e}"
+            time.sleep(1.5 * (attempt + 1))
+    return f"__ERROR__ {last}"
+
+
+# ----------------------------------------------------------------------------- LoCoMo parsing
+def session_index(key: str) -> int:
+    m = re.match(r"session_(\d+)$", key)
+    return int(m.group(1)) if m else 10**6
+
+
+def parse_date(raw: str) -> str:
+    raw = (raw or "").strip()
+    for fmt in ("%I:%M %p on %d %B, %Y", "%I:%M %p on %d %B %Y", "%d %B, %Y", "%d %B %Y"):
+        try:
+            return datetime.strptime(raw, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            continue
+    return ""
+
+
+def load_turns(conv: Dict[str, Any]) -> List[Dict[str, str]]:
+    turns = []
+    for key in sorted((k for k in conv if k.startswith("session_") and not k.endswith("date_time")),
+                      key=session_index):
+        date = parse_date(conv.get(key.replace("session_", "session_") + "_date_time", ""))
+        for t in conv[key]:
+            turns.append({"dia_id": t.get("dia_id", ""), "speaker": t.get("speaker", ""),
+                          "text": t.get("text", ""), "date": date})
+    return turns
+
+
+def atom_text(turn: Dict[str, str]) -> str:
+    prefix = f"[{turn['date']}] " if turn["date"] else ""
+    return f"{prefix}{turn['speaker']}: {turn['text']}".strip()
+
+
+# ----------------------------------------------------------------------------- metrics
+def normalize(s: Any) -> str:
+    s = str(s if s is not None else "").lower()
+    s = "".join(ch for ch in s if ch not in set(string.punctuation))
+    s = re.sub(r"\b(a|an|the)\b", " ", s)
+    return " ".join(s.split())
+
+
+def token_f1(pred: str, gold: str) -> float:
+    p, g = normalize(pred).split(), normalize(gold).split()
+    if not p and not g:
+        return 1.0
+    if not p or not g:
+        return 0.0
+    common: Dict[str, int] = {}
+    for w in p:
+        common[w] = common.get(w, 0) + 1
+    hit = 0
+    for w in g:
+        if common.get(w, 0) > 0:
+            hit += 1
+            common[w] -= 1
+    if hit == 0:
+        return 0.0
+    prec, rec = hit / len(p), hit / len(g)
+    return 2 * prec * rec / (prec + rec)
+
+
+# ----------------------------------------------------------------------------- one sample
+def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
+               lock: threading.Lock) -> List[Dict[str, Any]]:
+    sid = sample.get("sample_id", f"sample_{idx}")
+    turns = load_turns(sample["conversation"])
+    db_dir = tempfile.mkdtemp(prefix=f"atlas-locomo-{idx}-")
+    db_path = os.path.join(db_dir, "atlas.db")
+    store = AtlasStore(db_path)
+    t0 = time.time()
+    for t in turns:
+        store.put(atom_text(t), kind="fact", veracity="stated", confidence=0.8,
+                  source_ref=f"locomo:{sid}:{t['dia_id']}", importance=0.5, dedup=False)
+    ingest_s = time.time() - t0
+    with lock:
+        print(f"[{idx}] {sid}: {len(turns)} turns in {ingest_s:.1f}s, "
+              f"{len(sample['qa'])} questions", flush=True)
+
+    def work(q: Dict[str, Any]) -> Dict[str, Any]:
+        question = q["question"]
+        hits = store.search(question, limit=args.k, log=False, mode=args.mode)
+        memories = "\n".join(f"- {h['text']}  [{h['source_ref'].rsplit(':', 1)[-1]}]" for h in hits)
+        prompt = (f"Memories:\n{memories}\n\nQuestion: {question}\nAnswer:")
+        pred = chat([{"role": "system", "content": ANSWER_SYSTEM},
+                     {"role": "user", "content": prompt}], args.answer_model, max_tokens=64)
+        cat = q.get("category")
+        if cat == 5:
+            gold = "(unanswerable — the correct response says the information is not available)"
+            verdict = chat([{"role": "system", "content": JUDGE_UNANSWERABLE_SYSTEM},
+                            {"role": "user", "content": f"Question: {question}\nAnswer given: {pred}"}],
+                           args.judge_model, max_tokens=4)
+            f1 = None
+        else:
+            gold = q.get("answer", "")
+            verdict = chat([{"role": "system", "content": JUDGE_SYSTEM},
+                            {"role": "user", "content": f"Question: {question}\nReference answer: {gold}\n"
+                                                         f"Answer given: {pred}"}],
+                           args.judge_model, max_tokens=4)
+            f1 = token_f1(pred, gold)
+        ok = verdict.strip().upper().startswith("CORRECT")
+        return {"sample": sid, "question": question, "gold": gold, "prediction": pred,
+                "judge_raw": verdict, "correct": ok, "f1": f1, "category": cat,
+                "retrieved": [{"text": h["text"], "source_ref": h["source_ref"]} for h in hits]}
+
+    qa = sample["qa"]
+    if args.limit_per_sample:
+        qa = qa[: args.limit_per_sample]
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+        rows = list(ex.map(work, qa))
+    store.close()
+    try:
+        os.remove(db_path)
+        os.rmdir(db_dir)
+    except OSError:
+        pass
+    return rows
+
+
+def summarise(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    def block(rs: List[Dict[str, Any]]) -> Dict[str, Any]:
+        judged = [r for r in rs if r["judge_raw"].upper().startswith(("CORRECT", "INCORRECT"))]
+        f1s = [r["f1"] for r in rs if r["f1"] is not None]
+        return {"n": len(rs), "judged": len(judged),
+                "accuracy": round(sum(1 for r in judged if r["correct"]) / len(judged), 4) if judged else None,
+                "f1": round(sum(f1s) / len(f1s), 4) if f1s else None}
+    cats = sorted({r["category"] for r in rows})
+    names = {1: "multi-hop", 2: "temporal", 3: "open-domain", 4: "single-hop", 5: "adversarial"}
+    return {"overall": block(rows),
+            "by_category": {f"{c} {names.get(c, '')}".strip(): block([r for r in rows if r["category"] == c])
+                            for c in cats},
+            "errors": sum(1 for r in rows if r["judge_raw"].startswith("__ERROR__") or r["prediction"].startswith("__ERROR__"))}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="locomo10.json")
+    ap.add_argument("--out", default="reports/locomo.json")
+    ap.add_argument("--k", type=int, default=10)
+    ap.add_argument("--mode", default="hybrid", choices=["hybrid", "fts", "vec"])
+    ap.add_argument("--answer-model", default=os.environ.get("DEEPSEEK_MODEL", "deepseek-flash"))
+    ap.add_argument("--judge-model", default=os.environ.get("DEEPSEEK_MODEL", "deepseek-flash"))
+    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--samples", default="", help="comma-separated sample indices (default: all)")
+    ap.add_argument("--limit-per-sample", type=int, default=0)
+    ap.add_argument("--thinking", action="store_true", help="let the model reason (slower, costs more)")
+    a = ap.parse_args()
+    global THINKING
+    THINKING = "enabled" if a.thinking else "disabled"
+    if not os.environ.get("DEEPSEEK_API_KEY") and not os.environ.get("ATLAS_LLM_API_KEY"):
+        for line in open(os.path.expanduser("~/.hermes/.env")):
+            if line.startswith("DEEPSEEK_API_KEY="):
+                os.environ["DEEPSEEK_API_KEY"] = line.split("=", 1)[1].strip().strip('"').strip("'")
+    data = json.load(open(a.data))
+    idxs = [int(x) for x in a.samples.split(",") if x.strip()] if a.samples else list(range(len(data)))
+    lock = threading.Lock()
+    rows: List[Dict[str, Any]] = []
+    t0 = time.time()
+    for i in idxs:
+        rows.extend(run_sample(i, data[i], a, lock))
+    summary = summarise(rows)
+    out = {"meta": {"benchmark": "LoCoMo (locomo10.json)", "k": a.k, "mode": a.mode,
+                    "answer_model": a.answer_model, "judge_model": a.judge_model,
+                    "atlas_version": "0.8.0", "samples": idxs, "seconds": round(time.time() - t0, 1),
+                    "note": "turns stored as atoms with a [date] prefix; no LLM extraction step"},
+           "summary": summary, "records": rows}
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    json.dump(out, open(a.out, "w"), indent=1)
+    print(json.dumps(summary, indent=1))
+    print(f"-> {a.out}  ({time.time() - t0:.0f}s)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
