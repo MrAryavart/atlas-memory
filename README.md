@@ -12,9 +12,9 @@ No server. No subscription. No database to run. One command installs it, and the
 
 https://github.com/user-attachments/assets/3f5457f3-4950-4161-a924-b6fabc1c2b18
 
-▶ **Above: the 1:32 cut, plays right here** — 1080p, 4.1 MB ·
-**full narration, 4:34, 13 scenes:** [atlas-explainer.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4).
-Same file, downloadable copy: [docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4).
+*ATLAS explainer — 1:32 walkthrough, 1080p, 4.1 MB. Full narration (4:34, 13 scenes):
+[atlas-explainer.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4) ·
+[docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4).*
 
 ---
 
@@ -71,7 +71,7 @@ ATLAS 0.8.0
   last report  /home/you/.atlas/reports/maintenance-20261227-091204.md
 ```
 
-Useful commands: `atlas doctor` (one health check — the only one you would ever run),
+Useful commands: `atlas doctor` (one health check),
 `atlas uninstall` (undo the wiring), `atlas uninstall --purge` (and delete the memory too).
 If your AI tool is not in the list above, `atlas install --print-config` prints the small JSON
 block to paste into it.
