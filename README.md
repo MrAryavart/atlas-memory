@@ -19,7 +19,7 @@ is hybrid BM25 + local embeddings, fused with RRF. Nothing calls a network at qu
 [![ATLAS explainer — 14 second preview](docs/media/atlas-explainer-preview.gif)](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4)
 
 **Full walkthrough — 5:04, 13 scenes, narrated:** [atlas-explainer.mp4](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4)
-· **1:41 cut:** [docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4)
+· **1:32 cut:** [docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4)
 
 It covers the atom, veracity and the review queue, hybrid recall with its reproducible benchmark,
 supersede / merge / pin / decay, the self-maintenance pass, thoughts, verdicts, the wiki and graph,
