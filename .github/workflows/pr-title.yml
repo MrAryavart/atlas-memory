@@ -24,6 +24,7 @@ jobs:
             perf
             chore
             ci
+            bench
           requireScope: false
           subjectPattern: ^(?![A-Z]).+$
           subjectPatternError: |
