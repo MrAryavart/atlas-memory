@@ -142,14 +142,20 @@ Synthetic deterministic ablation, 330 atoms / 50 queries — reproduce with
 | recency baseline | 0.020 | 0.100 | 0.046 |
 
 Thoughts gate: 14/20 relevant contexts delivered a memory, 10/14 correct, **0/20** on irrelevant
-contexts. ATLAS publishes no LoCoMo score, because it has not run one — and we say plainly that
-vendor-published LoCoMo / LongMemEval numbers for other memory systems are not comparable to this
-ablation. What is measured and what is not: [BENCHMARKS.md](BENCHMARKS.md).
+contexts.
 
-**How is this different from Hindsight, Mnemosyne or Mem0?** They report higher numbers on
-benchmarks ATLAS has not run, and ATLAS publishes no LoCoMo score. The differences are runtime,
-provenance and cost, not accuracy — [docs/COMPARISONS.md](docs/COMPARISONS.md) lays out the
-published numbers, the design differences, and where ATLAS is **not** the better choice.
+**LoCoMo (27 Dec 2026, 1,986 questions):** 61.2% overall accuracy with `deepseek-flash` as both
+answer model and judge, hybrid recall at k=10, turns stored as atoms without LLM extraction —
+33.3% multi-hop, 49.2% temporal, 25.0% open-domain, 65.3% single-hop, 87.4% adversarial (refusal).
+Gold evidence was in the top 10 for 68.3% of answerable questions. Method, judge check (92.5%
+agreement with a second judge) and caveats: [docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md) ·
+[BENCHMARKS.md](BENCHMARKS.md).
+
+**How is this different from Hindsight, Mnemosyne or Mem0?** Those projects report higher LoCoMo
+numbers under their own harnesses (Hindsight 89.6, Mem0 66.9, Zep 75.1, Letta 74.0, Mnemosyne 54.6);
+ATLAS's own run is 61.2% with `deepseek-flash` answering and judging. The differences are runtime,
+provenance and cost — [docs/COMPARISONS.md](docs/COMPARISONS.md) has the full comparison,
+including where ATLAS is **not** the better choice.
 
 ## Command reference
 

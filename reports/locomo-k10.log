@@ -1,0 +1,57 @@
+[0] conv-26: 419 turns in 29.7s, 199 questions
+[1] conv-30: 369 turns in 21.5s, 105 questions
+[2] conv-41: 663 turns in 16.4s, 193 questions
+[3] conv-42: 629 turns in 16.1s, 260 questions
+[4] conv-43: 680 turns in 27.3s, 242 questions
+[5] conv-44: 675 turns in 15.0s, 158 questions
+[6] conv-47: 689 turns in 28.6s, 190 questions
+[7] conv-48: 681 turns in 22.0s, 239 questions
+[8] conv-49: 509 turns in 14.7s, 196 questions
+[9] conv-50: 568 turns in 12.3s, 204 questions
+{
+ "overall": {
+  "n": 1986,
+  "judged": 1986,
+  "accuracy": 0.6118,
+  "f1": 0.4542
+ },
+ "by_category": {
+  "1 multi-hop": {
+   "n": 282,
+   "judged": 282,
+   "accuracy": 0.3333,
+   "f1": 0.3241
+  },
+  "2 temporal": {
+   "n": 321,
+   "judged": 321,
+   "accuracy": 0.4922,
+   "f1": 0.4627
+  },
+  "3 open-domain": {
+   "n": 96,
+   "judged": 96,
+   "accuracy": 0.25,
+   "f1": 0.1916
+  },
+  "4 single-hop": {
+   "n": 841,
+   "judged": 841,
+   "accuracy": 0.6528,
+   "f1": 0.5245
+  },
+  "5 adversarial": {
+   "n": 446,
+   "judged": 446,
+   "accuracy": 0.8744,
+   "f1": null
+  }
+ },
+ "errors": 0
+}
+-> reports/locomo-k10.json  (533s)
+
+--- validation (added 2026-12-27)
+[1] run = 2026-12-27, ATLAS 0.8.0, k=10 hybrid, answer+judge deepseek-flash (thinking disabled), turns as atoms, no extraction
+[2] overall accuracy 0.6118 / f1 0.4542 / n 1986 ; evidence@10 0.683
+[3] judge re-check: 200 items re-judged with deepseek-v4-pro, agreement 0.925, acc 0.580 vs 0.575

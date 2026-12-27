@@ -28,6 +28,9 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/dependabot.yml`
 - CI: `lint` job (`ruff check .`), `pr-title` workflow, `release` workflow (notes from this file on a tag)
 - `pyproject.toml`: `[dev]` extra, `[tool.ruff]` configuration
+- LoCoMo harness `scripts/atlas-locomo.py` and the first published run: 61.2% accuracy on 1,986
+  questions (k=10, `deepseek-flash` answer and judge, no LLM extraction), 68.3% evidence-in-top-10;
+  results in `reports/locomo-k10.json`, method in `docs/BENCHMARK-LOCOMO.md`
 
 ## [0.8.0] - 2026-12-27
 
