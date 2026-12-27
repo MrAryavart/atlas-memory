@@ -38,7 +38,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -84,10 +84,11 @@ THINKING = "disabled"   # set via --thinking; disabled keeps answers fast, cheap
 
 
 def chat(messages: List[Dict[str, str]], model: str, *, temperature: float = 0.0,
-         max_tokens: int = 96, retries: int = 4) -> str:
+         max_tokens: int = 96, retries: int = 4, thinking: Optional[bool] = None) -> str:
     payload: Dict[str, Any] = {"model": model, "messages": messages, "temperature": temperature,
                                "max_tokens": max_tokens}
-    if THINKING == "disabled":
+    use_thinking = (THINKING == "enabled") if thinking is None else thinking
+    if not use_thinking:
         payload["thinking"] = {"type": "disabled"}
     body = json.dumps(payload).encode()
     last = ""
@@ -188,24 +189,30 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
         memories = "\n".join(f"- {h['text']}  [{h['source_ref'].rsplit(':', 1)[-1]}]" for h in hits)
         prompt = (f"Memories:\n{memories}\n\nQuestion: {question}\nAnswer:")
         pred = chat([{"role": "system", "content": ANSWER_SYSTEM},
-                     {"role": "user", "content": prompt}], args.answer_model, max_tokens=64)
+                     {"role": "user", "content": prompt}], args.answer_model,
+                    max_tokens=(400 if THINKING == "enabled" else 64), thinking=(THINKING == "enabled"))
         cat = q.get("category")
         if cat == 5:
             gold = "(unanswerable — the correct response says the information is not available)"
             verdict = chat([{"role": "system", "content": JUDGE_UNANSWERABLE_SYSTEM},
                             {"role": "user", "content": f"Question: {question}\nAnswer given: {pred}"}],
-                           args.judge_model, max_tokens=4)
+                           args.judge_model, max_tokens=8, thinking=False)
             f1 = None
         else:
             gold = q.get("answer", "")
             verdict = chat([{"role": "system", "content": JUDGE_SYSTEM},
                             {"role": "user", "content": f"Question: {question}\nReference answer: {gold}\n"
                                                          f"Answer given: {pred}"}],
-                           args.judge_model, max_tokens=4)
+                           args.judge_model, max_tokens=8, thinking=False)
             f1 = token_f1(pred, gold)
         ok = verdict.strip().upper().startswith("CORRECT")
+        ev = set(q.get("evidence") or [])
+        got = [h["source_ref"].split(":", 2)[2] for h in hits if h["source_ref"].count(":") >= 2]
+        rank = next((i + 1 for i, x in enumerate(got) if x in ev), None)
         return {"sample": sid, "question": question, "gold": gold, "prediction": pred,
                 "judge_raw": verdict, "correct": ok, "f1": f1, "category": cat,
+                "evidence_hit": (rank is not None) if ev else None,
+                "evidence_rank": rank, "n_evidence": len(ev),
                 "retrieved": [{"text": h["text"], "source_ref": h["source_ref"]} for h in hits]}
 
     qa = sample["qa"]
@@ -231,7 +238,13 @@ def summarise(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
                 "f1": round(sum(f1s) / len(f1s), 4) if f1s else None}
     cats = sorted({r["category"] for r in rows})
     names = {1: "multi-hop", 2: "temporal", 3: "open-domain", 4: "single-hop", 5: "adversarial"}
-    return {"overall": block(rows),
+    hits = [r["evidence_hit"] for r in rows if r.get("evidence_hit") is not None]
+    ev = {"n": len(hits), "recall_at_k": round(sum(hits) / len(hits), 4) if hits else None,
+          "accuracy_when_hit": round(sum(1 for r in rows if r.get("evidence_hit") and r["correct"]) /
+                                      max(1, sum(1 for r in rows if r.get("evidence_hit"))), 4),
+          "accuracy_when_missed": round(sum(1 for r in rows if r.get("evidence_hit") is False and r["correct"]) /
+                                        max(1, sum(1 for r in rows if r.get("evidence_hit") is False)), 4)}
+    return {"overall": block(rows), "evidence": ev,
             "by_category": {f"{c} {names.get(c, '')}".strip(): block([r for r in rows if r["category"] == c])
                             for c in cats},
             "errors": sum(1 for r in rows if r["judge_raw"].startswith("__ERROR__") or r["prediction"].startswith("__ERROR__"))}
