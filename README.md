@@ -14,17 +14,21 @@ is hybrid BM25 + local embeddings, fused with RRF. Nothing calls a network at qu
 
 > A claim cannot exist twice in two places, and every claim can be traced to the sentence it came from.
 
-## Watch it work (1:41)
+## Watch it work
 
-[![ATLAS explainer — one file, one command, every claim traceable](docs/media/atlas-explainer-poster.jpg)](docs/media/atlas-explainer.mp4)
+[![ATLAS explainer — 14 second preview](docs/media/atlas-explainer-preview.gif)](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4)
 
-The full **5-minute** walkthrough — the atom, veracity and the review queue, hybrid recall and its
-benchmark, supersede/merge/pin/decay, the self-maintenance pass, thoughts, verdicts, the wiki and graph,
-how it compares to Mem0 / Zep / Letta / Hindsight / Mnemosyne (vendor numbers, labelled as such), and the
-one-line install — is attached to the [v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/tag/v0.8.0).
+**Full walkthrough — 5:04, 13 scenes, narrated:** [atlas-explainer.mp4](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4)
+· **1:41 cut:** [docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4)
 
-<!-- To make the thumbnail above play inline instead of downloading, drag the mp4 into this README
-     through GitHub's web editor and replace the link target with the https://github.com/user-attachments/... URL. -->
+It covers the atom, veracity and the review queue, hybrid recall with its reproducible benchmark,
+supersede / merge / pin / decay, the self-maintenance pass, thoughts, verdicts, the wiki and graph,
+how ATLAS compares to Mem0 / Zep / Letta / Hindsight / Mnemosyne (vendor numbers, labelled as such),
+and the one-line install.
+
+<!-- GitHub only renders an inline player for files uploaded through the web editor
+     (https://github.com/user-attachments/assets/...). A repo-relative .mp4 downloads instead,
+     which is why the preview above is a GIF: it autoplays here and links to the full video. -->
 
 ## Install — one line, then nothing
 
