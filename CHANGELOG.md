@@ -24,7 +24,7 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 
 ### Added
 
-- `docs/RELEASING.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`
+- `docs/RELEASING.md`, `docs/COMPARISONS.md`, `ROADMAP.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`
 - `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/dependabot.yml`
 - CI: `lint` job (`ruff check .`), `pr-title` workflow, `release` workflow (notes from this file on a tag)
 - `pyproject.toml`: `[dev]` extra, `[tool.ruff]` configuration
