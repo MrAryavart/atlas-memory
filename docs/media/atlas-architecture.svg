@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="ATLAS architecture: conversations, tools and imports feed one SQLite file; four views sit on top — recall, thoughts, maintenance and the wiki — serving agent context and humans.">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#3F5268"/>
+    </marker>
+    <style>
+      .t  { font: 600 19px Inter, "Helvetica Neue", Arial, sans-serif; fill: #E8EEF5; }
+      .s  { font: 500 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #93A1B1; }
+      .tt { font: 600 16px Inter, "Helvetica Neue", Arial, sans-serif; fill: #E8EEF5; }
+      .k  { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 1.4px; }
+      .l  { font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #5D6B7C; }
+      .box{ fill: #141A22; stroke: #243040; stroke-width: 1.4; rx: 12; }
+      .ed { stroke: #3F5268; stroke-width: 1.8; fill: none; marker-end: url(#ar); }
+    </style>
+  </defs>
+
+  <rect x="8" y="8" width="1184" height="504" rx="18" fill="#0B0F14" stroke="#243040" stroke-width="1.4"/>
+
+  <text x="42" y="52" class="k" fill="#F2B84B">ATLAS</text>
+  <text x="112" y="52" class="s" style="fill:#93A1B1">one SQLite file, four views on top — nothing calls a network at query time</text>
+
+  <!-- sources -->
+  <rect class="box" x="40" y="196" width="184" height="118"/>
+  <text x="60" y="236" class="tt">turns · tools</text>
+  <text x="60" y="260" class="tt">imports</text>
+  <text x="60" y="288" class="l">what the agent saw</text>
+
+  <!-- store -->
+  <rect x="292" y="164" width="250" height="182" rx="12" fill="#1A222D" stroke="#2E3D50" stroke-width="1.6"/>
+  <text x="312" y="204" class="k" fill="#58C4DD">atlas.db</text>
+  <text x="312" y="232" class="tt">one SQLite file</text>
+  <text x="312" y="260" class="l">atoms · atoms_fts</text>
+  <text x="312" y="280" class="l">atoms_vec · edges</text>
+  <text x="312" y="300" class="l">atom_sources · review_queue</text>
+  <text x="312" y="320" class="l">recall_log · wiki_pages</text>
+
+  <!-- source -> store -->
+  <path class="ed" d="M224,255 C258,255 262,255 290,255"/>
+  <text x="228" y="238" class="l">extract</text>
+
+  <!-- services -->
+  <rect class="box" x="620" y="84" width="300" height="72"/>
+  <text x="640" y="114" class="tt">Recall</text>
+  <text x="640" y="137" class="l">FTS5 + local bge-small → RRF → explain</text>
+
+  <rect class="box" x="620" y="172" width="300" height="72"/>
+  <text x="640" y="202" class="tt">Thoughts</text>
+  <text x="640" y="225" class="l">proactive gate: floor · 12 h · verdicts</text>
+
+  <rect class="box" x="620" y="260" width="300" height="72"/>
+  <text x="640" y="290" class="tt">Maintenance</text>
+  <text x="640" y="313" class="l" style="fill:#6FCF8E">every ~12 h, in-process — writes back</text>
+
+  <rect class="box" x="620" y="348" width="300" height="72"/>
+  <text x="640" y="378" class="tt">Wiki</text>
+  <text x="640" y="401" class="l">pages over atoms, review-gated edits</text>
+
+  <!-- store -> services -->
+  <path class="ed" d="M542,225 C580,225 580,120 618,120"/>
+  <path class="ed" d="M542,240 C575,240 580,208 618,208"/>
+  <path class="ed" d="M542,272 C575,272 580,296 618,296"/>
+  <path class="ed" d="M542,290 C580,290 580,384 618,384"/>
+
+
+  <!-- outputs -->
+  <rect class="box" x="972" y="116" width="184" height="74"/>
+  <text x="992" y="146" class="tt">agent context</text>
+  <text x="992" y="168" class="l">atom id + source</text>
+
+  <rect class="box" x="972" y="324" width="184" height="74"/>
+  <text x="992" y="354" class="tt">humans</text>
+  <text x="992" y="376" class="l">every bullet cited</text>
+
+  <path class="ed" d="M920,120 C946,120 946,152 970,152"/>
+  <path class="ed" d="M920,208 C946,208 946,156 970,156"/>
+  <path class="ed" d="M920,384 C946,384 946,360 970,360"/>
+
+  <text x="42" y="486" class="l">Changed facts supersede, duplicates merge — nothing is hard-deleted. Every claim keeps its source.</text>
+</svg>
