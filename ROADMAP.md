@@ -32,16 +32,20 @@ so nobody has to guess.
   Codex CLI; reports for others (JetBrains, Neovim, …) are welcome.
 - **A sdebench run** — requires running an agent loop with ATLAS as its memory backend; the public
   harness is `hindsightai/agent-memory-benchmark/tree/main/sdebench`.
+- **LongMemEval and a LoCoMo rerun with the extraction stage** — the first LoCoMo run (61.2%,
+  `deepseek-flash` answer and judge, turns stored as atoms) is published in
+  [docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md); the next measurement is the same benchmark
+  with LLM extraction on and a stronger answer model.
 
-## Not planned (say so early)
+## Not planned
 
 - A hosted service or a paid tier. ATLAS is a file on your disk.
 - A second database, a graph database, or a vector service. One SQLite file, views on top.
 - Fixed-schedule cron capture. Extraction is trigger-based (turn count / idle), not a clock.
 - Auto-resolving contradictions. A conflict is a human (or an explicit agent) decision.
 - Hard deletes. `supersedes` and `merged_into` keep the history auditable.
-- Chasing LoCoMo or LongMemEval leaderboard numbers with a different corpus and judge. If a
-  comparable run happens, it will be published with the method and the misses.
+- Publishing benchmark numbers without the harness named. Any run is published with its corpus,
+  answer model, judge and per-question results — the LoCoMo run above is the format.
 
 ## How items move
 
