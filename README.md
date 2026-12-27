@@ -146,6 +146,11 @@ contexts. ATLAS publishes no LoCoMo score, because it has not run one — and we
 vendor-published LoCoMo / LongMemEval numbers for other memory systems are not comparable to this
 ablation. What is measured and what is not: [BENCHMARKS.md](BENCHMARKS.md).
 
+**How is this different from Hindsight, Mnemosyne or Mem0?** They report higher numbers on
+benchmarks ATLAS has not run, and ATLAS publishes no LoCoMo score. The differences are runtime,
+provenance and cost, not accuracy — [docs/COMPARISONS.md](docs/COMPARISONS.md) lays out the
+published numbers, the design differences, and where ATLAS is **not** the better choice.
+
 ## Command reference
 
 ```bash
