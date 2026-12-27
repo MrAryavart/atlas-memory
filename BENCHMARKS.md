@@ -54,8 +54,9 @@ What the numbers say, plainly:
 
 A full LoCoMo run (1,986 questions, `locomo10.json`, ATLAS 0.8.0, k=10 hybrid, `deepseek-flash`
 answer and judge, turns stored as atoms without LLM extraction): **61.2% overall accuracy**,
-0.454 token F1, 68.3% evidence-in-top-10. Per-category numbers, the judge check and the caveats:
-[docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md). Harness: `scripts/atlas-locomo.py`.
+0.454 token F1, 68.3% evidence-in-top-10. At k=20 the same run reaches **64.6%** (token F1 0.508). Per-category numbers, the judge check,
+the caveats and the diagnostics behind the difference: [docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md),
+[docs/LOCOMO-IMPROVEMENTS.md](docs/LOCOMO-IMPROVEMENTS.md). Harness: `scripts/atlas-locomo.py`.
 
 ## How this relates to other memory systems
 
