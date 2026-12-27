@@ -31,6 +31,9 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - LoCoMo harness `scripts/atlas-locomo.py` and the first published run: 61.2% accuracy on 1,986
   questions (k=10, `deepseek-flash` answer and judge, no LLM extraction), 68.3% evidence-in-top-10;
   results in `reports/locomo-k10.json`, method in `docs/BENCHMARK-LOCOMO.md`
+- LoCoMo harness `--answer-prompt strict` (date conversion + exact words) — tested on 497 questions
+  against the plain prompt: 65.8% with a citation suffix, 63.4% without, 64.8% plain — no clear win,
+  plain stays the default
 - Optional local cross-encoder rerank in recall: `ATLAS_RERANK_MODEL` / `ATLAS_RERANK_TOP_N` env,
   `search(..., rerank=True|False|None)`, `rerank_score` on atoms and `explain["rerank"]`; off by
   default, falls back silently if the model is missing or fails; `tests/test_rerank.py` (14 checks)
