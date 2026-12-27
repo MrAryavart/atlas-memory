@@ -185,7 +185,8 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
 
     def work(q: Dict[str, Any]) -> Dict[str, Any]:
         question = q["question"]
-        hits = store.search(question, limit=args.k, log=False, mode=args.mode)
+        hits = store.search(question, limit=args.k, log=False, mode=args.mode,
+                            rerank=True if getattr(args, "rerank", False) else None)
         memories = "\n".join(f"- {h['text']}  [{h['source_ref'].rsplit(':', 1)[-1]}]" for h in hits)
         prompt = (f"Memories:\n{memories}\n\nQuestion: {question}\nAnswer:")
         pred = chat([{"role": "system", "content": ANSWER_SYSTEM},
@@ -262,9 +263,16 @@ def main() -> int:
     ap.add_argument("--samples", default="", help="comma-separated sample indices (default: all)")
     ap.add_argument("--limit-per-sample", type=int, default=0)
     ap.add_argument("--thinking", action="store_true", help="let the model reason (slower, costs more)")
+    ap.add_argument("--rerank", action="store_true", help="enable the local cross-encoder reranker in recall")
+    ap.add_argument("--rerank-model", default="jinaai/jina-reranker-v1-turbo-en")
+    ap.add_argument("--rerank-top", type=int, default=50)
     a = ap.parse_args()
     global THINKING
     THINKING = "enabled" if a.thinking else "disabled"
+    if a.rerank:
+        from atlas_memory import config as _config
+        _config.RERANK_MODEL = a.rerank_model
+        _config.RERANK_TOP_N = a.rerank_top
     if not os.environ.get("DEEPSEEK_API_KEY") and not os.environ.get("ATLAS_LLM_API_KEY"):
         for line in open(os.path.expanduser("~/.hermes/.env")):
             if line.startswith("DEEPSEEK_API_KEY="):
@@ -278,6 +286,7 @@ def main() -> int:
         rows.extend(run_sample(i, data[i], a, lock))
     summary = summarise(rows)
     out = {"meta": {"benchmark": "LoCoMo (locomo10.json)", "k": a.k, "mode": a.mode,
+                    "rerank": (a.rerank_model if a.rerank else None), "rerank_top_n": (a.rerank_top if a.rerank else None),
                     "answer_model": a.answer_model, "judge_model": a.judge_model,
                     "atlas_version": "0.8.0", "samples": idxs, "seconds": round(time.time() - t0, 1),
                     "note": "turns stored as atoms with a [date] prefix; no LLM extraction step"},
