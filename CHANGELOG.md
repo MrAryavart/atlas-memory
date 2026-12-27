@@ -18,6 +18,9 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - `ruff` adopted with a deliberately small rule set (pycodestyle errors + pyflakes); the few real
   findings it reported are fixed (a missing `typing` import in `cli.py`, unused imports).
 - Version policy: releases are tagged at release time; PRs do not bump versions.
+- README: the 1:32 walkthrough is embedded as an inline player (GitHub user-attachment, 4.1 MB cut
+  re-encoded at 300 kbps — the previous 8.4 MB cut is replaced in `docs/media/`); the preview GIF and
+  poster files were removed with it.
 
 ### Added
 
