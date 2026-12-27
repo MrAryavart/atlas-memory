@@ -80,22 +80,6 @@ block to paste into it.
 > The name `atlas-memory` on PyPI belongs to an unrelated project, so the installer installs from
 > this repository and checks the import afterwards rather than trusting the package name.
 
-### Try the demo without installing anything
-
-```bash
-git clone https://github.com/MrAryavart/atlas-memory && cd atlas-memory
-pip install sqlite-vec fastembed numpy
-python scripts/atlas-demo.py        # fictional demo store, zero setup
-for t in tests/test_*.py; do python "$t" || exit 1; done   # 12 suites, 256 checks
-```
-
-```
-recall: 4 hits
-  - Acme's support plan is priced at $99/mo. [at_...]
-thought: ATLAS thought (relevant to this turn, sim 0.71): Acme's support plan is priced at $99/mo. ...
-wiki page: data/demo-memory/wiki/acme.md
-```
-
 ---
 
 ## How it works — the five words you need
@@ -112,17 +96,7 @@ wiki page: data/demo-memory/wiki/acme.md
 
 ## How it works — for engineers
 
-```mermaid
-flowchart LR
-    A[conversations / tools / imports] --> B[(SQLite: atoms · embeddings · edges · atom_sources)]
-    B --> C[Recall<br/>FTS5 + local bge-small, RRF, explain]
-    B --> D[Thoughts<br/>proactive gate: relevance floor, cooldown, verdicts]
-    B --> E[Consolidation<br/>relink · conflict queue · dedup guard]
-    B --> F[Wiki<br/>pages rendered over atoms, review-gated edits]
-    C --> G[agent context]
-    D --> G
-    F --> H[humans]
-```
+![ATLAS architecture — one SQLite file, with recall, thoughts, maintenance and the wiki on top](docs/media/atlas-architecture.svg)
 
 One SQLite file. Every claim is an **atom** — one sentence, a source, a confidence, a veracity tag
 (`stated` / `tool` / `inferred` / `imported`). Changed facts never contradict, they **supersede**.
