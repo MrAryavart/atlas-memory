@@ -31,10 +31,15 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - LoCoMo harness `scripts/atlas-locomo.py` and the first published run: 61.2% accuracy on 1,986
   questions (k=10, `deepseek-flash` answer and judge, no LLM extraction), 68.3% evidence-in-top-10;
   results in `reports/locomo-k10.json`, method in `docs/BENCHMARK-LOCOMO.md`
+- Optional local cross-encoder rerank in recall: `ATLAS_RERANK_MODEL` / `ATLAS_RERANK_TOP_N` env,
+  `search(..., rerank=True|False|None)`, `rerank_score` on atoms and `explain["rerank"]`; off by
+  default, falls back silently if the model is missing or fails; `tests/test_rerank.py` (14 checks)
 - LoCoMo diagnostics (`docs/LOCOMO-IMPROVEMENTS.md`, `scripts/atlas-locomo-curve.py`): evidence-rank
   curve (67.7% at top-10, 78.6% at top-20, 88.1% at top-50), k=20 run at 64.6% accuracy,
   cross-encoder rerank over top-20 (evidence@1 32.6% → 42.0%, @10 +2.9), stronger answer model
-  tested and ruled out (59.4% vs 64.8% on the same subset); harness now records evidence hits
+  tested and ruled out (59.4% vs 64.8% on the same subset); reranker end-to-end probe at k=20 was
+  flat-to-worse (65.3% vs 66.3% on one conversation, evidence@20 76.1% vs 82.7%) so it stays
+  opt-in; harness now records evidence hits and accepts `--rerank`
 
 ## [0.8.0] - 2026-12-27
 

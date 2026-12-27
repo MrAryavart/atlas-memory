@@ -16,6 +16,7 @@ local fastembed (bge-small-en-v1.5, 384d) — no network, no cost.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 import re
@@ -28,6 +29,8 @@ from typing import Any, Dict, List, Optional
 import sqlite_vec
 
 from . import config
+
+logger = logging.getLogger(__name__)
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS atoms (
@@ -274,6 +277,7 @@ class AtlasStore:
         self._local = threading.local()
         self._lock = threading.RLock()  # guards _embedder + _vec_rows (shared across threads)
         self._embedder = None  # lazy import in embedding.py
+        self._reranker = None  # lazy optional cross-encoder (ATLAS_RERANK_MODEL)
         self._vec_rows: Dict[str, List[float]] = {}  # id -> embedding (recent writes)
         # Full-corpus vector index: (ids, L2-normalized matrix, data stamp).
         # Rebuilt lazily whenever the atoms table's count/max-rowid/sum-rowid changes
@@ -363,6 +367,40 @@ class AtlasStore:
 
     def _embed(self, texts: List[str]) -> List[List[float]]:
         return [[float(x) for x in v] for v in self._get_embedder().embed(texts)]
+
+    def _get_reranker(self):
+        """Optional cross-encoder. Returns None when ATLAS_RERANK_MODEL is unset or fails."""
+        name = (config.RERANK_MODEL or "").strip()
+        if not name:
+            return None
+        with self._lock:
+            if self._reranker is None:
+                try:
+                    from fastembed.rerank.cross_encoder import TextCrossEncoder
+                    self._reranker = TextCrossEncoder(model_name=name)
+                except Exception as e:  # optional feature must never break recall
+                    logger.debug("reranker unavailable: %s", e)
+                    self._reranker = False
+            return self._reranker or None
+
+    def _rerank(self, query: str, results: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Re-score the top RERANK_TOP_N fused candidates with the cross-encoder."""
+        model = self._get_reranker()
+        if model is None:
+            return results
+        n = max(1, config.RERANK_TOP_N)
+        head, tail = results[:n], results[n:]
+        try:
+            scores = [float(x) for x in model.rerank(query, [h["text"] for h in head])]
+        except Exception as e:
+            logger.debug("rerank failed: %s", e)
+            return results
+        for h, sc in zip(head, scores):
+            h["rerank_score"] = round(sc, 4)
+            if isinstance(h.get("explain"), dict):
+                h["explain"]["rerank"] = h["rerank_score"]
+        head.sort(key=lambda x: x.get("rerank_score", 0.0), reverse=True)
+        return head + tail
 
     # -- full-corpus vector index ------------------------------------------
 
@@ -692,6 +730,7 @@ class AtlasStore:
         mode: str = "hybrid",
         feedback: bool = False,
         explain: bool = False,
+        rerank: Optional[bool] = None,
     ) -> List[Dict[str, Any]]:
         """Recall: BM25 (FTS5) + vector (cosine) + importance, fused with RRF.
 
@@ -706,6 +745,10 @@ class AtlasStore:
 
         Every recall is logged to recall_log (timing, result ids) unless
         log=False; pass source= to tag the caller (prefetch|tool|cli|...).
+
+        rerank: None follows ATLAS_RERANK_MODEL (off when unset); True forces the local
+        cross-encoder over the top ATLAS_RERANK_TOP_N candidates; False disables it.
+        Reranked atoms carry `rerank_score` (and `explain["rerank"]` with explain=True).
         """
         if mode not in {"hybrid", "fts", "vec"}:
             raise ValueError(f"invalid search mode {mode!r}; expected hybrid|fts|vec")
@@ -812,6 +855,9 @@ class AtlasStore:
             results.append(d)
 
         results.sort(key=lambda x: x["score"], reverse=True)
+        want_rerank = bool(config.RERANK_MODEL) if rerank is None else bool(rerank)
+        if want_rerank and len(results) > 1:
+            results = self._rerank(query, results)
         out = results[:limit]
         if log:
             try:

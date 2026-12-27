@@ -88,6 +88,13 @@ RECALL_FTS_WEIGHT = 0.35   # BM25 is a precision signal, not an equal voter next
 RECALL_VEC_WEIGHT = 1.0
 RECALL_CONFIDENCE_WEIGHT = 0.3  # score *= (1-w) + w*confidence — evidence-aware ranking
 
+# Optional local cross-encoder reranker (fastembed). Empty model = off, which is the default.
+# ATLAS_RERANK_MODEL=jinaai/jina-reranker-v1-turbo-en turns it on for every search: the top
+# ATLAS_RERANK_TOP_N fused candidates are re-scored by the cross-encoder and re-ordered.
+# Measured on LoCoMo (docs/LOCOMO-IMPROVEMENTS.md): evidence@1 32.6% -> 42.0%, evidence@10 +2.9.
+RERANK_MODEL = os.environ.get("ATLAS_RERANK_MODEL", "")
+RERANK_TOP_N = int(os.environ.get("ATLAS_RERANK_TOP_N", "50"))
+
 # Extraction triggers — design doc §7 (human-irregular, NEVER fixed cron)
 EXTRACT_EVERY_N_TURNS = 40    # message-count trigger
 EXTRACT_IDLE_SECONDS = 600    # 10 min idle trigger
