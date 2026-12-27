@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import json
 import sys
+from typing import Dict, List
 
 
 def _store():
@@ -67,7 +68,6 @@ def main(argv=None) -> int:
 
     if cmd == "stats":
         from .surface import surface_list
-        from .store import AtlasStore
 
         s = _store()
         out = {"atoms": s.stats(), "surface_facts": len(surface_list(limit=10000))}

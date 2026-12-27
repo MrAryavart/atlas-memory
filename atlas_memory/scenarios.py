@@ -25,7 +25,6 @@ def _slug(text: str, limit: int = 48) -> str:
 
 
 def scenario_path(dt: datetime, slug: str) -> "os.PathLike":
-    from pathlib import Path
 
     root = config.memory_dir() / "scenarios" / f"{dt.year:04d}" / f"{dt.month:02d}"
     root.mkdir(parents=True, exist_ok=True)

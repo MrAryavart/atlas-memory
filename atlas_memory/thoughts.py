@@ -19,7 +19,6 @@ turn. A model-backed judge can be layered on later behind the same interface.
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
@@ -35,7 +34,6 @@ def _now() -> str:
 
 
 def _sims_for_hits(store, context: str, hits) -> Dict[str, float]:
-    import numpy as np
 
     ids, mat = store._vector_index()
     if not len(ids):

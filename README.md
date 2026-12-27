@@ -1,34 +1,41 @@
 # ATLAS
 
-**Local-first memory for agents and the people they work for.**
-
 [![tests](https://github.com/MrAryavart/atlas-memory/actions/workflows/tests.yml/badge.svg)](https://github.com/MrAryavart/atlas-memory/actions/workflows/tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![release](https://img.shields.io/badge/release-v0.8.0-brightgreen)](https://github.com/MrAryavart/atlas-memory/releases)
 [![python](https://img.shields.io/badge/python-3.10%2B-3776AB)](pyproject.toml)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-One SQLite file. Every claim is an **atom** — one sentence, a source, a confidence, a
-veracity tag (`stated` / `tool` / `inferred` / `imported`). Changed facts never contradict,
-they **supersede**. Duplicates never pile up, they **merge** without losing sources. Recall
-is hybrid BM25 + local embeddings, fused with RRF. Nothing calls a network at query time.
+**Your AI chat forgets everything when the conversation ends. ATLAS gives it a long-term memory — on your own computer, in one file, that you can open and read.**
 
-> A claim cannot exist twice in two places, and every claim can be traced to the sentence it came from.
-
-## Watch it work
+No server. No subscription. No database to run. One command installs it, and then it looks after itself.
 
 [![ATLAS explainer — 14 second preview](docs/media/atlas-explainer-preview.gif)](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4)
 
-**Full walkthrough — 5:04, 13 scenes, narrated:** [atlas-explainer.mp4](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4)
+**▶ Watch the full walkthrough (4:34, 13 scenes, narrated):** [atlas-explainer.mp4](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4)
 · **1:32 cut:** [docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4)
 
-It covers the atom, veracity and the review queue, hybrid recall with its reproducible benchmark,
-supersede / merge / pin / decay, the self-maintenance pass, thoughts, verdicts, the wiki and graph,
-how ATLAS compares to Mem0 / Zep / Letta / Hindsight / Mnemosyne (vendor numbers, labelled as such),
-and the one-line install.
+---
 
-<!-- GitHub only renders an inline player for files uploaded through the web editor
-     (https://github.com/user-attachments/assets/...). A repo-relative .mp4 downloads instead,
-     which is why the preview above is a GIF: it autoplays here and links to the full video. -->
+## The problem, in one paragraph
+
+Every chat you have with an AI starts from zero. It does not remember your name, the price you
+quoted last week, or what you decided yesterday — unless somebody bolted a memory service on top.
+Most of those services are a hosted database with an API key, a monthly bill, and no way to see
+what they stored or why. ATLAS is the opposite: it keeps your AI's memory in **one SQLite file on
+your disk**. You can copy it, back it up, open it in any SQLite viewer, and every single thing
+your AI "remembers" can be traced back to the sentence it came from.
+
+## What ATLAS does — in plain English
+
+| | |
+|---|---|
+| 🧠 **Remembers in one-line claims** | Each memory is a single sentence with its source, a confidence score, and a tag saying where it came from (a person said it, a tool showed it, the model guessed it). |
+| 🕰 **Never overwrites history** | When a fact changes — a price goes from $99 to $129 — the old one is kept and the new one points back at it. You can always see what the memory used to say. |
+| 🔍 **Finds it by meaning, not just by word** | Searches by keywords *and* by meaning at the same time, so "what does the support plan cost" finds "Acme's plan is $99/mo" even with no words in common. |
+| 💡 **Speaks up when it matters** | Instead of waiting to be asked, it can surface a relevant memory at the right moment — and it learns from you which kinds of reminders are useful. |
+| 📖 **Lets you read it** | Memory is rendered as a wiki you can read, with a citation on every bullet. |
+| 🔒 **Stays yours** | Queries are answered on your machine. Nothing is sent anywhere at query time, and there is no vendor to pay. |
 
 ## Install — one line, then nothing
 
@@ -36,17 +43,22 @@ and the one-line install.
 curl -fsSL https://raw.githubusercontent.com/MrAryavart/atlas-memory/main/install.sh | sh
 ```
 
-That is the whole setup. The installer makes a private environment under `~/.atlas`,
-downloads the local embedding model, wires ATLAS into every AI client it finds
-(Claude Desktop, Cursor, VS Code, Windsurf, Zed, Codex CLI) over MCP, and runs the
-first maintenance pass. Every config file it touches is backed up first.
+That is the whole setup. In about a minute the installer:
 
-**There is no cron job, no service and no audit to run.** ATLAS maintains itself:
-the whole pass — importance decay, re-linking, conflict flagging, review queue, duplicate
-folding, ANALYZE — runs on a jittered 12 h ± 4 h interval, inside whichever process opens
-the store first, on a background thread, guarded by a lease so two agents cannot collide.
-It writes its own reports to `~/.atlas/reports/`. A failure is recorded and retried, never
-raised at you.
+1. creates a private Python environment under `~/.atlas` (nothing is installed system-wide),
+2. downloads the local embedding model — the thing that understands meaning,
+3. **wires ATLAS into the AI tools it finds on your machine** (Claude Desktop, Cursor, VS Code,
+   Windsurf, Zed, Codex CLI) so they can use the memory through MCP — the standard "AI plugin" protocol,
+4. runs its first maintenance pass and writes its first report.
+
+Backups are made of every config file it edits, and it records what it changed so it can undo it.
+
+**After that there is nothing to do — no cron job, no service, no audit to run.** About every twelve
+hours (twelve plus or minus four, deliberately irregular) whichever process opens the memory first
+runs the housekeeping pass in the background: ageing old facts, linking related ones, flagging
+factual conflicts for a decision, and folding exact duplicates. It writes its own report to
+`~/.atlas/reports/` and never bothers you with it. If something goes wrong, it is recorded and
+retried — never raised at you.
 
 ```
 $ atlas status
@@ -58,15 +70,15 @@ ATLAS 0.8.0
   last report  /home/you/.atlas/reports/maintenance-20261227-091204.md
 ```
 
-`atlas doctor` is the only check you would ever run, and `atlas uninstall [--purge]`
-undoes exactly what the installer did. If your tool is not in the list above,
-`atlas install --print-config` prints the JSON block to paste.
+Useful commands: `atlas doctor` (one health check — the only one you would ever run),
+`atlas uninstall` (undo the wiring), `atlas uninstall --purge` (and delete the memory too).
+If your AI tool is not in the list above, `atlas install --print-config` prints the small JSON
+block to paste into it.
 
-> The PyPI name `atlas-memory` belongs to an unrelated project, so the installer
-> installs from this repository and verifies the import afterwards rather than
-> trusting the name.
+> The name `atlas-memory` on PyPI belongs to an unrelated project, so the installer installs from
+> this repository and checks the import afterwards rather than trusting the package name.
 
-### Try the demo without installing
+### Try the demo without installing anything
 
 ```bash
 git clone https://github.com/MrAryavart/atlas-memory && cd atlas-memory
@@ -82,19 +94,21 @@ thought: ATLAS thought (relevant to this turn, sim 0.71): Acme's support plan is
 wiki page: data/demo-memory/wiki/acme.md
 ```
 
-## Why it is different
+---
 
-| Most memory layers | ATLAS |
+## How it works — the five words you need
+
+| word | what it means |
 |---|---|
-| store chat summaries or vectors | store **atomic claims** with `source_ref`, confidence, veracity |
-| overwrite or delete old facts | **supersede** chains + `merged_into` (history stays auditable) |
-| merge by cosine similarity | merge only if `claims_compatible()` — changed values, negations, `used to` variants never fold |
-| wait to be asked | **thoughts**: proactive recall gated by relevance, cooldown and your own verdicts |
-| opaque ranking | `explain=True` shows fts rank, vector sim, RRF, importance, confidence, score |
-| no human view | **wiki pages** rendered over atoms, every bullet cites its atom id |
-| hosted service, per-query cost | one file, local embeddings, **$0 and offline at query time** |
+| **atom** | One memory: a single sentence, a source reference, a confidence, and a veracity tag. That is the only thing ATLAS stores. |
+| **veracity** | Where the claim came from — `stated` (a person said it), `tool` (we observed it), `inferred` (the model reasoned it out → goes to a review queue, never live) or `imported`. |
+| **supersede** | When a fact changes, the new atom points back at the old one instead of overwriting it. History stays readable. |
+| **recall** | Hybrid search: keyword search + meaning search, fused and ranked by importance and confidence. `explain=True` shows exactly how each result scored. |
+| **thoughts** | Proactive recall: on every turn ATLAS searches quietly and only surfaces a memory if it clears a similarity floor, a 12-hour cooldown and your own past verdicts. |
 
-## How it fits together
+> A claim cannot exist twice in two places, and every claim can be traced to the sentence it came from.
+
+## How it works — for engineers
 
 ```mermaid
 flowchart LR
@@ -108,6 +122,38 @@ flowchart LR
     F --> H[humans]
 ```
 
+One SQLite file. Every claim is an **atom** — one sentence, a source, a confidence, a veracity tag
+(`stated` / `tool` / `inferred` / `imported`). Changed facts never contradict, they **supersede**.
+Duplicates never pile up, they **merge** without losing sources. Recall is hybrid BM25 + local
+embeddings, fused with RRF. Nothing calls a network at query time.
+
+| Most memory layers | ATLAS |
+|---|---|
+| store chat summaries or vectors | store **atomic claims** with `source_ref`, confidence, veracity |
+| overwrite or delete old facts | **supersede** chains + `merged_into` (history stays auditable) |
+| merge by cosine similarity | merge only if `claims_compatible()` — changed values, negations, `used to` variants never fold |
+| wait to be asked | **thoughts**: proactive recall gated by relevance, cooldown and your own verdicts |
+| opaque ranking | `explain=True` shows fts rank, vector sim, RRF, importance, confidence, score |
+| no human view | **wiki pages** rendered over atoms, every bullet cites its atom id |
+| hosted service, per-query cost | one file, local embeddings, **$0 and offline at query time** |
+
+**What is inside**
+
+| Layer | What it does |
+|---|---|
+| **Recall** | hybrid FTS5 + bge-small embeddings (384d, local), RRF + importance + confidence; modes `fts`/`vec`/`hybrid`; `explain=True` |
+| **Curation** | veracity tags, `supersedes`, `merged_into`, `atom_sources` evidence table, `pinned`, decay, review queue, correction ledger |
+| **Thoughts** | proactive recall: cosine floor 0.62, 12 h cooldown, suppressed after 2× `already_knew`, learns from verdicts |
+| **Maintenance** | runs itself (jittered 12 h ± 4 h, background thread, lease-guarded): decay · relink · conflicts → review queue · dedup sweep · ANALYZE |
+| **Telemetry** | every recall logged (`recall_log`); verdicts `used / already_knew / all_clear / outdated`; `atlas report`; funnel |
+| **Wiki** | pages over atoms (prose + cited facts), revision history, agent edits go through review, markdown render |
+| **Graph** | `related(atom_id, hops=N)` recursive-CTE traversal over `edges` |
+| **MCP server** | `atlas mcp`: 10 tools over stdio for any MCP client — and `initialize` instructions that make recall/observe automatic |
+| **Portability** | JSONL export/import with ids, timestamps and status preserved |
+
+Design rationale: [DESIGN.md](DESIGN.md) · measurements and methods: [BENCHMARKS.md](BENCHMARKS.md) ·
+maintenance internals: [MAINTENANCE.md](MAINTENANCE.md) · history: [CHANGELOG.md](CHANGELOG.md).
+
 ## Benchmarks
 
 Synthetic deterministic ablation, 330 atoms / 50 queries — reproduce with
@@ -120,27 +166,17 @@ Synthetic deterministic ablation, 330 atoms / 50 queries — reproduce with
 | **hybrid (default)** | **0.820** | **0.980** | **0.876** |
 | recency baseline | 0.020 | 0.100 | 0.046 |
 
-Thoughts gate: 14/20 relevant contexts delivered a memory, 10/14 correct, **0/20** on
-irrelevant contexts. We also state clearly what is not measured — no head-to-head run
-against Mem0 / Zep / Letta / Hindsight, and no sdebench run yet.
+Thoughts gate: 14/20 relevant contexts delivered a memory, 10/14 correct, **0/20** on irrelevant
+contexts. ATLAS publishes no LoCoMo score, because it has not run one — and we say plainly that
+vendor-published LoCoMo / LongMemEval numbers for other memory systems are not comparable to this
+ablation. What is measured and what is not: [BENCHMARKS.md](BENCHMARKS.md).
 
-## What is inside
-
-| Layer | What it does |
-|---|---|
-| **Recall** | hybrid FTS5 + bge-small embeddings (384d, local), RRF + importance + confidence; modes `fts`/`vec`/`hybrid`; `explain=True` |
-| **Curation** | veracity tags, `supersedes`, `merged_into`, `atom_sources` evidence table, `pinned`, decay, review queue, correction ledger |
-| **Thoughts** | proactive recall: cosine floor 0.62, 12 h cooldown, suppressed after 2× `already_knew`, learns from verdicts |
-| **Consolidation** | relink edges, conflict → review queue, dedup sweep (`--dedup`), re-embed repair |
-| **Telemetry** | every recall logged (`recall_log`); verdicts `used / already_knew / all_clear / outdated`; `atlas report`; funnel |
-| **Wiki** | pages over atoms (prose + cited facts), revision history, agent edits go through review, markdown render |
-| **Graph** | `related(atom_id, hops=N)` recursive-CTE traversal over `edges` |
-| **Portability** | JSONL export/import with ids, timestamps and status preserved |
-
-## CLI
+## Command reference
 
 ```bash
-atlas stats
+atlas install                 # one line, then nothing (creates store, wires clients, first pass)
+atlas status                  # human summary: atoms, review, maintenance, last report
+atlas doctor                  # one health check
 atlas recall "what does the support plan cost"
 atlas explain "support plan price"        # ranking breakdown per atom
 atlas thoughts "how much do we charge?"   # proactive gate
@@ -148,6 +184,9 @@ atlas report 7                            # recall telemetry
 atlas wiki list
 atlas related at_... --hops 2             # graph neighbours
 atlas export memories.jsonl               # portability
+atlas mcp                     # stdio MCP server (what AI clients launch)
+atlas maintain --status       # maintenance state (it normally runs itself)
+atlas uninstall [--purge]
 ```
 
 ## Use as a Hermes memory provider
@@ -168,7 +207,10 @@ atlas export memories.jsonl               # portability
 | `atlas_review_queue` / `atlas_review_decision` | review workflow |
 | `atlas_persona` / `atlas_scenarios` | L3 identity card / L2 episodic files |
 
-## Maintenance scripts
+## Maintenance scripts (the power-user path)
+
+The self-maintenance pass runs all of this for you. The scripts remain for manual control and for
+benchmarking — each is a dry run unless asked to write.
 
 | Script | Purpose |
 |---|---|
@@ -179,49 +221,51 @@ atlas export memories.jsonl               # portability
 | `scripts/atlas-correct.py` | wrong answer → superseding atom + source-doc correction ledger |
 | `scripts/atlas-bench.py` | retrieval ablation + thoughts-gate benchmark |
 
-## Tests
-
-```bash
-python tests/test_store.py          # schema, put/get, hybrid recall, expiry, decay, supersede
-python tests/test_extraction.py     # guardrailed extraction, review routing, triggers
-python tests/test_persona.py        # L2 scenarios + L3 persona
-python tests/test_telemetry.py      # recall_log, verdicts, reports
-python tests/test_thoughts.py       # proactive gate, cooldown, suppression, funnel
-python tests/test_wiki.py           # pages, revisions, review-gated edits, render
-python tests/test_dedup_guard.py    # claims_compatible, merge evidence (atom_sources)
-python tests/test_search_modes.py   # fts/vec/hybrid, feedback, confidence ranking
-python tests/test_extras.py         # explain, graph hops, JSONL roundtrip, importance nudge
-```
-
-Every suite runs on a throwaway DB; 9 suites, 165 checks, no network.
-
 ## Privacy and network
 
-- **Local, no network at query time:** storage, embeddings (fastembed bge-small), recall,
-  thoughts, wiki and maintenance scripts all run on the machine.
-- **Extraction can call an LLM.** The extraction stage (turns → atoms) uses the host
-  auxiliary model when available, otherwise an OpenAI-compatible endpoint configured via
-  `ATLAS_LLM_BASE_URL`, `ATLAS_LLM_API_KEY`, `ATLAS_LLM_MODEL`. If neither is set,
-  extraction does not run. Transcripts sent through extraction leave the machine in that
-  case — point it at a local model if that matters.
-- **Tiers are labels, not access control.** `private` / `fleet` / `public` on wiki pages
-  describe intent; they are not enforced permissions.
+- **Local, no network at query time:** storage, embeddings (fastembed bge-small), recall, thoughts,
+  wiki and maintenance all run on the machine.
+- **Extraction can call an LLM.** The extraction stage (turns → atoms) uses the host auxiliary model
+  when available, otherwise an OpenAI-compatible endpoint configured via `ATLAS_LLM_BASE_URL`,
+  `ATLAS_LLM_API_KEY`, `ATLAS_LLM_MODEL`. If neither is set, extraction does not run. Transcripts sent
+  through extraction leave the machine in that case — point it at a local model if that matters.
+- **Tiers are labels, not access control.** `private` / `fleet` / `public` on wiki pages describe
+  intent; they are not enforced permissions.
 
 ## Limits (stated plainly)
 
-Full-corpus numpy vector scan is comfortable to ~100k atoms, not millions. No cross-encoder
-reranker yet (on the roadmap, gated by the benchmark). Extraction quality is not
-benchmarked yet. No built-in encryption or backup orchestration. Wiki tiers are not
-enforced. Multi-hop traversal exists (`related`), graph-assisted recall does not yet fold
-into `atlas_get` ranking.
+Full-corpus numpy vector scan is comfortable to ~100k atoms, not millions. No cross-encoder reranker
+yet (on the roadmap, gated by the benchmark). Extraction quality is not benchmarked yet. No built-in
+encryption or backup orchestration. Wiki tiers are not enforced. Multi-hop traversal exists
+(`related`), graph-assisted recall does not yet fold into `atlas_get` ranking.
+
+## Tests
+
+```bash
+for t in tests/test_*.py; do python "$t" || exit 1; done    # 12 suites, 256 checks, no network
+```
+
+Every suite is a self-contained script on a throwaway DB (no live store is touched). Individually:
+`test_store.py` (schema, put/get, hybrid recall, expiry, decay, supersede) ·
+`test_extraction.py` (guardrailed extraction, review routing) · `test_persona.py` ·
+`test_telemetry.py` · `test_thoughts.py` · `test_wiki.py` · `test_dedup_guard.py` ·
+`test_search_modes.py` · `test_extras.py` · `test_maintenance.py` (self-maintenance, lease, nothing
+deleted) · `test_installer.py` (one-click install, wiring, uninstall) · `test_mcp.py` (MCP protocol).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Design rationale and phase plan are in
-[DESIGN.md](DESIGN.md); measurements and methods in [BENCHMARKS.md](BENCHMARKS.md);
-history in [CHANGELOG.md](CHANGELOG.md). Issues and PRs welcome — if a memory you
-expected is missing, an `explain=True` block is the fastest way to reproduce it.
+Bug reports, docs fixes, benchmarks and features are all welcome — the project is set up for it:
+
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** — how to set up a dev environment, the branch model
+  (`main` is protected; work happens on `feat/…`, `fix/…`, `docs/…` branches), commit style
+  (Conventional Commits) and the PR checklist.
+- **[ROADMAP.md](ROADMAP.md)** — what is planned, and what is explicitly not.
+- **[docs/RELEASING.md](docs/RELEASING.md)** — the versioning and release policy.
+- Good first issues are labelled `good first issue`. If a memory you expected is missing, an
+  `explain=True` block is the fastest way to reproduce it.
+- This project follows a [Code of Conduct](CODE_OF_CONDUCT.md). Security reports go through
+  [SECURITY.md](SECURITY.md), privately.
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).
