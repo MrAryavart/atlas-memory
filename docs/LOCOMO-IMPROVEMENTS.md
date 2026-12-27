@@ -1,0 +1,67 @@
+# LoCoMo: where the score comes from and what moves it
+
+Baseline run: **61.2%** accuracy, k=10, hybrid recall, `deepseek-flash` answer and judge, turns
+stored as atoms without LLM extraction ([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md)).
+
+## Two ceilings
+
+Accuracy is retrieval multiplied by answering. Measured on the same corpus:
+
+| measurement | value |
+|---|---|
+| gold evidence in top-10 (1,536 answerable questions) | 67.7% |
+| gold evidence in top-20 | 78.6% |
+| gold evidence in top-50 | 88.1% |
+| all evidence retrieved, @10 (questions with ≥2 evidence turns, n=409) | 18.8% |
+| all evidence retrieved, @50 | 42.0% |
+| accuracy when the evidence was retrieved (k=20 run) | 73.3% |
+| accuracy when the evidence was not (k=20 run) | 38.5% |
+
+The k=20 run's 64.6% decomposes as 75.5% hit × 73.3% + 24.5% miss × 38.5%. Both halves have room:
+the retriever misses a quarter of the evidence, and the answer model loses roughly a quarter of
+the questions it has the evidence for.
+
+## Levers measured
+
+| lever | result | cost | verdict |
+|---|---|---|---|
+| k=20 instead of k=10 | **64.6% accuracy (+3.4 points)**, token F1 0.454 → 0.508, evidence hit 67.7% → 75.5% | prompt roughly doubles in tokens | ship |
+| cross-encoder rerank over the top-20 (jina-reranker-v1-turbo-en), 3 conversations / 383 questions | evidence@1 **32.6% → 42.0% (+9.4)**, @5 60.3% → 66.3%, @10 72.9% → 75.7% (+2.9) | 0.5–1.5 s per query on CPU | implement as opt-in |
+| rerank with `BAAI/bge-reranker-v2-m3-int8` over 50 candidates | ~1.7 s per query on this CPU; 2 of 10 conversations in 35 minutes | too slow at k=50 | only with a GPU or fewer candidates |
+| stronger answer model (`deepseek-v4-pro`, thinking on), same k=10, 3 conversations | **59.4% vs 64.8%** baseline — worse | higher | not the lever |
+
+Two more levers were not run and remain the next experiments: query expansion (three
+LLM-written query variants fused with the original by RRF) and LLM extraction of turns into atomic
+claims (ATLAS's extraction stage is off in these runs).
+
+## What to do, in order
+
+1. **Default recall depth for question answering: k=20.** Measured +3.4 points, no code change
+   beyond the caller asking for more.
+2. **Optional local reranker.** Put a cross-encoder behind a flag; measured +9.4 at rank 1 and
+   +2.9 at rank 10; rerun the end-to-end QA to confirm the accuracy gain before making it default.
+3. **Multi-evidence retrieval for multi-hop.** All evidence in the top-10 is 18.8%, and category 1
+   accuracy is 41.8% even at k=20. A second retrieval pass seeded by the first result (or a walk
+   over `edges` after a relink) is the structural fix.
+4. **Answer stage.** With the evidence in hand, 26.7% of answers are still wrong. Test a prompt
+   that forces an explicit quote with its atom id, explicit date arithmetic, and a refusal only
+   when no quote supports an answer.
+5. **Memory construction.** Store atomic claims with entity links (the extraction pipeline) instead
+   of raw turns; measure whether it lifts multi-hop.
+6. **Evaluation hygiene.** Cross-family judge check on every run (done for the baseline: 92.5%
+   agreement), then LongMemEval and `sdebench`.
+
+## Reproduce the diagnostics
+
+```bash
+# evidence-rank curve, no LLM calls, ~4 minutes
+python scripts/atlas-locomo-curve.py --data locomo10.json --out reports/locomo-evidence-curve.json
+# same curve with a local cross-encoder reranking the top-20
+python scripts/atlas-locomo-curve.py --data locomo10.json --rerank-model jinaai/jina-reranker-v1-turbo-en \
+    --rerank-top 20 --out reports/locomo-evidence-curve-rerank.json
+# end-to-end QA at k=20 (9–14 minutes, LLM calls)
+DEEPSEEK_API_KEY=... python scripts/atlas-locomo.py --data locomo10.json \
+    --out reports/locomo-k20.json --k 20 --workers 8
+```
+
+Per-question results for both QA runs are in `reports/locomo-k10.json` and `reports/locomo-k20.json`.

@@ -4,7 +4,11 @@ One run of [LoCoMo](https://github.com/snap-research/locomo) (`locomo10.json`): 
 1,986 questions in five categories. ATLAS 0.8.0, hybrid recall at k=10, `deepseek-flash` as both
 answer model and judge.
 
-## Result
+Two runs are published: k=10 (below) and k=20 (64.6% overall, token F1 0.508). The diagnostics
+that explain the difference — evidence-rank curves, a reranker test, a stronger-answer-model test —
+are in [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md).
+
+## Result (k=10)
 
 | category | questions | accuracy (LLM judge) | token F1 | evidence in top-10 |
 |---|---|---|---|---|
