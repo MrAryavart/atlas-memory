@@ -24,9 +24,8 @@ import json
 import logging
 import os
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
-from . import config
 from .store import AtlasStore, VALID_KINDS, VALID_VERACITY
 
 logger = logging.getLogger(__name__)

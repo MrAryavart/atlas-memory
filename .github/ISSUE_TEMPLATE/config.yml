@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Design question or idea to talk through first
+    url: https://github.com/MrAryavart/atlas-memory/discussions
+    about: For open-ended questions, benchmarks and "would this fit ATLAS?" — use Discussions.
+  - name: Security problem
+    url: https://github.com/MrAryavart/atlas-memory/security/advisories/new
+    about: Please report vulnerabilities privately, never in a public issue.

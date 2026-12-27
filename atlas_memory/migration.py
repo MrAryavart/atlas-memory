@@ -13,11 +13,10 @@ Mnemosyne is NEVER written. Import is idempotent via source_ref dedup.
 
 from __future__ import annotations
 
-import json
 import re
 import sqlite3
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 MNEMO_DB = Path.home() / ".hermes" / "mnemosyne" / "data" / "mnemosyne.db"
 MEMORY_MD = Path.home() / ".hermes" / "memories" / "MEMORY.md"
@@ -73,7 +72,6 @@ def import_mnemosyne(store, db_path: str = str(MNEMO_DB)) -> Dict[str, Any]:
                 body_col = "body" if "body" in cols else ("content" if "content" in cols else cols[1])
                 rows = src.execute(f"SELECT rowid AS _rid, * FROM {table}").fetchall()
                 for r in rows:
-                    rk = r.keys()
                     body = (r[body_col] or "").strip()
                     if len(body) < 8:
                         continue

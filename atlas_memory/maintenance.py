@@ -169,7 +169,7 @@ def write_report(report: Dict[str, Any], store) -> Path:
         f"| conflicts queued for review | {(report.get('review') or {}).get('conflicts_queued', 0)} |",
         f"| duplicate clusters folded | {ded.get('clusters', 0)} (atoms merged: {ded.get('folded', 0)}) |",
         f"| duplicates skipped as incompatible | {ded.get('skipped_incompatible', 0)} |",
-        f"| atoms deleted | 0 |",
+        "| atoms deleted | 0 |",
         "",
         f"Store: `{store.db_path}`",
     ]

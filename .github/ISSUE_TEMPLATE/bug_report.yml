@@ -1,0 +1,58 @@
+name: Bug report
+description: Something behaves differently from what the docs say
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. The fastest bug report here is one that shows the memory
+        that came back (or went missing) — an `atlas explain` block is gold.
+  - type: input
+    id: version
+    attributes:
+      label: ATLAS version
+      description: output of `atlas status` (first line)
+      placeholder: "ATLAS 0.8.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - "One-line installer (install.sh)"
+        - "Manual (git clone + pip)"
+        - "From a fork / dev branch"
+    validations:
+      required: true
+  - type: dropdown
+    id: client
+    attributes:
+      label: Which AI client was using the memory?
+      options:
+        - "Claude Desktop"
+        - "Cursor"
+        - "VS Code"
+        - "Windsurf"
+        - "Zed"
+        - "Codex CLI"
+        - "Hermes Agent"
+        - "atlas CLI directly"
+        - "Not applicable"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: explain
+    attributes:
+      label: "`atlas explain \"...\"` output (if it is a recall / ranking problem)"
+      render: json
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, anything unusual (ATLAS_* env vars set)
