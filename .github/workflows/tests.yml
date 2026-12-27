@@ -14,15 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install dependencies
-        run: |
-          pip install --quiet sqlite-vec fastembed numpy
-          pip install --quiet -e . --no-deps
+      - name: Install the project and its declared dependencies
+        # installs from pyproject.toml so the declared floors are what CI exercises
+        run: pip install --quiet -e ".[dev]"
       - name: Run test suites (12 suites, 256 checks)
         run: |
           for t in tests/test_*.py; do
@@ -33,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
