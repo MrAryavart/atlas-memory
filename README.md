@@ -10,12 +10,11 @@
 
 No server. No subscription. No database to run. One command installs it, and then it looks after itself.
 
-[![ATLAS explainer — 14 second preview](docs/media/atlas-explainer-preview.gif)](https://mraryavart.github.io/atlas-memory/media/atlas-explainer.mp4)
+https://github.com/user-attachments/assets/3f5457f3-4950-4161-a924-b6fabc1c2b18
 
-▶ **Click the preview to play the 1:32 cut** (opens the player, no download) ·
-**Full narration, 4:34, 13 scenes:** [atlas-explainer.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4).
-The preview is a GIF because GitHub autoplays images from a repository but strips an embedded
-video player unless the file was uploaded through the web editor.
+▶ **Above: the 1:32 cut, plays right here** — 1080p, 4.1 MB ·
+**full narration, 4:34, 13 scenes:** [atlas-explainer.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4).
+Same file, downloadable copy: [docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4).
 
 ---
 
