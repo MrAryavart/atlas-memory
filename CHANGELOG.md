@@ -50,6 +50,10 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
   context 4.6k vs 2.9k chars. `scripts/hindsight-eval.py`, `reports/hindsight-h2h.json`,
   `reports/hindsight-reflect-probe.json` (16-q reflect probe: 12/16, 15.5 s/q). Method + numbers in
   `docs/HINDSIGHT.md`
+- Hindsight `reflect` (its own agentic answer loop) measured on the same 497 questions with the
+  same judge: **82.3%** (multi-hop 67.6, temporal 84.4, open-domain 71.4, single-hop 87.5,
+  adversarial 83.0), 0 errors, 29.0 s per question — 8.7 points above ATLAS's best (73.6%).
+  `scripts/hindsight-reflect-eval.py`, `reports/hindsight-reflect.json`
 - LoCoMo harness: `--reflect` / `--reflect-rounds` / `--reflect-cap` (retrieve → read → re-query
   loop using the answer model) and `--answer-prompt cot` (two-line evidence-then-answer prompt).
   Headline run at k=20 with the prompt: **68.3%** overall, 62.2% on the 1,540 non-adversarial
