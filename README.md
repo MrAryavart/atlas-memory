@@ -144,17 +144,22 @@ Synthetic deterministic ablation, 330 atoms / 50 queries — reproduce with
 Thoughts gate: 14/20 relevant contexts delivered a memory, 10/14 correct, **0/20** on irrelevant
 contexts.
 
-**LoCoMo (27 Dec 2026, 1,986 questions):** 68.3% overall accuracy with `deepseek-flash` as both
-answer model and judge, hybrid recall at k=20 and a two-line evidence-then-answer prompt, turns
-stored as atoms without LLM extraction — 42.6% multi-hop, 65.1% temporal, 40.6% open-domain, 70.2%
-single-hop, 89.2% adversarial (refusal). On the 1,540 non-adversarial questions vendors report it is
-**62.2%**; plain k=20 scores 64.6% and k=10 61.2%. Gold evidence was in the top 20 for 75.5% of
-answerable questions. Method, judge check (92.5% agreement with a second judge) and caveats:
-[docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md) · [BENCHMARKS.md](BENCHMARKS.md).
+**LoCoMo (28 Dec 2026, 1,986 questions):** **77.8% overall accuracy** with `deepseek-flash` as both
+answer model and judge, hybrid recall at k=20, per-session gist atoms beside the verbatim turns
+(one LLM pass per session, 2,666 atoms), a two-line `cot2` prompt and a 2-round IRCoT loop —
+55.0% multi-hop, 76.0% temporal, 37.5% open-domain, 83.1% single-hop, 92.2% adversarial (refusal).
+On the 1,540 non-adversarial questions vendors report it is **73.6%**. The previous run without the
+gist layer scored 68.3% (62.2% on the 1,540 basis); plain k=20 64.6% and k=10 61.2%. Method, judge
+check (92.5% agreement with a second judge) and caveats:
+[docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md) · [BENCHMARKS.md](BENCHMARKS.md) ·
+[docs/DESIGN-NEXT.md](docs/DESIGN-NEXT.md).
 
 **How is this different from Hindsight, Mnemosyne or Mem0?** Those projects report higher LoCoMo
 numbers under their own harnesses (Hindsight 89.6, Mem0 66.9, Zep 75.1, Letta 74.0, Mnemosyne 54.6);
-ATLAS's own headline is 68.3% (62.2% on the 1,540-question basis) with `deepseek-flash` answering and judging. The differences are runtime,
+a matched head-to-head against a self-hosted Hindsight 1.4.1 on 497 questions with the same answer
+model, prompt and judge put Hindsight `reflect` at 82.3% and ATLAS at 80.3% (recall-only: 72.2% vs
+73.6%). ATLAS's own full-corpus headline is 77.8% (73.6% on the 1,540-question basis).
+The differences are runtime,
 provenance and cost — [docs/COMPARISONS.md](docs/COMPARISONS.md) has the full comparison,
 including where ATLAS is **not** the better choice.
 
