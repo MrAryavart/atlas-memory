@@ -57,6 +57,12 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - ATLAS's own reflect loop re-measured at k=20 / 3 rounds / evidence-then-answer prompt on the same
   497 questions: **73.2% vs 73.6%** without the loop (no gain; planner re-queried ~19% of questions
   once) — `reports/locomo-k20-cot-reflect.json`, `docs/LOCOMO-IMPROVEMENTS.md`
+- Literature pass + design note `docs/DESIGN-NEXT.md` (IRCoT, HippoRAG 1/2, Zep/Graphiti, RAPTOR,
+  A-MEM, StructRAG, MemoryOS, LongMemEval) and three tests on the 497-q set: IRCoT-style loop
+  (`--ircot`) **75.45% vs 74.85%** (new best, +0.6); zero-LLM graph arm (temporal + entity edges,
+  PPR) evidence any@20 80.8→81.0%, all@20 36.3→35.2% (flat); stronger embedder bge-base 768
+  any@20 81.3%, all@20 33.0% (not a lever). `scripts/atlas-graph-probe.py`,
+  `reports/locomo-k20-cot2-ircot.json`, `reports/locomo-graph-probe.json`
 - LoCoMo levers measured on the 497-question head-to-head set: answer token cap 64→200 (no accuracy
   change, 17 truncated answers fixed); relaxed answer format `--answer-prompt cot2` **74.9% vs
   73.6%** (+1.2, single-hop 79.5 vs 75.0); `--two-hop` local re-query **73.2%** (no gain, evidence
