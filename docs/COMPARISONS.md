@@ -1,15 +1,17 @@
 # Comparison with other agent memory systems
 
-ATLAS has run LoCoMo three times — 61.2% (k=10), 64.6% (k=20), and **68.3%** at k=20 with the
-evidence-then-answer prompt; **62.2%** on the 1,540 non-adversarial questions vendors report,
-`deepseek-flash` as answer model and judge, turns stored as atoms without extraction ([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md),
-[docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md)) — and has not run LongMemEval. What Hindsight
+ATLAS has run LoCoMo five times — 61.2% (k=10), 64.6% (k=20), 68.3% at k=20 with the
+evidence-then-answer prompt, 74.9% with the relaxed `cot2` prompt, and **77.8%** on the full
+1,986 questions (**73.6%** on the 1,540 non-adversarial questions vendors report) with per-session
+gist atoms, `cot2` and the IRCoT loop; `deepseek-flash` as answer model and judge
+([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md))
+— and has not run LongMemEval. What Hindsight
 does differently is analysed in [docs/HINDSIGHT.md](HINDSIGHT.md). This page records what other systems publish, how the designs differ, and
 the conditions under which another system is the better choice. A matched head-to-head against a
 self-hosted Hindsight 1.4.1 on 497 LoCoMo questions (same answer model, prompt and judge) is in
 [docs/HINDSIGHT.md](HINDSIGHT.md#head-to-head-run-28-december-2026): Hindsight recall 72.2% vs
-ATLAS k=20 plain 68.2%, ATLAS k=20 with the evidence-then-answer prompt 73.6%, and Hindsight's own
-`reflect` loop 82.3% at 29 s per question.
+ATLAS k=20 plain 68.2%, ATLAS k=20 with the evidence-then-answer prompt 73.6%, ATLAS with gists and
+the IRCoT loop 80.3%, and Hindsight's own `reflect` loop 82.3% at 29 s per question.
 
 ## Published benchmark results
 
@@ -22,7 +24,7 @@ is comparable with the ATLAS ablation.
 | Hindsight | 89.61 on LoCoMo, 91.4 on LongMemEval; the paper states partial independent reproduction by the Virginia Tech Sanghani Center and The Washington Post | [arXiv 2512.12818](https://arxiv.org/abs/2512.12818), [repository](https://github.com/hindsightai/hindsight) |
 | Mnemosyne (Kaliber AI) | 54.6 average on LoCoMo; 65.8% blind human-evaluation win rate on longitudinal healthcare dialogues | [arXiv 2510.08601](https://arxiv.org/abs/2510.08601) |
 | Mem0 / Zep / Letta | 66.9 / 75.1 / 74.0 on LoCoMo, as published by each vendor | vendor pages |
-| **ATLAS** | 68.3% on LoCoMo (1,986 questions, k=20 + evidence-then-answer prompt; **62.2%** on the 1,540 non-adversarial), `deepseek-flash` answer + judge, no LLM extraction, single-call answer over top-20 atoms. No LongMemEval run. | [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md) |
+| **ATLAS** | 77.8% on LoCoMo (1,986 questions, k=20 + session gist atoms + `cot2` prompt + IRCoT loop; **73.6%** on the 1,540 non-adversarial), `deepseek-flash` answer + judge, one LLM pass per session at ingest. No LongMemEval run. | [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md) |
 
 The name Mnemosyne is shared by unrelated projects: the Kaliber AI paper above (edge-based LLMs),
 a SQLite/TypeScript MCP server (`28naem-del/mnemosyne`), a Python MCP server
@@ -45,8 +47,8 @@ one it refers to.
 ## Where another system is the better choice
 
 - **Accuracy on standard benchmarks:** Hindsight reports 89.61 on LoCoMo and 91.4 on LongMemEval;
-  Mnemosyne reports 54.6 on LoCoMo and a 65.8% human win rate. ATLAS's own LoCoMo headline is 68.3%
-  (62.2% on the 1,540-question basis) on a different answer model and judge, so treat cross-harness
+  Mnemosyne reports 54.6 on LoCoMo and a 65.8% human win rate. ATLAS's own LoCoMo headline is 77.8%
+  (73.6% on the 1,540-question basis) on a different answer model and judge, so treat cross-harness
   comparison as indicative only.
 - **Scale:** ATLAS performs a full-corpus numpy scan and is comfortable to about 100k atoms; there
   is no multi-tenant support. PostgreSQL/pgvector and graph-based systems are the appropriate tools
