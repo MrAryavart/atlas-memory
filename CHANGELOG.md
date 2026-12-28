@@ -44,6 +44,12 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
   and `prefetch` now run the idle check, flushing turns left by a gap at the next turn
 - `tests/test_versions.py` (29 checks) + 2 cross-chat checks in `tests/test_extraction.py`;
   suite counts now 14 suites / 301 checks
+- Head-to-head vs Hindsight 1.4.1 (self-hosted, embedded Postgres, deepseek-flash): 497 LoCoMo
+  questions, same answer model / prompt / judge — Hindsight recall 72.2% (temporal 80.0, open-domain
+  23.8) vs ATLAS k=20 plain 68.2% and ATLAS k=20 evidence-then-answer 73.6%; recall 5.4 s vs 35 ms,
+  context 4.6k vs 2.9k chars. `scripts/hindsight-eval.py`, `reports/hindsight-h2h.json`,
+  `reports/hindsight-reflect-probe.json` (16-q reflect probe: 12/16, 15.5 s/q). Method + numbers in
+  `docs/HINDSIGHT.md`
 - LoCoMo harness: `--reflect` / `--reflect-rounds` / `--reflect-cap` (retrieve → read → re-query
   loop using the answer model) and `--answer-prompt cot` (two-line evidence-then-answer prompt).
   Headline run at k=20 with the prompt: **68.3%** overall, 62.2% on the 1,540 non-adversarial
