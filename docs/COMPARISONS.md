@@ -8,7 +8,8 @@ does differently is analysed in [docs/HINDSIGHT.md](HINDSIGHT.md). This page rec
 the conditions under which another system is the better choice. A matched head-to-head against a
 self-hosted Hindsight 1.4.1 on 497 LoCoMo questions (same answer model, prompt and judge) is in
 [docs/HINDSIGHT.md](HINDSIGHT.md#head-to-head-run-28-december-2026): Hindsight recall 72.2% vs
-ATLAS k=20 plain 68.2%, ATLAS k=20 with the evidence-then-answer prompt 73.6%.
+ATLAS k=20 plain 68.2%, ATLAS k=20 with the evidence-then-answer prompt 73.6%, and Hindsight's own
+`reflect` loop 82.3% at 29 s per question.
 
 ## Published benchmark results
 
