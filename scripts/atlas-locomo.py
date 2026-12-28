@@ -331,8 +331,16 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
         store.put(atom_text(t), kind="fact", veracity="stated", confidence=0.8,
                   source_ref=f"locomo:{sid}:{t['dia_id']}", importance=0.5, dedup=False)
     ingest_s = time.time() - t0
+    gist_n = 0
+    if getattr(args, "gist_file", ""):
+        gdocs = json.load(open(args.gist_file))
+        gmap = gdocs.get("samples", gdocs)
+        for g in gmap.get(sid, []):
+            store.put(g["text"], kind="fact", veracity="stated", confidence=0.8,
+                      source_ref=g["source_ref"], importance=0.6, dedup=False)
+            gist_n += 1
     with lock:
-        print(f"[{idx}] {sid}: {len(turns)} turns in {ingest_s:.1f}s, "
+        print(f"[{idx}] {sid}: {len(turns)} turns + {gist_n} gists in {ingest_s:.1f}s, "
               f"{len(sample['qa'])} questions", flush=True)
 
     def work(q: Dict[str, Any]) -> Dict[str, Any]:
@@ -437,6 +445,8 @@ def main() -> int:
                     help="strict: convert relative times to dates and copy the exact words from the excerpt")
     ap.add_argument("--two-hop", action="store_true",
                     help="second retrieve pass seeded by names/dates in the first hits (no LLM, local)")
+    ap.add_argument("--gist-file", default="",
+                    help="JSON of session gist atoms (from scripts/atlas-make-gists.py) to add to the store")
     ap.add_argument("--reflect", action="store_true",
                     help="reflect-style path: retrieve, let the answer model read and re-query (same model)")
     ap.add_argument("--reflect-rounds", type=int, default=2, help="max re-queries per question")

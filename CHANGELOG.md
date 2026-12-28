@@ -57,6 +57,12 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - ATLAS's own reflect loop re-measured at k=20 / 3 rounds / evidence-then-answer prompt on the same
   497 questions: **73.2% vs 73.6%** without the loop (no gain; planner re-queried ~19% of questions
   once) — `reports/locomo-k20-cot-reflect.json`, `docs/LOCOMO-IMPROVEMENTS.md`
+- **Session gist atoms** (`scripts/atlas-make-gists.py`, one LLM pass per session → `[date]` bullet
+  atoms beside the verbatim turns; `atlas-locomo.py --gist-file`): on the 497-q set, k=20 + `cot2`
+  **79.48% vs 74.85%** (+4.6; multi-hop 52.7, temporal 86.7, single-hop 84.5), and with `--ircot`
+  **80.28%** (+5.4; multi-hop 56.8, temporal 87.8, single-hop 84.5, open-domain 38.1) — 2.0 points
+  from Hindsight `reflect` (82.3). Reports: `reports/locomo-k20-cot2-gists.json`,
+  `reports/locomo-k20-cot2-ircot-gists.json`, `reports/locomo-gists-3conv.json`
 - Literature pass + design note `docs/DESIGN-NEXT.md` (IRCoT, HippoRAG 1/2, Zep/Graphiti, RAPTOR,
   A-MEM, StructRAG, MemoryOS, LongMemEval) and three tests on the 497-q set: IRCoT-style loop
   (`--ircot`) **75.45% vs 74.85%** (new best, +0.6); zero-LLM graph arm (temporal + entity edges,
