@@ -1,0 +1,119 @@
+{
+ "n": 16,
+ "correct": 12,
+ "mean_seconds": 15.5,
+ "records": [
+  {
+   "question": "When did Caroline go to the LGBTQ support group?",
+   "category": 2,
+   "pred": "Caroline went to the LGBTQ support group on **May 7, 2023** (a Sunday) \u2014 she described it as powerful, saying the transgender stories were inspiring and that th",
+   "ok": true,
+   "seconds": 10.3
+  },
+  {
+   "question": "When did Melanie paint a sunrise?",
+   "category": 2,
+   "pred": "Melanie painted a **lake sunrise in 2022**. When she showed the painting to Caroline in May 2023, she said, \"I painted that lake sunrise last year! It's special",
+   "ok": true,
+   "seconds": 23.2
+  },
+  {
+   "question": "What fields would Caroline be likely to pursue in her educaton?",
+   "category": 3,
+   "pred": "**Likely field: counseling and mental health**  Caroline said she plans to continue her education and explore career options, and she is specifically keen on **",
+   "ok": true,
+   "seconds": 24.1
+  },
+  {
+   "question": "What did Caroline research?",
+   "category": 1,
+   "pred": "**Caroline researched adoption agencies.**  Her stated reason was that it had long been her dream to have a family and give a loving home to kids who need it. S",
+   "ok": true,
+   "seconds": 19.5
+  },
+  {
+   "question": "What is Caroline's identity?",
+   "category": 1,
+   "pred": "**Caroline is a transgender woman** \u2014 a trans woman who began transitioning around 2020 (\"three years ago\" as of June 2023) and who describes herself as proud o",
+   "ok": true,
+   "seconds": 20.5
+  },
+  {
+   "question": "When did Melanie run a charity race?",
+   "category": 2,
+   "pred": "Melanie ran a charity race for mental health on **Saturday, May 20, 2023**. She described it as really rewarding and thought-provoking, and said it made her thi",
+   "ok": false,
+   "seconds": 10.3
+  },
+  {
+   "question": "When is Melanie planning on going camping?",
+   "category": 2,
+   "pred": "**Melanie's camping plan was for June 2023.**  In a conversation on **May 25, 2023**, Melanie said her kids were excited about summer break and that they were *",
+   "ok": true,
+   "seconds": 18.9
+  },
+  {
+   "question": "What is Caroline's relationship status?",
+   "category": 1,
+   "pred": "**Caroline appears to be single \u2014 no romantic partner is mentioned anywhere in what's recorded about her.**  Supporting details:  - **A past breakup:** She said",
+   "ok": true,
+   "seconds": 14.3
+  },
+  {
+   "question": "When did Caroline give a speech at a school?",
+   "category": 2,
+   "pred": "Caroline gave her school speech during the **week of May 29 \u2013 June 4, 2023**. She spoke about her transgender journey and encouraged students to get involved in",
+   "ok": true,
+   "seconds": 9.3
+  },
+  {
+   "question": "When did Caroline meet up with her friends, family, and mentors?",
+   "category": 2,
+   "pred": "**The clearest answer:** Caroline had a **picnic with her friends and family during the week of June 26 \u2013 July 2, 2023** (she described it on July 6, 2023 as \"l",
+   "ok": false,
+   "seconds": 17.5
+  },
+  {
+   "question": "How long has Caroline had her current group of friends for?",
+   "category": 2,
+   "pred": "Caroline has had her current group of friends for **about 4 years** as of June 2023 \u2014 she says she has known them since she moved from her home country (Sweden)",
+   "ok": true,
+   "seconds": 13.5
+  },
+  {
+   "question": "Where did Caroline move from 4 years ago?",
+   "category": 1,
+   "pred": "Caroline moved from her **home country, Sweden** \u2014 about four years ago (around 2019, as of her June 2023 conversation with Melanie).  One nuance: the specific ",
+   "ok": true,
+   "seconds": 12.1
+  },
+  {
+   "question": "How long ago was Caroline's 18th birthday?",
+   "category": 2,
+   "pred": "**Short answer: roughly 13 years ago** \u2014 around 2013, so the exact date isn't recorded.  ### What the records actually say  - In a conversation with Melanie (re",
+   "ok": false,
+   "seconds": 21.8
+  },
+  {
+   "question": "What career path has Caroline decided to persue?",
+   "category": 1,
+   "pred": "**Caroline is pursuing a career in counseling and mental health**, with a particular focus on **working with transgender people** \u2014 helping them accept themselv",
+   "ok": true,
+   "seconds": 9.8
+  },
+  {
+   "question": "Would Caroline still want to pursue counseling as a career if she hadn't received support growing up?",
+   "category": 3,
+   "pred": "**Short answer: the data doesn't address that counterfactual directly, but it suggests her motivation is heavily tied to the support she received \u2014 so it's genu",
+   "ok": false,
+   "seconds": 11.7
+  },
+  {
+   "question": "What activities does Melanie partake in?",
+   "category": 1,
+   "pred": "## Melanie's Activities  **Creative / artistic pursuits** - **Pottery** \u2014 her biggest passion; she calls it \"a huge part of her life, not just a hobby,\" compari",
+   "ok": true,
+   "seconds": 11.7
+  }
+ ]
+}
