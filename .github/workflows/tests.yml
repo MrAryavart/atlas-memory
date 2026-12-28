@@ -22,7 +22,7 @@ jobs:
       - name: Install the project and its declared dependencies
         # installs from pyproject.toml so the declared floors are what CI exercises
         run: pip install --quiet -e ".[dev]"
-      - name: Run test suites (13 suites, 270 checks)
+      - name: Run test suites (14 suites, 301 checks)
         run: |
           for t in tests/test_*.py; do
             echo "== $t"

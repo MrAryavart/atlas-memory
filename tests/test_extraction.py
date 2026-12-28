@@ -142,6 +142,22 @@ def main():
         p.on_session_end(messages=[])
         check("session-end force flush", p.pipeline.llm.calls >= 3, f"calls={p.pipeline.llm.calls}")
 
+        # idle trigger: turns buffered before a gap are flushed at the next turn start
+        import time as _time
+        before_idle = p.pipeline.llm.calls
+        p.sync_turn("the bread price moved to 3.15", "noted", session_id="sess-capture")
+        p.sync_turn("and the loaf size is 600g", "ok", session_id="sess-capture")
+        from atlas_memory import config as _cfg
+        p._last_turn_ts = _time.time() - _cfg.EXTRACT_IDLE_SECONDS - 5
+        p.on_turn_start(1, "back after a break")
+        check("idle gap triggers extraction at turn start",
+              p.pipeline.llm.calls > before_idle, f"calls={p.pipeline.llm.calls}")
+        # cross-chat: another session's store sees the flushed atoms immediately
+        other = AtlasStore(db_path=os.environ["ATLAS_DB_PATH"]).open()
+        hits = other.search("portfolio strategy", limit=5, log=False)
+        check("another session sees the extracted atoms", len(hits) > 0, f"hits={len(hits)}")
+        other.close()
+
         # review queue tool
         rq = p.handle_tool_call("atlas_review_queue", {"status": "pending"})
         check("review queue tool works", '"items"' in rq, rq[:120])

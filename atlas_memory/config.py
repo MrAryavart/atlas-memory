@@ -78,6 +78,9 @@ EMBEDDING_DIM = int(os.environ.get("ATLAS_EMBEDDING_DIM", "384"))
 # Curation defaults — design doc §8
 IMPORTANCE_DECAY_HALFLIFE_DAYS = 90
 DEDUP_SIM_THRESHOLD = 0.92
+# A changed-value restatement (auto-version) is found at a lower similarity than a
+# duplicate, because the numbers themselves move the embedding.
+VERSION_SIM_THRESHOLD = float(os.environ.get("ATLAS_VERSION_SIM", "0.80"))
 DEFAULT_IMPORTANCE = 0.5
 DEFAULT_CONFIDENCE = 0.7
 
