@@ -762,6 +762,33 @@ class AtlasStore:
 
     # -- graph + portability -------------------------------------------------
 
+    def conflicts_for(self, atom_ids: List[str]) -> Dict[str, List[Dict[str, Any]]]:
+        """Atoms that may conflict with each given id (`may_conflict` edges from curation).
+
+        Read-only: curation flags conflicts and queues them for review; this makes
+        them visible at recall time so an agent can prefer the newer value.
+        """
+        out: Dict[str, List[Dict[str, Any]]] = {}
+        ids = [i for i in atom_ids if i]
+        if not ids:
+            return out
+        marks = ",".join("?" for _ in ids)
+        rows = self.conn.execute(
+            f"SELECT from_id, to_id FROM edges WHERE relation='may_conflict' "
+            f"AND (from_id IN ({marks}) OR to_id IN ({marks}))",
+            (*ids, *ids),
+        ).fetchall()
+        want = set(ids)
+        for r in rows:
+            for me, other in ((r["from_id"], r["to_id"]), (r["to_id"], r["from_id"])):
+                if me in want and other not in {c["id"] for c in out.get(me, [])}:
+                    o = self.get_by_id(other)
+                    if o:
+                        out.setdefault(me, []).append(
+                            {"id": other, "text": o["text"], "created_at": o["created_at"]}
+                        )
+        return out
+
     def history(self, atom_id: str) -> List[Dict[str, Any]]:
         """Full version chain of an atom, newest first (current value at index 0).
 

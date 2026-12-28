@@ -210,10 +210,19 @@ class AtlasMemoryProvider(MemoryProvider):  # type: ignore[misc]
             "contradicts this conversation, is expired, or looks stale, ignore it "
             "and reason from context alone.",
         ]
+        try:
+            conflicts = self.store.conflicts_for([r.get("id", "") for r in results])
+        except Exception as e:
+            logger.debug("ATLAS conflict lookup failed: %s", e)
+            conflicts = {}
         budget = config.ATOMS_BUDGET
         used = sum(len(l) + 1 for l in lines)
         for r in results:
             snippet = self._atom_line(r)
+            for c in conflicts.get(r.get("id", ""), []):
+                if (c.get("created_at") or "") > (r.get("created_at") or ""):
+                    snippet += (f" — NOTE: a newer atom with a different value exists: "
+                                f"\"{str(c.get('text', ''))[:140]}\" [{c['id']}]")
             if used + len(snippet) > budget:
                 break
             lines.append(snippet)

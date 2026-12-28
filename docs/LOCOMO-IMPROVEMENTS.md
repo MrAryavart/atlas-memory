@@ -30,6 +30,9 @@ the questions it has the evidence for.
 | rerank with `BAAI/bge-reranker-v2-m3-int8` over 50 candidates | ~1.7 s per query on this CPU; 2 of 10 conversations in 35 minutes | too slow at k=50 | only with a GPU or fewer candidates |
 | stronger answer model (`deepseek-v4-pro`, thinking on), same k=10, 3 conversations | **59.4% vs 64.8%** baseline — worse | higher | not the lever |
 | answer-prompt variants (convert relative times to dates, copy the exact words), same k=10, 3 conversations | plain **64.8%** · with citation suffix 65.8% · without citation 63.4% | one prompt | no clear win — plain stays |
+| refuse-unless-quoted prompt (`--answer-prompt quote`), same k=10, 3 conversations | **55.5%** vs 64.8% plain; temporal 66.7% → 18.9%, adversarial 89.3% → 91.1% | one prompt | rejected — over-refuses |
+| query expansion: question + 3 LLM rewrites fused by RRF, 383 questions | recall@10 **72.85% vs 72.85%** (no change); @20 81.98 vs 81.46; @1 31.85 vs 32.64 | one cheap LLM call + 4 searches | no gain |
+| extraction on vs raw turns, 1 conversation (150 questions, k=10) | evidence found **72.7% raw turns vs 2.0% through the extractor**; 419 turns → 76 atoms | LLM extraction | extraction (built for durable user facts) drops QA-style detail |
 | rerank end-to-end, k=20, top-50 candidates (`jina-reranker-v1-turbo-en`), 1 conversation (199 questions) | accuracy **65.3% vs 66.3%** baseline; evidence in the returned 20 **76.1% vs 82.7%** | ~2 s per query on CPU | keep opt-in, do not default |
 
 The reranker is a precision instrument, not a recall win: it lifts rank 1 (evidence@1 32.6% → 42.0%
@@ -41,9 +44,12 @@ plus `search(..., rerank=True)`; atoms carry `rerank_score`. Use it where only t
 The prompt experiments are within noise on 497 questions (±2 points), and the citation suffix that
 helped accuracy slightly collapses token F1 (0.497 → 0.325), so the plain prompt stays.
 
-Two more levers were not run and remain the next experiments: query expansion (three
-LLM-written query variants fused with the original by RRF) and LLM extraction of turns into atomic
-claims (ATLAS's extraction stage is off in these runs).
+Query expansion and the extraction stage were then measured (rows above): neither lifts the score.
+That leaves two structural levers untested — a reflect-style multi-step answer path (retrieve →
+read → re-query → answer, which is what Hindsight runs on this benchmark; see
+[HINDSIGHT.md](HINDSIGHT.md)) and graph-aware retrieval that folds `edges` into ranking. The
+extraction result also says ATLAS should keep verbatim turns retrievable alongside extracted atoms
+(`atlas_observe` does this) rather than relying on the extractor alone.
 
 ## What to do, in order
 

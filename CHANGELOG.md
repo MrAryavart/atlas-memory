@@ -44,6 +44,14 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
   and `prefetch` now run the idle check, flushing turns left by a gap at the next turn
 - `tests/test_versions.py` (29 checks) + 2 cross-chat checks in `tests/test_extraction.py`;
   suite counts now 14 suites / 301 checks
+- Conflict surfacing at recall: `store.conflicts_for(ids)` reads `may_conflict` edges and the
+  prefetch block adds a NOTE to the older atom naming the newer conflicting value and its id
+  (`tests/test_conflicts.py`, 8 checks)
+- LoCoMo: `--answer-prompt quote` (refuse-unless-quoted) measured at 55.5% vs 64.8% plain — rejected;
+  query-expansion experiment at recall@10 72.85% vs 72.85% — no gain; new
+  `scripts/atlas-extraction-eval.py`: through the extractor, evidence found drops 72.7% → 2.0%
+  (419 turns → 76 atoms) on one conversation — extraction is additive, verbatim turns stay
+- `docs/HINDSIGHT.md`: protocol vs architecture analysis of why Hindsight scores higher
 - LoCoMo harness `--answer-prompt strict` (date conversion + exact words) — tested on 497 questions
   against the plain prompt: 65.8% with a citation suffix, 63.4% without, 64.8% plain — no clear win,
   plain stays the default
