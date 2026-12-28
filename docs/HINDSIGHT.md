@@ -95,3 +95,54 @@ provider — deliberately smaller.
 One SQLite file, no server, no container, $0 per query and offline recall, provenance on every
 claim (source_ref + veracity + explain breakdown), review-gated inferred claims, and a benchmark
 harness in the repo that anyone can re-run.
+
+
+## Head-to-head run (28 December 2026)
+
+A matched run, ATLAS memory vs Hindsight 1.4.1 as the memory layer, same questions, same answer
+model, same prompt, same judge.
+
+**Protocol.** LoCoMo conversations conv-26, conv-30, conv-41 — 497 questions (385 answerable,
+112 adversarial). `deepseek-flash` answers with the same `ANSWER_SYSTEM` prompt and is judged by
+the same `deepseek-flash` judge as the ATLAS benchmark. ATLAS: `search(question, k=20, hybrid)` on
+turns stored as atoms, no extraction. Hindsight: self-hosted `hindsight-api 1.4.1` (venv with
+torch, embedded Postgres pg0, LLM provider `deepseek` / model `deepseek-flash`, local bge-small
+embedder and `hs-rerank-1` cross-encoder); `retain` of one item per LoCoMo session with its date
+and a speaker-prefixed transcript; waited until every background operation finished (0 pending,
+0 failed; ~4,100 nodes across the ten conversation banks); `recall(budget="mid", max_tokens=1024)`.
+Hindsight's reranker was capped at 60 candidates (`HINDSIGHT_API_RERANKER_MAX_CANDIDATES=60`)
+because the shipped 300-candidate default took ~57 s per query on this CPU.
+
+| system, same 497 questions | overall | multi-hop (74) | temporal (90) | open-domain (21) | single-hop (200) | adversarial (112) |
+|---|---|---|---|---|---|---|
+| ATLAS k=10, plain prompt | 64.8% | 37.8% | 55.6% | 28.6% | 69.5% | 88.4% |
+| ATLAS k=20, plain prompt | 68.2% | 45.9% | 61.1% | 28.6% | 75.0% | 83.9% |
+| **ATLAS k=20, evidence-then-answer prompt** | **73.6%** | 45.9% | 78.9% | 52.4% | 75.0% | 89.3% |
+| **Hindsight recall + same plain prompt** | 72.2% | 44.6% | **80.0%** | 23.8% | 75.0% | 88.4% |
+
+| cost of one question | ATLAS | Hindsight |
+|---|---|---|
+| context returned | 2,902 chars (~725 tokens) | 4,594 chars (~1,150 tokens) |
+| memory retrieval latency | 35 ms mean, 86 ms p95 | 5.4 s mean (after the cap above; 57 s at the shipped default) |
+| install | one SQLite file and a pip package | 6.9 GB venv + embedded PostgreSQL |
+| ingest of the 3 conversations | 0 LLM calls, local embeddings | LLM extraction + background consolidation, ~16 s per session |
+
+**What the numbers say**
+
+- On the matched protocol Hindsight's recall beats ATLAS's plain k=20 by **4.1 points** (72.2 vs
+  68.2), and the whole difference is **temporal** (80.0 vs 61.1) — its date-window retrieval and
+  time series work as advertised.
+- ATLAS's evidence-then-answer prompt, applied to the same top-20 atoms, flips the result: **73.6
+  vs 72.2** (+1.4), drawing on open-domain (52.4 vs 23.8) and closing temporal to 78.9 vs 80.0.
+- Single-hop and multi-hop are a tie (75.0 and ~45). Hindsight's open-domain weakness (23.8) is
+  what a single-call prompt from the same excerpts fixes without extra retrieval.
+- Cost is not a tie: 35 ms vs 5.4 s per question, 1.6× less context, a single SQLite file against
+  6.9 GB + Postgres, and no LLM at ingest.
+- **Caveat:** this is Hindsight's recall path. Its published numbers use `reflect` (a reasoning
+  loop), its own judge (`gemini-3.1-flash-lite`) and a 1,502-question filtered set. A 16-question
+  probe of `reflect` on conv-26 gave 12/16 correct (75%) at 15.5 s per question — too small to
+  conclude anything, but it does not suggest reflect is out of reach of the recall numbers above.
+
+Per-question records: [reports/hindsight-h2h.json](../reports/hindsight-h2h.json) (recall path) and
+[reports/hindsight-reflect-probe.json](../reports/hindsight-reflect-probe.json) (16-question
+reflect probe). Harness: `scripts/hindsight-eval.py` (`ingest`, `recall-cache`, `answer`).

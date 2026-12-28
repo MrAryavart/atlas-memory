@@ -5,7 +5,10 @@ evidence-then-answer prompt; **62.2%** on the 1,540 non-adversarial questions ve
 `deepseek-flash` as answer model and judge, turns stored as atoms without extraction ([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md),
 [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md)) — and has not run LongMemEval. What Hindsight
 does differently is analysed in [docs/HINDSIGHT.md](HINDSIGHT.md). This page records what other systems publish, how the designs differ, and
-the conditions under which another system is the better choice.
+the conditions under which another system is the better choice. A matched head-to-head against a
+self-hosted Hindsight 1.4.1 on 497 LoCoMo questions (same answer model, prompt and judge) is in
+[docs/HINDSIGHT.md](HINDSIGHT.md#head-to-head-run-28-december-2026): Hindsight recall 72.2% vs
+ATLAS k=20 plain 68.2%, ATLAS k=20 with the evidence-then-answer prompt 73.6%.
 
 ## Published benchmark results
 
