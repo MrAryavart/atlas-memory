@@ -187,6 +187,10 @@ class AtlasMemoryProvider(MemoryProvider):  # type: ignore[misc]
         """
         if not getattr(self, "store", None):
             return ""
+        try:
+            self._maybe_extract()  # host may call prefetch without on_turn_start
+        except Exception as e:
+            logger.debug("ATLAS idle extraction check failed: %s", e)
         thought_block = ""
         pending = getattr(self, "_pending_thought", None)
         if pending:
@@ -314,13 +318,21 @@ class AtlasMemoryProvider(MemoryProvider):  # type: ignore[misc]
     def on_turn_start(self, turn_number: int, message: str, **kwargs) -> None:
         """Proactive recall check: one gated thought is held for this turn.
 
-        The check is deterministic and cheap (one hybrid search + a similarity
-        gate). If nothing clears the gate this is a no-op. The thought is
-        delivered by prefetch() and judged by the agent with atlas_verdict.
+        Also the idle-extraction checkpoint: if the buffer still holds turns from
+        an earlier burst (the user walked away and came back), flush them now so
+        another chat can see those facts on its very next search.
+
+        The thought check is deterministic and cheap (one hybrid search + a
+        similarity gate). If nothing clears the gate this is a no-op. The thought
+        is delivered by prefetch() and judged by the agent with atlas_verdict.
         """
         self._pending_thought = None
         if not getattr(self, "store", None):
             return
+        try:
+            self._maybe_extract()
+        except Exception as e:
+            logger.debug("ATLAS idle extraction check failed: %s", e)
         try:
             from .thoughts import consider
 

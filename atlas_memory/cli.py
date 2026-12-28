@@ -93,6 +93,12 @@ def main(argv=None) -> int:
                                     limit=int(opts.get("--limit", 25))), indent=2, default=str))
         s.close()
 
+    elif cmd == "history":
+        # history <atom_id> — every version of a claim, newest first
+        s = _store()
+        print(json.dumps(s.history(args[0]) if args else {"error": "atom_id required"}, indent=2, default=str))
+        s.close()
+
     elif cmd == "export":
         s = _store()
         path = args[0] if args else "atlas-export.jsonl"

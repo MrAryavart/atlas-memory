@@ -67,9 +67,22 @@ def tool_schemas() -> List[Dict[str, Any]]:
                     "query": {"type": "string"},
                     "limit": {"type": "integer", "default": config.RECALL_TOP_K, "minimum": 1, "maximum": 20},
                     "include_superseded": {"type": "boolean", "default": False, "description": "include old-version atoms in results"},
+                    "as_of": {"type": "string", "default": "", "description": "ISO date/time — answer as memory stood then (the value current at that date, not the latest)"},
                     "explain": {"type": "boolean", "default": False, "description": "attach the ranking breakdown per atom (fts_rank, vec_rank, vec_sim, rrf, importance, confidence, score)"},
                 },
                 "required": ["query"],
+            },
+        },
+        {
+            "name": "atlas_history",
+            "description": (
+                "Version chain of an atom, newest first — every earlier value it replaced "
+                "(for example the price before the current one). Pass any version's id."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {"atom_id": {"type": "string"}},
+                "required": ["atom_id"],
             },
         },
         {
@@ -236,8 +249,11 @@ def handle_tool_call(store, tool_name: str, args: Dict[str, Any]) -> str:
             include_superseded=bool(args.get("include_superseded", False)),
             source="tool",
             explain=bool(args.get("explain", False)),
+            as_of=(args.get("as_of") or None),
         )
         return json.dumps({"ok": True, "results": results}, default=str)
+    if tool_name == "atlas_history":
+        return json.dumps({"ok": True, "versions": store.history(args.get("atom_id", ""))}, default=str)
     if tool_name == "atlas_stats":
         return json.dumps({"ok": True, "stats": store.stats()}, default=str)
     if tool_name == "atlas_capture":
