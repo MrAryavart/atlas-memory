@@ -35,7 +35,7 @@ pip install -e ".[dev]"            # numpy, sqlite-vec, fastembed, pytest, ruff
 Run what CI runs, in the same order:
 
 ```bash
-for t in tests/test_*.py; do python "$t" || exit 1; done   # 14 suites, 301 checks, no network
+for t in tests/test_*.py; do python "$t" || exit 1; done   # 15 suites, 309 checks, no network
 python scripts/atlas-demo.py                               # end-to-end demo on a throwaway store
 ruff check .                                               # lint
 ```

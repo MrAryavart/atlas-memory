@@ -1,8 +1,10 @@
 # Comparison with other agent memory systems
 
-ATLAS has run LoCoMo once — 61.2% overall accuracy on 1,986 questions, `deepseek-flash` as answer
-model and judge, k=10, turns stored as atoms ([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md)) — and
-has not run LongMemEval. This page records what other systems publish, how the designs differ, and
+ATLAS has run LoCoMo twice — 61.2% (k=10) and 64.6% (k=20) overall accuracy on 1,986 questions;
+59.2% on the 1,540 non-adversarial questions at k=20, `deepseek-flash` as answer model and judge,
+turns stored as atoms without extraction ([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md),
+[docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md)) — and has not run LongMemEval. What Hindsight
+does differently is analysed in [docs/HINDSIGHT.md](HINDSIGHT.md). This page records what other systems publish, how the designs differ, and
 the conditions under which another system is the better choice.
 
 ## Published benchmark results
@@ -16,7 +18,7 @@ is comparable with the ATLAS ablation.
 | Hindsight | 89.61 on LoCoMo, 91.4 on LongMemEval; the paper states partial independent reproduction by the Virginia Tech Sanghani Center and The Washington Post | [arXiv 2512.12818](https://arxiv.org/abs/2512.12818), [repository](https://github.com/hindsightai/hindsight) |
 | Mnemosyne (Kaliber AI) | 54.6 average on LoCoMo; 65.8% blind human-evaluation win rate on longitudinal healthcare dialogues | [arXiv 2510.08601](https://arxiv.org/abs/2510.08601) |
 | Mem0 / Zep / Letta | 66.9 / 75.1 / 74.0 on LoCoMo, as published by each vendor | vendor pages |
-| **ATLAS** | 61.2% accuracy on LoCoMo (1,986 questions, k=10, `deepseek-flash` answer + judge, no LLM extraction) plus a retrieval ablation on a 330-atom synthetic corpus and a thoughts-gate test. No LongMemEval run. | [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [BENCHMARKS.md](../BENCHMARKS.md) |
+| **ATLAS** | 64.6% on LoCoMo (1,986 questions, k=20; 59.2% on the 1,540 non-adversarial), `deepseek-flash` answer + judge, no LLM extraction, single-call answer over top-20 atoms. No LongMemEval run. | [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md) |
 
 The name Mnemosyne is shared by unrelated projects: the Kaliber AI paper above (edge-based LLMs),
 a SQLite/TypeScript MCP server (`28naem-del/mnemosyne`), a Python MCP server
@@ -46,8 +48,10 @@ one it refers to.
   above that range.
 - **Maturity:** ATLAS is pre-1.0, maintained by a single maintainer, and has no hosted option, team
   features or dashboards.
-- **Extraction quality:** not benchmarked yet (how accurately conversation turns become atoms).
-- **Reranker:** none yet; listed on the [roadmap](../ROADMAP.md).
+- **Extraction quality:** measured on one conversation — the extractor keeps durable user facts and
+  drops most conversational detail (evidence found 2.0% vs 72.7% for verbatim turns), so ATLAS
+  keeps turns verbatim and treats extraction as an addition, not the record.
+- **Reranker:** optional (`ATLAS_RERANK_MODEL`), off by default — it lifts rank 1 but not k=20 accuracy.
 
 ## Open measurement
 
