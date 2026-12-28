@@ -85,6 +85,46 @@ ANSWER_SYSTEM_COT2 = (
     "the question asks for; write No information available only when no excerpt contains it."
 )
 
+ANSWER_SYSTEM_COT3 = (
+    "You answer questions about a long conversation between two people, using the memory excerpts "
+    "given. Write exactly two lines.\n"
+    "Evidence: the dates and facts from the excerpts you used, with the excerpt's short id in brackets — "
+    "convert any relative time to a calendar date using the excerpt's [YYYY-MM-DD] prefix. If no excerpt "
+    "is relevant write: Evidence: none.\n"
+    "Final answer: the specific fact(s) in a short sentence or list, up to 20 words. If the question "
+    "asks what someone would do, might be, is likely to be, or how they feel, answer with the most "
+    "likely answer and a brief reason from the excerpts (e.g. 'Likely no — she said X'); do not write "
+    "No information available when the excerpts support an inference. Write No information available "
+    "only when no excerpt mentions the person or topic at all."
+)
+
+ANSWER_SYSTEM_COT4 = (
+    "You answer questions about a long conversation between two people, using the memory excerpts "
+    "given. Write exactly two lines.\n"
+    "Evidence: the dates and facts from the excerpts you used, with the excerpt's short id in brackets — "
+    "convert any relative time to a calendar date using the excerpt's [YYYY-MM-DD] prefix. If no excerpt "
+    "is relevant write: Evidence: none.\n"
+    "Final answer: the specific fact(s) in a short sentence or list, up to 20 words.\n"
+    "- If the question asks for a fact (when, where, who, how many, what color, what did X do) answer "
+    "ONLY if an excerpt states it; otherwise write No information available — do not guess.\n"
+    "- If the question is hypothetical or about character (would, might, could, likely, personality, "
+    "traits, how someone feels) give the most likely answer with a brief reason from the excerpts "
+    "instead of refusing."
+)
+
+ANSWER_SYSTEM_COT5 = (
+    "You answer questions about a long conversation between two people, using the memory excerpts "
+    "given. Write exactly two lines.\n"
+    "Evidence: the dates and facts from the excerpts you used, with the excerpt's short id in brackets — "
+    "convert any relative time to a calendar date using the excerpt's [YYYY-MM-DD] prefix. If no excerpt "
+    "is relevant write: Evidence: none.\n"
+    "Final answer: the specific fact(s) in a short sentence or list, up to 20 words — include every part "
+    "the question asks for. Write No information available when no excerpt states the fact asked; do not "
+    "guess a specific fact. If the question is hypothetical or about someone's character or feelings "
+    "(would, might, likely, personality, traits, how someone feels), give the most likely answer with a "
+    "brief reason from the excerpts instead of refusing."
+)
+
 ANSWER_SYSTEM_QUOTE = (
     "You answer questions about a long conversation between two people. Answer ONLY from the memory "
     "excerpts given: reuse the exact words of the excerpt that contains the answer (the name, the place, "
@@ -319,6 +359,15 @@ def two_hop_merge(store, question: str, hits: List[Dict[str, Any]], args: argpar
     return sorted(pool.values(), key=lambda x: x["score"], reverse=True)[: args.k]
 
 
+_INFER_RE = re.compile(
+    r"\b(would|might|could|likely|probably|maybe|personality|traits?|feel|feels|feeling|"
+    r"considered|kind of person|what kind|how would|what might|do you think|would .* be)\b", re.I)
+
+
+def inference_question(q: str) -> bool:
+    return bool(_INFER_RE.search(q or ""))
+
+
 def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
                lock: threading.Lock) -> List[Dict[str, Any]]:
     sid = sample.get("sample_id", f"sample_{idx}")
@@ -358,15 +407,20 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
         memories = "\n".join(f"- {h['text']}  [{h['source_ref'].rsplit(':', 1)[-1]}]" for h in hits)
         prompt = (f"Memories:\n{memories}\n\nQuestion: {question}\nAnswer:")
         style = getattr(args, "answer_prompt", "plain")
+        if style == "auto":
+            style = "cot3" if inference_question(question) else "cot2"
         system_prompt = (ANSWER_SYSTEM_STRICT if style == "strict"
                          else ANSWER_SYSTEM_QUOTE if style == "quote"
+                         else ANSWER_SYSTEM_COT5 if style == "cot5"
+                         else ANSWER_SYSTEM_COT4 if style == "cot4"
+                         else ANSWER_SYSTEM_COT3 if style == "cot3"
                          else ANSWER_SYSTEM_COT2 if style == "cot2"
                          else ANSWER_SYSTEM_COT if style == "cot" else ANSWER_SYSTEM)
         pred = chat([{"role": "system", "content": system_prompt},
                      {"role": "user", "content": prompt}], args.answer_model,
-                    max_tokens=(400 if THINKING == "enabled" else (200 if style in ("cot", "cot2") else 64)),
+                    max_tokens=(400 if THINKING == "enabled" else (200 if style in ("cot", "cot2", "cot3", "cot4", "cot5") else 64)),
                     thinking=(THINKING == "enabled"))
-        if style in ("cot", "cot2") and "Final answer:" in pred:
+        if style in ("cot", "cot2", "cot3", "cot4", "cot5") and "Final answer:" in pred:
             pred = pred.split("Final answer:")[-1].strip()
         cat = q.get("category")
         if cat == 5:
@@ -397,6 +451,9 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
     qa = sample["qa"]
     if args.limit_per_sample:
         qa = qa[: args.limit_per_sample]
+    if getattr(args, "categories", ""):
+        want = {int(x) for x in args.categories.split(",") if x.strip()}
+        qa = [q for q in qa if int(q.get("category", 0)) in want]
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
         rows = list(ex.map(work, qa))
     store.close()
@@ -441,12 +498,14 @@ def main() -> int:
     ap.add_argument("--samples", default="", help="comma-separated sample indices (default: all)")
     ap.add_argument("--limit-per-sample", type=int, default=0)
     ap.add_argument("--thinking", action="store_true", help="let the model reason (slower, costs more)")
-    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict", "quote", "cot", "cot2"],
+    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict", "quote", "cot", "cot2", "cot3", "cot4", "cot5", "auto"],
                     help="strict: convert relative times to dates and copy the exact words from the excerpt")
     ap.add_argument("--two-hop", action="store_true",
                     help="second retrieve pass seeded by names/dates in the first hits (no LLM, local)")
     ap.add_argument("--gist-file", default="",
                     help="JSON of session gist atoms (from scripts/atlas-make-gists.py) to add to the store")
+    ap.add_argument("--categories", default="",
+                    help="comma-separated LoCoMo categories to answer (default: all)")
     ap.add_argument("--reflect", action="store_true",
                     help="reflect-style path: retrieve, let the answer model read and re-query (same model)")
     ap.add_argument("--reflect-rounds", type=int, default=2, help="max re-queries per question")

@@ -57,6 +57,15 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - ATLAS's own reflect loop re-measured at k=20 / 3 rounds / evidence-then-answer prompt on the same
   497 questions: **73.2% vs 73.6%** without the loop (no gain; planner re-queried ~19% of questions
   once) — `reports/locomo-k20-cot-reflect.json`, `docs/LOCOMO-IMPROVEMENTS.md`
+- Open-domain investigation (96 LoCoMo questions, `cot3`–`cot5` prompt variants, `--categories 3,5`):
+  the category is inference questions and `cot2` refused 44 of 60 wrong answers; inference-allowed
+  prompts moved open-domain 37.5 → 47.9 (`cot3`, full corpus) but cost 2.0 points on adversarial
+  refusal and did not replicate (`cot5` full: 76.69% overall, open-domain 36.5%). n=96 → ±5 points
+  95% CI, so the prompt deltas are within noise — headline stays `cot2` at 77.8%.
+  Per-person profile gist atoms (`scripts/atlas-make-profiles.py`, 244 atoms) hurt open-domain
+  (37.5 vs 42.7). Reports: `reports/locomo-full-cot3-ircot-gists.json`,
+  `reports/locomo-full-cot4-ircot-gists.json`, `reports/locomo-full-cot5-ircot-gists.json`,
+  `reports/locomo-od-profiles-cot5.json`
 - **Full-corpus headline: 77.8% overall / 73.6% on the 1,540 non-adversarial LoCoMo questions**
   (1,986 q, 0 errors, 865 s) with session gist atoms (2,666 for 10 conversations), `cot2` prompt and
   2-round IRCoT loop at k=20; multi-hop 55.0, temporal 76.0, open-domain 37.5, single-hop 83.1,
