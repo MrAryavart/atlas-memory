@@ -47,24 +47,19 @@ Two structural measurements that say where a loop has to act:
 | IRCoT-style loop (`--ircot`, 2 rounds, k=20, `cot2` prompt) | **75.45% vs 74.85%** for cot2 without the loop (+0.6); re-queried 171/497 questions (218 extra queries); single-hop 80.0 vs 79.5, temporal 82.2 vs 80.0, multi-hop 43.2 vs 44.6, evidence recall unchanged at 80.2% |
 | stronger embedder (bge-base 768-dim instead of bge-small 384) | evidence any@20 81.3% vs 80.8%, all-evidence@20 **33.0% vs 36.3%**, multi-hop all 30.0 vs 34.3 — a better vector model moves "some evidence" up, not "all evidence" |
 | zero-LLM graph arm (temporal + entity edges, PPR) | any@20 80.8 → 81.0%, all@20 36.3 → 35.2% — flat |
+| **session gist atoms** (1 LLM pass per session → 679 bullet atoms beside the turns; 68 sessions) + `cot2`, k=20 | **79.48% vs 74.85% (+4.6)**: multi-hop 52.7, temporal 86.7, single-hop 84.5, adversarial 91.1, open-domain 33.3 (n=21); turn-level evidence recall falls to 69.5% because gists take slots |
+| gists + IRCoT loop (`--ircot`), k=20, `cot2` | **80.28% vs 74.85% (+5.4)**: multi-hop 56.8, temporal 87.8, single-hop 84.5, open-domain 38.1, adversarial 90.2; re-queried 137/497 — 2.0 points from Hindsight's `reflect` (82.3) |
 
-What that says: re-querying with the same retriever keeps returning the same neighbourhood
-(evidence recall never moves), and a better encoder does not fix the all-evidence ceiling either.
-The untested levers are the ones that change *what is stored*: a gist/observation layer and
-LLM-built relation edges — the two things Hindsight has and we do not.
+What that says: the encoder and the re-query loop do not move the all-evidence ceiling; **a summary
+layer does** — one LLM pass per session wrote 679 gist atoms and the score jumped +4.6 points at
+k=20, almost closing the temporal gap (86.7–87.8 vs Hindsight 84.4) and bringing single-hop to
+84.5 (Hindsight 87.5). The remaining gap is multi-hop (56.8 vs 67.6) and open-domain (n=21).
 
-1. **Gist atoms (RAPTOR-like, Hindsight's `observation` nodes).** At ingest, one LLM pass per
-   session writes a short fact-dense note (people, dates, events, numbers); stored as atoms beside
-   the verbatim turns and retrieved with them. Targets open-domain (42.9 vs 71.4), single-hop
-   (80.0 vs 87.5) and the reading load that makes multi-hop fail. Keep raw turns always retrievable.
-2. **LLM relation graph (HippoRAG-style).** OpenIE over the turns into relation edges (person —
-   bought — X — on — date), PPR arm fused with hybrid. The free co-occurrence graph was flat, so
-   this must carry the relations. Targets the multi-hop all-evidence ceiling (34-36%).
-3. **Temporal edges**: `valid_from`/`valid_to` on relation edges, query-time cut by date
-   (Zep/Graphiti). Targets temporal (82.2 vs 84.4) and the "what was true then" pattern.
-4. **LongMemEval** as the second benchmark before any of this is called a win.
-
-The IRCoT loop and the `cot2` prompt are kept (75.5% is the current best on the set).
+Still to try, in order: (a) gist kinds — one gist per entity (person/place/object) in addition to
+per session, and gists at 5-turn granularity; (b) LLM relation edges (HippoRAG) on top of gists,
+PPR fused with hybrid, for the multi-hop all-evidence ceiling; (c) `valid_from`/`valid_to` on
+edges; (d) LongMemEval as the second benchmark; (e) full 10-conversation headline run with the
+gist + IRCoT configuration (running).
 
 Guardrails stay: one SQLite file, local embeddings, no LLM at ingest for the raw record, retrieval
 under ~150 ms, answer path under ~2 s and ~2–3k tokens of context. Hindsight gets 82.3% at 29 s and

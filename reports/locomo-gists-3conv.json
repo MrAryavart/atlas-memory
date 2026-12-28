@@ -1,0 +1,2726 @@
+{
+ "samples": {
+  "conv-26": [
+   {
+    "text": "[2023-05-08] Caroline attended an LGBTQ support group on 2023-05-07 (the day before the session).",
+    "source_ref": "gist:conv-26:D1:0"
+   },
+   {
+    "text": "[2023-05-08] Caroline found the transgender stories at the support group inspiring and felt happy and thankful for the support.",
+    "source_ref": "gist:conv-26:D1:1"
+   },
+   {
+    "text": "[2023-05-08] Caroline said the support group made her feel accepted and gave her courage to embrace herself.",
+    "source_ref": "gist:conv-26:D1:2"
+   },
+   {
+    "text": "[2023-05-08] Caroline plans to continue her education and check out career options.",
+    "source_ref": "gist:conv-26:D1:3"
+   },
+   {
+    "text": "[2023-05-08] Caroline is keen on counseling or working in mental health, wanting to support those with similar issues.",
+    "source_ref": "gist:conv-26:D1:4"
+   },
+   {
+    "text": "[2023-05-08] Melanie painted a lake sunrise last year, which she says is special to her.",
+    "source_ref": "gist:conv-26:D1:5"
+   },
+   {
+    "text": "[2023-05-08] Melanie says painting is a fun way to express her feelings, get creative, and relax after a long day.",
+    "source_ref": "gist:conv-26:D1:6"
+   },
+   {
+    "text": "[2023-05-08] Melanie is swamped with the kids and work.",
+    "source_ref": "gist:conv-26:D1:7"
+   },
+   {
+    "text": "[2023-05-08] Melanie is going swimming with the kids after the session.",
+    "source_ref": "gist:conv-26:D1:8"
+   },
+   {
+    "text": "[2023-05-08] Caroline is going to do some research after the session.",
+    "source_ref": "gist:conv-26:D1:9"
+   },
+   {
+    "text": "[2023-05-25] Melanie ran a charity race for mental health last Saturday (2023-05-20).",
+    "source_ref": "gist:conv-26:D2:0"
+   },
+   {
+    "text": "[2023-05-25] Melanie is carving out me-time each day: running, reading, or playing her violin.",
+    "source_ref": "gist:conv-26:D2:1"
+   },
+   {
+    "text": "[2023-05-25] Melanie's kids are excited about summer break; Melanie's family is thinking about going camping next month (June 2023).",
+    "source_ref": "gist:conv-26:D2:2"
+   },
+   {
+    "text": "[2023-05-25] Caroline is researching adoption agencies, with the goal of giving kids a loving home.",
+    "source_ref": "gist:conv-26:D2:3"
+   },
+   {
+    "text": "[2023-05-25] Caroline is grateful for support from friends and mentors.",
+    "source_ref": "gist:conv-26:D2:4"
+   },
+   {
+    "text": "[2023-05-25] Caroline chose an adoption agency because it helps LGBTQ+ folks with adoption; its inclusivity and support spoke to her.",
+    "source_ref": "gist:conv-26:D2:5"
+   },
+   {
+    "text": "[2023-05-25] Caroline is excited to make a family for kids who need one.",
+    "source_ref": "gist:conv-26:D2:6"
+   },
+   {
+    "text": "[2023-05-25] Caroline expects the adoption process to be tough as a single parent but says she is up for the challenge.",
+    "source_ref": "gist:conv-26:D2:7"
+   },
+   {
+    "text": "[2023-05-25] Caroline's goal is to make sure the kids have a safe and loving home.",
+    "source_ref": "gist:conv-26:D2:8"
+   },
+   {
+    "text": "[2023-05-25] Melanie and Caroline are friends; Melanie praised Caroline as kind and caring and said she'll be an awesome mom.",
+    "source_ref": "gist:conv-26:D2:9"
+   },
+   {
+    "text": "[2023-06-09] Caroline spoke at a school event last week about her transgender journey and encouraged students to get involved in the LGBTQ community.",
+    "source_ref": "gist:conv-26:D3:0"
+   },
+   {
+    "text": "[2023-06-09] Caroline started transitioning three years ago.",
+    "source_ref": "gist:conv-26:D3:1"
+   },
+   {
+    "text": "[2023-06-09] Caroline's friends, family and mentors motivate her; she has known her friends for 4 years, since she moved from her home country.",
+    "source_ref": "gist:conv-26:D3:2"
+   },
+   {
+    "text": "[2023-06-09] Caroline shared a photo from when she and her friends met up last week.",
+    "source_ref": "gist:conv-26:D3:3"
+   },
+   {
+    "text": "[2023-06-09] Melanie's husband and kids motivate her and give her love.",
+    "source_ref": "gist:conv-26:D3:4"
+   },
+   {
+    "text": "[2023-06-09] Melanie has been married for 5 years.",
+    "source_ref": "gist:conv-26:D3:5"
+   },
+   {
+    "text": "[2023-06-09] Melanie shared a family photo and a wedding photo; Caroline said Melanie and her husband looked great on their wedding day.",
+    "source_ref": "gist:conv-26:D3:6"
+   },
+   {
+    "text": "[2023-06-09] Melanie described a family day as fun, with games, good food and hanging out together.",
+    "source_ref": "gist:conv-26:D3:7"
+   },
+   {
+    "text": "[2023-06-09] Caroline said family is everything and that hanging with loved ones brings happiness.",
+    "source_ref": "gist:conv-26:D3:8"
+   },
+   {
+    "text": "[2023-06-09] Melanie and Caroline agreed to keep motivating and helping each other and to spread love and understanding.",
+    "source_ref": "gist:conv-26:D3:9"
+   },
+   {
+    "text": "[2023-06-27] Caroline has a necklace given to her by her grandma in her home country, Sweden, when she was young; it stands for love, faith and strength.",
+    "source_ref": "gist:conv-26:D4:0"
+   },
+   {
+    "text": "[2023-06-27] Caroline has a hand-painted bowl made by a friend for her 18th birthday ten years ago.",
+    "source_ref": "gist:conv-26:D4:1"
+   },
+   {
+    "text": "[2023-06-27] Melanie took her family camping in the mountains last week; they explored nature, roasted marshmallows around the campfire and went on a hike.",
+    "source_ref": "gist:conv-26:D4:2"
+   },
+   {
+    "text": "[2023-06-27] Melanie says the 2 younger kids love nature.",
+    "source_ref": "gist:conv-26:D4:3"
+   },
+   {
+    "text": "[2023-06-27] Caroline is looking into counseling and mental health as a career and wants to help people who have gone through the same things as her.",
+    "source_ref": "gist:conv-26:D4:4"
+   },
+   {
+    "text": "[2023-06-27] Caroline is thinking of working with trans people, helping them accept themselves and supporting their mental health.",
+    "source_ref": "gist:conv-26:D4:5"
+   },
+   {
+    "text": "[2023-06-27] Last Friday, Caroline went to an LGBTQ+ counseling workshop that was really enlightening.",
+    "source_ref": "gist:conv-26:D4:6"
+   },
+   {
+    "text": "[2023-06-27] Caroline's own journey and the support she got motivated her to pursue counseling; she saw how counseling and support groups improved her life.",
+    "source_ref": "gist:conv-26:D4:7"
+   },
+   {
+    "text": "[2023-06-27] Caroline wants to create a safe, inviting place for people to grow.",
+    "source_ref": "gist:conv-26:D4:8"
+   },
+   {
+    "text": "[2023-06-27] Melanie congratulated Caroline for going after what she really cares about.",
+    "source_ref": "gist:conv-26:D4:9"
+   },
+   {
+    "text": "[2023-07-03] Caroline went to an LGBTQ+ pride parade last week (before 2023-07-03).",
+    "source_ref": "gist:conv-26:D5:0"
+   },
+   {
+    "text": "[2023-07-03] Caroline says the parade made her feel like she belonged and showed how much the community has grown.",
+    "source_ref": "gist:conv-26:D5:1"
+   },
+   {
+    "text": "[2023-07-03] Caroline is still thinking counseling and mental health is the way to go, motivated to use her story to help others.",
+    "source_ref": "gist:conv-26:D5:2"
+   },
+   {
+    "text": "[2023-07-03] Melanie signed up for a pottery class yesterday (2023-07-02).",
+    "source_ref": "gist:conv-26:D5:3"
+   },
+   {
+    "text": "[2023-07-03] Melanie says pottery is like therapy for her, helps her express herself and emotions, and is a huge part of her life, not just a hobby.",
+    "source_ref": "gist:conv-26:D5:4"
+   },
+   {
+    "text": "[2023-07-03] Caroline is learning the piano.",
+    "source_ref": "gist:conv-26:D5:5"
+   },
+   {
+    "text": "[2023-07-03] Melanie made a bowl in her pottery class with a black and white design.",
+    "source_ref": "gist:conv-26:D5:6"
+   },
+   {
+    "text": "[2023-07-03] Caroline is going to a transgender conference this month (July 2023) to meet others in the community and learn about advocacy.",
+    "source_ref": "gist:conv-26:D5:7"
+   },
+   {
+    "text": "[2023-07-03] Caroline and Melanie call each other \"Mel\" and \"Caroline\" respectively; Caroline says she'll keep Melanie posted about the conference.",
+    "source_ref": "gist:conv-26:D5:8"
+   },
+   {
+    "text": "[2023-07-06] On 2023-07-06, Caroline and Melanie had a long-overdue conversation.",
+    "source_ref": "gist:conv-26:D6:0"
+   },
+   {
+    "text": "[2023-07-06] Caroline has been looking into counseling or mental health work, is passionate about helping people and making a positive impact, and finds it tough but rewarding.",
+    "source_ref": "gist:conv-26:D6:1"
+   },
+   {
+    "text": "[2023-07-06] On 2023-07-05, Melanie took her kids to the museum; they were stoked for the dinosaur exhibit and love learning about animals and bones.",
+    "source_ref": "gist:conv-26:D6:2"
+   },
+   {
+    "text": "[2023-07-06] Melanie says being a mom reminds her why she loves being a mom.",
+    "source_ref": "gist:conv-26:D6:3"
+   },
+   {
+    "text": "[2023-07-06] Caroline is creating a library for when she has kids, with lots of kids' books: classics, stories from different cultures, and educational books.",
+    "source_ref": "gist:conv-26:D6:4"
+   },
+   {
+    "text": "[2023-07-06] Melanie's favorite childhood book was \"Charlotte's Web,\" which showed her how friendship and compassion can make a difference.",
+    "source_ref": "gist:conv-26:D6:5"
+   },
+   {
+    "text": "[2023-07-06] Caroline's friends and family are helping with her transition; they had a picnic last week.",
+    "source_ref": "gist:conv-26:D6:6"
+   },
+   {
+    "text": "[2023-07-06] Caroline's support network gives her love, guidance, and acceptance and has been instrumental in her transition.",
+    "source_ref": "gist:conv-26:D6:7"
+   },
+   {
+    "text": "[2023-07-06] Melanie shared a pic of her family camping at the beach; they love it and it brings them closer.",
+    "source_ref": "gist:conv-26:D6:8"
+   },
+   {
+    "text": "[2023-07-12] Caroline attended an LGBTQ conference two days before 2023-07-12 (i.e., 2023-07-10) and felt accepted and welcomed there.",
+    "source_ref": "gist:conv-26:D7:0"
+   },
+   {
+    "text": "[2023-07-12] Caroline wants to fight for trans rights and spread awareness, and wants to help make a difference.",
+    "source_ref": "gist:conv-26:D7:1"
+   },
+   {
+    "text": "[2023-07-12] Caroline is looking into counseling and mental health jobs because she struggled with mental health and received helpful support.",
+    "source_ref": "gist:conv-26:D7:2"
+   },
+   {
+    "text": "[2023-07-12] Caroline's favorite book is \"Becoming Nicole\" by Amy Ellis Nutt, a true story about a trans girl and her family.",
+    "source_ref": "gist:conv-26:D7:3"
+   },
+   {
+    "text": "[2023-07-12] Caroline took away self-acceptance and how to find support from the book, and says pets bring joy.",
+    "source_ref": "gist:conv-26:D7:4"
+   },
+   {
+    "text": "[2023-07-12] Melanie read a book last year that reminds her to always pursue her dreams.",
+    "source_ref": "gist:conv-26:D7:5"
+   },
+   {
+    "text": "[2023-07-12] Melanie has a dog and a cat named Luna and Oliver.",
+    "source_ref": "gist:conv-26:D7:6"
+   },
+   {
+    "text": "[2023-07-12] Melanie just got new purple shoes for running.",
+    "source_ref": "gist:conv-26:D7:7"
+   },
+   {
+    "text": "[2023-07-12] Melanie has been running longer since her last chat with Caroline, as a way to destress and clear her mind.",
+    "source_ref": "gist:conv-26:D7:8"
+   },
+   {
+    "text": "[2023-07-12] Melanie says running has been great for her mental health and she will keep it up.",
+    "source_ref": "gist:conv-26:D7:9"
+   },
+   {
+    "text": "[2023-07-15] On 2023-07-15, Caroline and Melanie talked; Melanie said she took her kids to a pottery workshop last Fri (2023-07-14) and they all made their own pots.",
+    "source_ref": "gist:conv-26:D8:0"
+   },
+   {
+    "text": "[2023-07-15] Melanie said she and her kids love painting together lately, especially nature-inspired paintings, and showed their latest work from last weekend.",
+    "source_ref": "gist:conv-26:D8:1"
+   },
+   {
+    "text": "[2023-07-15] Caroline said she went to a council meeting for adoption last Friday (2023-07-14), found it inspiring and emotional, and is more determined to adopt.",
+    "source_ref": "gist:conv-26:D8:2"
+   },
+   {
+    "text": "[2023-07-15] Caroline said blue is her favorite color because it makes her feel relaxed; she said sunflowers mean warmth and happiness and roses stand for love and beauty.",
+    "source_ref": "gist:conv-26:D8:3"
+   },
+   {
+    "text": "[2023-07-15] Melanie said flowers bring joy and represent growth, beauty and appreciating small moments; they were an important part of her wedding decor.",
+    "source_ref": "gist:conv-26:D8:4"
+   },
+   {
+    "text": "[2023-07-15] Melanie said the best part of her wedding was marrying her partner and promising to be together forever.",
+    "source_ref": "gist:conv-26:D8:5"
+   },
+   {
+    "text": "[2023-07-15] Caroline said she went to a pride parade a few weeks ago, joined in, felt accepted and happy, and said realizing she can be herself without fear and having the courage to transition was the best part.",
+    "source_ref": "gist:conv-26:D8:6"
+   },
+   {
+    "text": "[2023-07-15] Melanie said creativity and family keep her at peace, and her family helped out and showed love and support during her move.",
+    "source_ref": "gist:conv-26:D8:7"
+   },
+   {
+    "text": "[2023-07-15] Melanie said her family went on another camping trip in the forest, and they enjoy hiking in the mountains and exploring forests.",
+    "source_ref": "gist:conv-26:D8:8"
+   },
+   {
+    "text": "[2023-07-15] Caroline and Melanie both said they appreciate each other's friendship and support.",
+    "source_ref": "gist:conv-26:D8:9"
+   },
+   {
+    "text": "[2023-07-17] Melanie went camping with her family two weekends before 2023-07-17.",
+    "source_ref": "gist:conv-26:D9:0"
+   },
+   {
+    "text": "[2023-07-17] Caroline joined a mentorship program for LGBTQ youth last weekend (the weekend before 2023-07-17).",
+    "source_ref": "gist:conv-26:D9:1"
+   },
+   {
+    "text": "[2023-07-17] Caroline mentors a transgender teen who is just like her.",
+    "source_ref": "gist:conv-26:D9:2"
+   },
+   {
+    "text": "[2023-07-17] Caroline and her mentee attended an LGBT pride event last month (June 2023).",
+    "source_ref": "gist:conv-26:D9:3"
+   },
+   {
+    "text": "[2023-07-17] Caroline's best memory of the pride event was seeing her mentee's face light up when they saw the support.",
+    "source_ref": "gist:conv-26:D9:4"
+   },
+   {
+    "text": "[2023-07-17] Caroline is having an LGBTQ art show with her paintings next month (August 2023).",
+    "source_ref": "gist:conv-26:D9:5"
+   },
+   {
+    "text": "[2023-07-17] Caroline painted her art show painting after visiting an LGBTQ center, to capture everyone's unity and strength.",
+    "source_ref": "gist:conv-26:D9:6"
+   },
+   {
+    "text": "[2023-07-17] Melanie said Caroline's painting has vivid colors and looks unified.",
+    "source_ref": "gist:conv-26:D9:7"
+   },
+   {
+    "text": "[2023-07-17] Melanie and her kids just finished another painting like their last one.",
+    "source_ref": "gist:conv-26:D9:8"
+   },
+   {
+    "text": "[2023-07-20] Caroline joined a new LGBTQ activist group last Tues (2023-07-18).",
+    "source_ref": "gist:conv-26:D10:0"
+   },
+   {
+    "text": "[2023-07-20] Caroline's group is named 'Connected LGBTQ Activists' and has regular meetings and plans events and campaigns.",
+    "source_ref": "gist:conv-26:D10:1"
+   },
+   {
+    "text": "[2023-07-20] Last weekend (2023-07-15/16) Caroline's city held a pride parade, which Caroline missed.",
+    "source_ref": "gist:conv-26:D10:2"
+   },
+   {
+    "text": "[2023-07-20] Melanie went to the beach recently with her kids; the best part was seeing her kids' faces so happy.",
+    "source_ref": "gist:conv-26:D10:3"
+   },
+   {
+    "text": "[2023-07-20] Melanie's family goes to the beach only once or twice a year.",
+    "source_ref": "gist:conv-26:D10:4"
+   },
+   {
+    "text": "[2023-07-20] Melanie's family always looks forward to their family camping trip, where they roast marshmallows and tell stories around the campfire.",
+    "source_ref": "gist:conv-26:D10:5"
+   },
+   {
+    "text": "[2023-07-20] Melanie's best camping memory is their camping trip last year when they saw the Perseid meteor shower and all made wishes.",
+    "source_ref": "gist:conv-26:D10:6"
+   },
+   {
+    "text": "[2023-07-20] Melanie's youngest took her first steps, a memory she'll never forget.",
+    "source_ref": "gist:conv-26:D10:7"
+   },
+   {
+    "text": "[2023-07-20] Melanie says she is lucky to have her family, who bring her joy and love.",
+    "source_ref": "gist:conv-26:D10:8"
+   },
+   {
+    "text": "[2023-08-14] Melanie celebrated her daughter's birthday last night (2023-08-13) with a concert surrounded by music, joy and the warm summer breeze.",
+    "source_ref": "gist:conv-26:D11:0"
+   },
+   {
+    "text": "[2023-08-14] Melanie's daughter's birthday concert was by Matt Patterson, whom Melanie called talented.",
+    "source_ref": "gist:conv-26:D11:1"
+   },
+   {
+    "text": "[2023-08-14] Caroline attended a pride parade last Friday (2023-08-11) and found it awesome, with energy and love everywhere.",
+    "source_ref": "gist:conv-26:D11:2"
+   },
+   {
+    "text": "[2023-08-14] Caroline said the pride parade reminded her how important it is to keep standing up for equality and pushed her to keep fighting for LGBTQ rights.",
+    "source_ref": "gist:conv-26:D11:3"
+   },
+   {
+    "text": "[2023-08-14] Caroline said representing inclusivity and diversity in her art is important to her, and she uses it to speak up for the LGBTQ+ community and push for acceptance.",
+    "source_ref": "gist:conv-26:D11:4"
+   },
+   {
+    "text": "[2023-08-14] Caroline said her art is about expressing her trans experience, showing her story and helping people understand the trans community.",
+    "source_ref": "gist:conv-26:D11:5"
+   },
+   {
+    "text": "[2023-08-14] Caroline shared a painting titled 'Embracing Identity', about finding comfort and love in being yourself; the woman in the painting stands for the journey of acceptance, and Caroline's aim was to show warmth, love and self-acceptance.",
+    "source_ref": "gist:conv-26:D11:6"
+   },
+   {
+    "text": "[2023-08-14] Caroline said art has allowed her to explore her transition and her changing body, and that it teaches her to accept the beauty of imperfections.",
+    "source_ref": "gist:conv-26:D11:7"
+   },
+   {
+    "text": "[2023-08-14] Melanie said she'd love to see another painting of Caroline's and thanked her for sharing.",
+    "source_ref": "gist:conv-26:D11:8"
+   },
+   {
+    "text": "[2023-08-14] Melanie said it's important to cultivate a loving and accepting environment for our kids, and that we're all individual and wonderfully imperfect.",
+    "source_ref": "gist:conv-26:D11:9"
+   },
+   {
+    "text": "[2023-08-17] On 2023-08-17, Caroline told Melanie she had a not-so-great experience on a hike, running into a group of religious conservatives who said something that upset her.",
+    "source_ref": "gist:conv-26:D12:0"
+   },
+   {
+    "text": "[2023-08-17] Caroline said the experience made her think about how much work remains for LGBTQ rights, and that having people who accept and support her helps her know she'll be ok.",
+    "source_ref": "gist:conv-26:D12:1"
+   },
+   {
+    "text": "[2023-08-17] Melanie said she finished another pottery project and showed Caroline a picture of it.",
+    "source_ref": "gist:conv-26:D12:2"
+   },
+   {
+    "text": "[2023-08-17] Caroline called Melanie's pottery project a bowl and asked what gave her the idea for the colors and patterns.",
+    "source_ref": "gist:conv-26:D12:3"
+   },
+   {
+    "text": "[2023-08-17] Melanie said she is obsessed with those colors and patterns, made the piece to catch the eye and make people smile, and that painting helps her express her feelings and be creative.",
+    "source_ref": "gist:conv-26:D12:4"
+   },
+   {
+    "text": "[2023-08-17] Melanie said she has always felt a strong connection to art and that it is both a sanctuary and a source of comfort for her.",
+    "source_ref": "gist:conv-26:D12:5"
+   },
+   {
+    "text": "[2023-08-17] Caroline and Melanie both said they appreciate their friendship; Caroline said she is always there for Melanie, and Melanie said Caroline has always been there for her.",
+    "source_ref": "gist:conv-26:D12:6"
+   },
+   {
+    "text": "[2023-08-17] Caroline and Melanie recalled having a blast last year at the Pride fest with supportive friends.",
+    "source_ref": "gist:conv-26:D12:7"
+   },
+   {
+    "text": "[2023-08-17] Melanie proposed a family outing this summer; Caroline suggested either a family outing or something special for this summer, just the two of them, to catch up and explore nature.",
+    "source_ref": "gist:conv-26:D12:8"
+   },
+   {
+    "text": "[2023-08-17] Melanie agreed to plan something special, said she'll start thinking about what they can do, and Caroline said she can't wait for the trip.",
+    "source_ref": "gist:conv-26:D12:9"
+   },
+   {
+    "text": "[2023-08-23] On 2023-08-23, Caroline told Melanie she applied to adoption agencies this week, taking the first step toward becoming a mom.",
+    "source_ref": "gist:conv-26:D13:0"
+   },
+   {
+    "text": "[2023-08-23] Caroline got help from an adoption advice/assistance group she attended.",
+    "source_ref": "gist:conv-26:D13:1"
+   },
+   {
+    "text": "[2023-08-23] Caroline has a guinea pig named Oscar, whose favorite food is veggies (shown eating parsley).",
+    "source_ref": "gist:conv-26:D13:2"
+   },
+   {
+    "text": "[2023-08-23] Melanie has pets including a cat named Oliver and another cat named Bailey; Oliver once hid his bone in Melanie's slipper.",
+    "source_ref": "gist:conv-26:D13:3"
+   },
+   {
+    "text": "[2023-08-23] Melanie recently fed a horse a carrot and recently painted a horse painting.",
+    "source_ref": "gist:conv-26:D13:4"
+   },
+   {
+    "text": "[2023-08-23] Caroline used to go horseback riding with her dad as a kid and has always loved horses.",
+    "source_ref": "gist:conv-26:D13:5"
+   },
+   {
+    "text": "[2023-08-23] Caroline made a self-portrait last week; she felt liberated and empowered painting it, and finds painting therapeutic.",
+    "source_ref": "gist:conv-26:D13:6"
+   },
+   {
+    "text": "[2023-08-23] Caroline values supportive people, promoting LGBTQ rights, and being true to herself; she wants to live authentically and help others do the same.",
+    "source_ref": "gist:conv-26:D13:7"
+   },
+   {
+    "text": "[2023-08-23] Melanie said she is here for Caroline and wished her the best on her adoption journey.",
+    "source_ref": "gist:conv-26:D13:8"
+   },
+   {
+    "text": "[2023-08-25] Caroline went hiking last week and got into a bad spot with some people, then tried to apologize to them.",
+    "source_ref": "gist:conv-26:D14:0"
+   },
+   {
+    "text": "[2023-08-25] Melanie made a plate in pottery class yesterday and loves pottery as relaxing and creative.",
+    "source_ref": "gist:conv-26:D14:1"
+   },
+   {
+    "text": "[2023-08-25] Caroline has not tried pottery; she has been busy painting and painted a sunset after visiting the beach last week.",
+    "source_ref": "gist:conv-26:D14:2"
+   },
+   {
+    "text": "[2023-08-25] Melanie spent yesterday with her family volunteering at a homeless shelter.",
+    "source_ref": "gist:conv-26:D14:3"
+   },
+   {
+    "text": "[2023-08-25] Caroline transitioned and joined the transgender community, finding acceptance, love and support there.",
+    "source_ref": "gist:conv-26:D14:4"
+   },
+   {
+    "text": "[2023-08-25] Caroline's rainbow flag mural reflects the courage and strength of the trans community; the eagle symbolizes freedom and pride.",
+    "source_ref": "gist:conv-26:D14:5"
+   },
+   {
+    "text": "[2023-08-25] Caroline made a stained glass window for a local church showing time changing lives and her journey as a transgender woman.",
+    "source_ref": "gist:conv-26:D14:6"
+   },
+   {
+    "text": "[2023-08-25] Caroline saw a rainbow sidewalk for Pride Month while walking in her neighborhood and took a picture.",
+    "source_ref": "gist:conv-26:D14:7"
+   },
+   {
+    "text": "[2023-08-25] Melanie's favorite art is painting landscapes and still life; she is planning a few paintings inspired by autumn.",
+    "source_ref": "gist:conv-26:D14:8"
+   },
+   {
+    "text": "[2023-08-25] Caroline is putting together an LGBTQ art show next month and will show her paintings.",
+    "source_ref": "gist:conv-26:D14:9"
+   },
+   {
+    "text": "[2023-08-28] On 2023-08-27, Melanie took her kids to a park, where they had fun exploring and playing.",
+    "source_ref": "gist:conv-26:D15:0"
+   },
+   {
+    "text": "[2023-08-28] Caroline volunteered at an LGBTQ+ youth center, where she shared her story and supported young people.",
+    "source_ref": "gist:conv-26:D15:1"
+   },
+   {
+    "text": "[2023-08-28] Caroline plans to continue volunteering at the youth center.",
+    "source_ref": "gist:conv-26:D15:2"
+   },
+   {
+    "text": "[2023-08-28] Caroline and others are putting together a talent show for the kids next month.",
+    "source_ref": "gist:conv-26:D15:3"
+   },
+   {
+    "text": "[2023-08-28] Melanie attended a show featuring the band \"Summer Sounds,\" which played an awesome pop song that got everyone dancing and singing.",
+    "source_ref": "gist:conv-26:D15:4"
+   },
+   {
+    "text": "[2023-08-28] Caroline plays guitar, mostly acoustic, and started playing acoustic guitar about five years ago.",
+    "source_ref": "gist:conv-26:D15:5"
+   },
+   {
+    "text": "[2023-08-28] Caroline says \"Brave\" by Sara Bareilles has a lot of significance for her, about being courageous and fighting for what's right.",
+    "source_ref": "gist:conv-26:D15:6"
+   },
+   {
+    "text": "[2023-08-28] Melanie plays clarinet and started when she was young.",
+    "source_ref": "gist:conv-26:D15:7"
+   },
+   {
+    "text": "[2023-08-28] Melanie is a fan of classical music like Bach and Mozart, as well as modern music like Ed Sheeran's \"Perfect\".",
+    "source_ref": "gist:conv-26:D15:8"
+   },
+   {
+    "text": "[2023-08-28] Melanie loves live music.",
+    "source_ref": "gist:conv-26:D15:9"
+   },
+   {
+    "text": "[2023-09-13] Session date: 2023-09-13",
+    "source_ref": "gist:conv-26:D16:0"
+   },
+   {
+    "text": "[2023-09-13] Caroline went biking with the gang last weekend and saw cool stuff; she sent a stunning pic.",
+    "source_ref": "gist:conv-26:D16:1"
+   },
+   {
+    "text": "[2023-09-13] Melanie went camping with the kids a few weeks ago, exploring the forest and hiking; they roasted marshmallows and shared stories around the campfire.",
+    "source_ref": "gist:conv-26:D16:2"
+   },
+   {
+    "text": "[2023-09-13] Caroline is inspired by her volunteering making a difference for the LGBTQ+ community, and is thankful for support from friends, family and mentors.",
+    "source_ref": "gist:conv-26:D16:3"
+   },
+   {
+    "text": "[2023-09-13] Caroline has been creating art since she was 17 or so; painting and drawing helped her express feelings and explore her gender identity during her transition.",
+    "source_ref": "gist:conv-26:D16:4"
+   },
+   {
+    "text": "[2023-09-13] Melanie has been into art for seven years; her muses are painting and pottery, and she shared a pic of her pottery bowls.",
+    "source_ref": "gist:conv-26:D16:5"
+   },
+   {
+    "text": "[2023-09-13] Caroline hasn't done pottery yet but is game for trying new art.",
+    "source_ref": "gist:conv-26:D16:6"
+   },
+   {
+    "text": "[2023-09-13] Caroline made a painting with red and blue to show her path as a trans woman: red and blue for the binary gender system, mixed colors meaning smashing rigid thinking.",
+    "source_ref": "gist:conv-26:D16:7"
+   },
+   {
+    "text": "[2023-09-13] Caroline's transition changed her relationships: some close friends kept supporting her, a few weren't able to handle it; she is happier around those who accept and love her.",
+    "source_ref": "gist:conv-26:D16:8"
+   },
+   {
+    "text": "[2023-09-13] Melanie was at a caf\u00e9 last weekend where there were thoughtful signs; the sign was just a precaution and she had a great time.",
+    "source_ref": "gist:conv-26:D16:9"
+   },
+   {
+    "text": "[2023-09-13] Caroline said she was glad it all worked out and Melanie had a good time at the park.",
+    "source_ref": "gist:conv-26:D16:10"
+   },
+   {
+    "text": "[2023-10-13] On 2023-10-13, Caroline told Melanie she had contacted her mentor for adoption advice and is ready to be a mom.",
+    "source_ref": "gist:conv-26:D17:0"
+   },
+   {
+    "text": "[2023-10-13] Caroline said it has been a dream to adopt and provide a safe, loving home for kids who need it.",
+    "source_ref": "gist:conv-26:D17:1"
+   },
+   {
+    "text": "[2023-10-13] Melanie said a buddy of hers adopted last year; the process was long but they are now super happy with their new kid.",
+    "source_ref": "gist:conv-26:D17:2"
+   },
+   {
+    "text": "[2023-10-13] Caroline advised Melanie to research and find an adoption agency or lawyer, gather documents like references, financial info and medical checks, and prepare emotionally because the wait can be hard.",
+    "source_ref": "gist:conv-26:D17:3"
+   },
+   {
+    "text": "[2023-10-13] Melanie said last month she got hurt and had to take a break from pottery, which she uses for self-expression and peace.",
+    "source_ref": "gist:conv-26:D17:4"
+   },
+   {
+    "text": "[2023-10-13] Melanie said she has been reading a book Caroline recommended a while ago and painting to keep busy.",
+    "source_ref": "gist:conv-26:D17:5"
+   },
+   {
+    "text": "[2023-10-13] Melanie showed a painting she did last week inspired by sunsets, and an abstract painting with blue streaks meant to show tranquility.",
+    "source_ref": "gist:conv-26:D17:6"
+   },
+   {
+    "text": "[2023-10-13] Caroline said she has been trying out abstract art recently.",
+    "source_ref": "gist:conv-26:D17:7"
+   },
+   {
+    "text": "[2023-10-13] Caroline said she went to a transgender poetry reading last Fri, where transgender people shared their stories through poetry; she called it a safe place for self-expression and empowering.",
+    "source_ref": "gist:conv-26:D17:8"
+   },
+   {
+    "text": "[2023-10-13] Caroline said she drew a piece standing for freedom and being real, a nudge to stay true to herself and embrace her womanhood.",
+    "source_ref": "gist:conv-26:D17:9"
+   },
+   {
+    "text": "[2023-10-20] On 2023-10-20, Melanie told Caroline about a roadtrip the past weekend during which Melanie's son got into an accident.",
+    "source_ref": "gist:conv-26:D18:0"
+   },
+   {
+    "text": "[2023-10-20] Melanie said her son was okay and that the accident was a scary experience.",
+    "source_ref": "gist:conv-26:D18:1"
+   },
+   {
+    "text": "[2023-10-20] Melanie said her family enjoyed the Grand Canyon a lot.",
+    "source_ref": "gist:conv-26:D18:2"
+   },
+   {
+    "text": "[2023-10-20] Melanie said her kids were scared by the accident, and she and others reassured them and explained their brother would be OK.",
+    "source_ref": "gist:conv-26:D18:3"
+   },
+   {
+    "text": "[2023-10-20] Melanie said she just did a photo activity with her kids yesterday (2023-10-19) and the kids loved it.",
+    "source_ref": "gist:conv-26:D18:4"
+   },
+   {
+    "text": "[2023-10-20] Melanie said she loves camping trips with her family because nature brings peace and serenity.",
+    "source_ref": "gist:conv-26:D18:5"
+   },
+   {
+    "text": "[2023-10-20] Melanie said she loves camping for being present and together, bonding over stories, campfires and nature, and waking up to birds and fresh air.",
+    "source_ref": "gist:conv-26:D18:6"
+   },
+   {
+    "text": "[2023-10-20] Melanie said family is super important to her, means the world to her, and is her biggest motivation and support.",
+    "source_ref": "gist:conv-26:D18:7"
+   },
+   {
+    "text": "[2023-10-20] Caroline said family is everything and that loved ones give strength to tackle any challenge.",
+    "source_ref": "gist:conv-26:D18:8"
+   },
+   {
+    "text": "[2023-10-20] Caroline said the kids look so cute and that kids are resilient in tough situations.",
+    "source_ref": "gist:conv-26:D18:9"
+   },
+   {
+    "text": "[2023-10-22] On 2023-10-22, Caroline told Melanie she passed the adoption agency interviews last Friday.",
+    "source_ref": "gist:conv-26:D19:0"
+   },
+   {
+    "text": "[2023-10-22] Caroline's goal is to have a family by adopting and creating a safe and loving home for kids.",
+    "source_ref": "gist:conv-26:D19:1"
+   },
+   {
+    "text": "[2023-10-22] Melanie bought figurines yesterday that remind her of family love.",
+    "source_ref": "gist:conv-26:D19:2"
+   },
+   {
+    "text": "[2023-10-22] Caroline said adoption is a way of giving back and showing love and acceptance.",
+    "source_ref": "gist:conv-26:D19:3"
+   },
+   {
+    "text": "[2023-10-22] Caroline said finding self-acceptance was a long process and that transitioning wasn't easy.",
+    "source_ref": "gist:conv-26:D19:4"
+   },
+   {
+    "text": "[2023-10-22] Caroline credited help from friends, family and people she looked up to for boosting her through tough times.",
+    "source_ref": "gist:conv-26:D19:5"
+   },
+   {
+    "text": "[2023-10-22] Caroline wants to pass that same support to anyone who needs it.",
+    "source_ref": "gist:conv-26:D19:6"
+   },
+   {
+    "text": "[2023-10-22] Melanie said Caroline is strong and inspiring.",
+    "source_ref": "gist:conv-26:D19:7"
+   },
+   {
+    "text": "[2023-10-22] Melanie said she is glad she and Caroline can always be there for each other.",
+    "source_ref": "gist:conv-26:D19:8"
+   },
+   {
+    "text": "[2023-10-22] Caroline said it is freeing to be yourself and live honestly.",
+    "source_ref": "gist:conv-26:D19:9"
+   }
+  ],
+  "conv-30": [
+   {
+    "text": "[2023-01-20] Jon lost his job as a banker yesterday (2023-01-19) and plans to start his own business, a dance studio.",
+    "source_ref": "gist:conv-30:D1:0"
+   },
+   {
+    "text": "[2023-01-20] Gina lost her job at Door Dash this month (January 2023).",
+    "source_ref": "gist:conv-30:D1:1"
+   },
+   {
+    "text": "[2023-01-20] Jon has been into dancing since he was a kid; his favorite dance style is contemporary.",
+    "source_ref": "gist:conv-30:D1:2"
+   },
+   {
+    "text": "[2023-01-20] Gina's favorite dance style is contemporary; she uses dance for stress relief.",
+    "source_ref": "gist:conv-30:D1:3"
+   },
+   {
+    "text": "[2023-01-20] Jon and Gina plan a dance session for next Friday (2023-01-27).",
+    "source_ref": "gist:conv-30:D1:4"
+   },
+   {
+    "text": "[2023-01-20] Jon's dance crew took first place in a local competition last year (2022).",
+    "source_ref": "gist:conv-30:D1:5"
+   },
+   {
+    "text": "[2023-01-20] Gina used to compete in dance competitions and shows; her team won first place at a regionals at age fifteen, performing a contemporary piece called \"Finding Freedom.\"",
+    "source_ref": "gist:conv-30:D1:6"
+   },
+   {
+    "text": "[2023-01-20] Jon showed a picture of his ideal dance studio by the water.",
+    "source_ref": "gist:conv-30:D1:7"
+   },
+   {
+    "text": "[2023-01-20] Jon rehearsed with a small group of dancers after work, doing contemporary to hip-hop.",
+    "source_ref": "gist:conv-30:D1:8"
+   },
+   {
+    "text": "[2023-01-20] Jon's group is finishing choreography to perform at a nearby festival next month (February 2023).",
+    "source_ref": "gist:conv-30:D1:9"
+   },
+   {
+    "text": "[2023-01-29] Gina launched an ad campaign for her clothing store in hopes of growing the business.",
+    "source_ref": "gist:conv-30:D2:0"
+   },
+   {
+    "text": "[2023-01-29] Gina started her own store and finds taking risks both scary and rewarding.",
+    "source_ref": "gist:conv-30:D2:1"
+   },
+   {
+    "text": "[2023-01-29] Jon is searching for the ideal spot for his dance studio.",
+    "source_ref": "gist:conv-30:D2:2"
+   },
+   {
+    "text": "[2023-01-29] Jon found a place with great natural light, located downtown, which is easy to get to.",
+    "source_ref": "gist:conv-30:D2:3"
+   },
+   {
+    "text": "[2023-01-29] Jon wants to check the size and floor quality of the space.",
+    "source_ref": "gist:conv-30:D2:4"
+   },
+   {
+    "text": "[2023-01-29] Jon wants a good dance floor with enough bounce for him and his students to dance safely.",
+    "source_ref": "gist:conv-30:D2:5"
+   },
+   {
+    "text": "[2023-01-29] Jon is after Marley flooring, which dance studios usually use; it is grippy but still lets you move, tough, and easy to keep clean.",
+    "source_ref": "gist:conv-30:D2:6"
+   },
+   {
+    "text": "[2023-01-29] Jon went to Paris yesterday (2023-01-28).",
+    "source_ref": "gist:conv-30:D2:7"
+   },
+   {
+    "text": "[2023-01-29] Gina has never visited Paris and has been to Rome once.",
+    "source_ref": "gist:conv-30:D2:8"
+   },
+   {
+    "text": "[2023-01-29] Gina advises Jon to take breaks and dance it out when he needs to destress.",
+    "source_ref": "gist:conv-30:D2:9"
+   },
+   {
+    "text": "[2023-02-01] On 2023-02-01, Jon and Gina had a conversation.",
+    "source_ref": "gist:conv-30:D3:0"
+   },
+   {
+    "text": "[2023-02-01] Jon is still following his passion for dance and is still searching for a place to open his dance studio.",
+    "source_ref": "gist:conv-30:D3:1"
+   },
+   {
+    "text": "[2023-02-01] Gina emailed some wholesalers, and one replied and said yes on 2023-02-01.",
+    "source_ref": "gist:conv-30:D3:2"
+   },
+   {
+    "text": "[2023-02-01] Gina can now expand her clothing store and get closer to her customers.",
+    "source_ref": "gist:conv-30:D3:3"
+   },
+   {
+    "text": "[2023-02-01] Gina designed the space for her store to be cozy and inviting, with furniture that looks great and is comfy.",
+    "source_ref": "gist:conv-30:D3:4"
+   },
+   {
+    "text": "[2023-02-01] Gina chose a chandelier that adds a glam feel while matching the style of the store.",
+    "source_ref": "gist:conv-30:D3:5"
+   },
+   {
+    "text": "[2023-02-01] Gina wants her customers to feel like they're in a cool oasis and to create an experience that will make them want to come back.",
+    "source_ref": "gist:conv-30:D3:6"
+   },
+   {
+    "text": "[2023-02-01] Jon said he is always there to support Gina.",
+    "source_ref": "gist:conv-30:D3:7"
+   },
+   {
+    "text": "[2023-02-01] Gina told Jon he's going to do great with his dance studio and to keep going and stay positive.",
+    "source_ref": "gist:conv-30:D3:8"
+   },
+   {
+    "text": "[2023-02-01] Jon and Gina both said they've put their hearts into their dreams and are sure they'll make it.",
+    "source_ref": "gist:conv-30:D3:9"
+   },
+   {
+    "text": "[2023-02-04] Jon is working on his business despite obstacles and is determined to make it happen.",
+    "source_ref": "gist:conv-30:D4:0"
+   },
+   {
+    "text": "[2023-02-04] Jon is searching for a dance studio location, which has been tricky.",
+    "source_ref": "gist:conv-30:D4:1"
+   },
+   {
+    "text": "[2023-02-04] Jon is working on new dance routines and rehearsing hard for an upcoming show.",
+    "source_ref": "gist:conv-30:D4:2"
+   },
+   {
+    "text": "[2023-02-04] Jon is getting ready for a dance competition near him next month (March 2023).",
+    "source_ref": "gist:conv-30:D4:3"
+   },
+   {
+    "text": "[2023-02-04] Jon is passionate about dancing, which brings him joy and fulfillment.",
+    "source_ref": "gist:conv-30:D4:4"
+   },
+   {
+    "text": "[2023-02-04] Gina says her store is doing great.",
+    "source_ref": "gist:conv-30:D4:5"
+   },
+   {
+    "text": "[2023-02-04] Gina offers Jon her full support and encouragement, telling him setbacks are opportunities for comebacks.",
+    "source_ref": "gist:conv-30:D4:6"
+   },
+   {
+    "text": "[2023-02-04] Gina says she is always there to cheer Jon on and believes he has the skills, passion, and drive.",
+    "source_ref": "gist:conv-30:D4:7"
+   },
+   {
+    "text": "[2023-02-04] Jon thanks Gina for her help and encouragement, saying it means a lot to him.",
+    "source_ref": "gist:conv-30:D4:8"
+   },
+   {
+    "text": "[2023-02-04] Jon says he won't give up and is going for his dreams.",
+    "source_ref": "gist:conv-30:D4:9"
+   },
+   {
+    "text": "[2023-02-08] Gina found a new fashion piece for her store and is excited to share it with her customers.",
+    "source_ref": "gist:conv-30:D5:0"
+   },
+   {
+    "text": "[2023-02-08] Jon performed at the festival he had told Gina about, and many people complimented his dance moves.",
+    "source_ref": "gist:conv-30:D5:1"
+   },
+   {
+    "text": "[2023-02-08] Jon loves running his own studio for the freedom to create a space and help dancers of all ages and levels express themselves.",
+    "source_ref": "gist:conv-30:D5:2"
+   },
+   {
+    "text": "[2023-02-08] Gina has been working hard on her online store and teamed up with a local artist for cool designs.",
+    "source_ref": "gist:conv-30:D5:3"
+   },
+   {
+    "text": "[2023-02-08] Gina got the idea for the designs from a fashion mag, saw there wasn't much around like it, and worked with the artist to make it happen.",
+    "source_ref": "gist:conv-30:D5:4"
+   },
+   {
+    "text": "[2023-02-08] Jon left his secure 9-5 as a banker and is aiming to turn his dancing passion into a business.",
+    "source_ref": "gist:conv-30:D5:5"
+   },
+   {
+    "text": "[2023-02-08] Gina got her tattoo a few years ago; it stands for freedom \u2014 dancing without worrying what people think.",
+    "source_ref": "gist:conv-30:D5:6"
+   },
+   {
+    "text": "[2023-02-08] Gina says the quote kept her positive through tough times and she made a tattoo to remind herself about it.",
+    "source_ref": "gist:conv-30:D5:7"
+   },
+   {
+    "text": "[2023-02-08] Jon says juggling dancing and running his business is tricky but rewarding, and the two give him energy for each other.",
+    "source_ref": "gist:conv-30:D5:8"
+   },
+   {
+    "text": "[2023-02-08] Gina and Jon agree to keep chasing their dreams and helping each other out.",
+    "source_ref": "gist:conv-30:D5:9"
+   },
+   {
+    "text": "[2023-03-16] On 2023-03-16, Jon said he started hitting the gym last week to stay on track with his venture.",
+    "source_ref": "gist:conv-30:D6:0"
+   },
+   {
+    "text": "[2023-03-16] Gina said she lost her job at Door Dash and things have been tough since.",
+    "source_ref": "gist:conv-30:D6:1"
+   },
+   {
+    "text": "[2023-03-16] Gina said her online clothes store is open, something she had been dreaming of for a while.",
+    "source_ref": "gist:conv-30:D6:2"
+   },
+   {
+    "text": "[2023-03-16] Gina said she is passionate about fashion trends and finding unique pieces.",
+    "source_ref": "gist:conv-30:D6:3"
+   },
+   {
+    "text": "[2023-03-16] Gina said she wanted to blend her love for dance and fashion, which she called a perfect match.",
+    "source_ref": "gist:conv-30:D6:4"
+   },
+   {
+    "text": "[2023-03-16] Jon said losing his job was hard, but he is living his dreams now and starting his own business.",
+    "source_ref": "gist:conv-30:D6:5"
+   },
+   {
+    "text": "[2023-03-16] Jon said starting his business has been tough and he keeps facing new challenges.",
+    "source_ref": "gist:conv-30:D6:6"
+   },
+   {
+    "text": "[2023-03-16] Gina said starting and running her own business has had ups and downs but has been an amazing ride.",
+    "source_ref": "gist:conv-30:D6:7"
+   },
+   {
+    "text": "[2023-03-16] Jon said Gina's success inspires him to keep pushing forward and called her determination awesome.",
+    "source_ref": "gist:conv-30:D6:8"
+   },
+   {
+    "text": "[2023-03-16] Jon and Gina agreed to keep chasing their dreams, supporting each other, and celebrating achievements together.",
+    "source_ref": "gist:conv-30:D6:9"
+   },
+   {
+    "text": "[2023-03-23] Gina runs an online clothing store and keeps up with fashion trends to offer the best pieces to customers.",
+    "source_ref": "gist:conv-30:D7:0"
+   },
+   {
+    "text": "[2023-03-23] Jon runs a dance studio business and is motivated by seeing his students succeed and reach their goals.",
+    "source_ref": "gist:conv-30:D7:1"
+   },
+   {
+    "text": "[2023-03-23] Jon advised Gina that brand identity is key, to build relationships with customers, and to stay positive and motivate others.",
+    "source_ref": "gist:conv-30:D7:2"
+   },
+   {
+    "text": "[2023-03-23] Gina said building relationships and creating a strong brand image for her store is something she is always working on.",
+    "source_ref": "gist:conv-30:D7:3"
+   },
+   {
+    "text": "[2023-03-23] Jon shared a photo of himself and Gina after one of the dance classes.",
+    "source_ref": "gist:conv-30:D7:4"
+   },
+   {
+    "text": "[2023-03-23] Gina said she is glad to be part of Jon's journey and to support his dreams.",
+    "source_ref": "gist:conv-30:D7:5"
+   },
+   {
+    "text": "[2023-03-23] Jon said Gina's support and help with staying motivated means a lot to him.",
+    "source_ref": "gist:conv-30:D7:6"
+   },
+   {
+    "text": "[2023-03-23] Gina told Jon to believe in himself and keep going even when it's tough.",
+    "source_ref": "gist:conv-30:D7:7"
+   },
+   {
+    "text": "[2023-03-23] Jon said he won't quit and Gina's words motivate him to keep going.",
+    "source_ref": "gist:conv-30:D7:8"
+   },
+   {
+    "text": "[2023-04-03] On 2023-04-03, Jon said he had to shut down his bank account, a tough decision he made for his biz.",
+    "source_ref": "gist:conv-30:D8:0"
+   },
+   {
+    "text": "[2023-04-03] Gina said she has new offers and promotions on her online store to bring in new customers.",
+    "source_ref": "gist:conv-30:D8:1"
+   },
+   {
+    "text": "[2023-04-03] Gina said dance is her stress relief and fashion fuels her creativity; she loves finding new trends for her store.",
+    "source_ref": "gist:conv-30:D8:2"
+   },
+   {
+    "text": "[2023-04-03] Gina said she is passionate about dance and fashion and can add dance-inspired items to her store.",
+    "source_ref": "gist:conv-30:D8:3"
+   },
+   {
+    "text": "[2023-04-03] Gina said customers love the new offers and promotions and she is seeing more sales; growing her customer base is her main focus.",
+    "source_ref": "gist:conv-30:D8:4"
+   },
+   {
+    "text": "[2023-04-03] Gina plans to work with fashion bloggers and influencers in the next few months and to do more ads.",
+    "source_ref": "gist:conv-30:D8:5"
+   },
+   {
+    "text": "[2023-04-03] Jon is expanding his dance studio's social media presence and offering workshops and classes to local schools and centers.",
+    "source_ref": "gist:conv-30:D8:6"
+   },
+   {
+    "text": "[2023-04-03] Jon is hosting a dance competition next month to showcase local talent and bring more attention to his studio.",
+    "source_ref": "gist:conv-30:D8:7"
+   },
+   {
+    "text": "[2023-04-03] Jon's dance studio and some other schools will bring their best moves for an evening of performances and judging; Gina said she is definitely in for the show.",
+    "source_ref": "gist:conv-30:D8:8"
+   },
+   {
+    "text": "[2023-04-03] Jon said he is always there for Gina, and Gina said his support means a lot.",
+    "source_ref": "gist:conv-30:D8:9"
+   },
+   {
+    "text": "[2023-04-09] On 2023-04-09, Jon told Gina he is turning his love of dance into a business and has sunk tons of time into the studio lately.",
+    "source_ref": "gist:conv-30:D9:0"
+   },
+   {
+    "text": "[2023-04-09] Jon said his students are already killing it and that he is even learning with them.",
+    "source_ref": "gist:conv-30:D9:1"
+   },
+   {
+    "text": "[2023-04-09] Jon said losing his job was tough but gave him the push he needed to do what he loves.",
+    "source_ref": "gist:conv-30:D9:2"
+   },
+   {
+    "text": "[2023-04-09] Jon said dancing makes him happy, is a way to express himself and find his happy place, and that he used to be scared of what people would think but learned his own happiness is the most important thing.",
+    "source_ref": "gist:conv-30:D9:3"
+   },
+   {
+    "text": "[2023-04-09] Jon said he loved taking lessons with his friends when he was younger and is glad he can still enjoy dance with his own studio.",
+    "source_ref": "gist:conv-30:D9:4"
+   },
+   {
+    "text": "[2023-04-09] Gina said she remembers those dance classes, used to love spending time in the studio, and that the photo brings back lots of memories.",
+    "source_ref": "gist:conv-30:D9:5"
+   },
+   {
+    "text": "[2023-04-09] Gina said dance is awesome for expressing yourself and finding happiness, and that she has Jon's back.",
+    "source_ref": "gist:conv-30:D9:6"
+   },
+   {
+    "text": "[2023-04-09] Gina showed Jon one of her trophies from a dance contest, calling it a reminder of the hard work, dedication and joy it brings.",
+    "source_ref": "gist:conv-30:D9:7"
+   },
+   {
+    "text": "[2023-04-09] Jon thanked Gina for her support and said it means a lot; Gina said he earned all the kudos for his hard work.",
+    "source_ref": "gist:conv-30:D9:8"
+   },
+   {
+    "text": "[2023-04-09] Jon said he is going to keep pushing and working hard and won't let anything hold him back; Gina said he's almost there.",
+    "source_ref": "gist:conv-30:D9:9"
+   },
+   {
+    "text": "[2023-04-25] On 2023-04-24, Jon went to a fair to show off his studio, found it both stressful and great, and got some possible leads.",
+    "source_ref": "gist:conv-30:D10:0"
+   },
+   {
+    "text": "[2023-04-25] Jon said this business is no cakewalk and that having confidence in yourself is important for making it successful.",
+    "source_ref": "gist:conv-30:D10:1"
+   },
+   {
+    "text": "[2023-04-25] Gina started her own online clothing store not long before 2023-04-25.",
+    "source_ref": "gist:conv-30:D10:2"
+   },
+   {
+    "text": "[2023-04-25] Gina started her online clothing store after losing her job, to take control of her own destiny; she called it a tough but rewarding journey.",
+    "source_ref": "gist:conv-30:D10:3"
+   },
+   {
+    "text": "[2023-04-25] Jon said he remembers Gina's store and that it looks great.",
+    "source_ref": "gist:conv-30:D10:4"
+   },
+   {
+    "text": "[2023-04-25] Jon said he has been feeling low on confidence lately and has trouble with his business project.",
+    "source_ref": "gist:conv-30:D10:5"
+   },
+   {
+    "text": "[2023-04-25] Gina's motivation tips: think of the big goal and why she's doing it, get help from supportive people, and dance it out.",
+    "source_ref": "gist:conv-30:D10:6"
+   },
+   {
+    "text": "[2023-04-25] Gina's confidence tips: remind herself of her successes and progress, have a good support system, and focus on why she started because she loves it.",
+    "source_ref": "gist:conv-30:D10:7"
+   },
+   {
+    "text": "[2023-04-25] Gina told Jon he is incredibly talented and passionate about dance and to believe in himself and his abilities.",
+    "source_ref": "gist:conv-30:D10:8"
+   },
+   {
+    "text": "[2023-04-25] Jon and Gina agreed to keep pushing and encouraging each other on this path.",
+    "source_ref": "gist:conv-30:D10:9"
+   },
+   {
+    "text": "[2023-05-11] Jon is working on opening his own dance studio, a dream business he started after losing his job.",
+    "source_ref": "gist:conv-30:D11:0"
+   },
+   {
+    "text": "[2023-05-11] Jon says dance has been his stress-buster since childhood and is a must-have in his life.",
+    "source_ref": "gist:conv-30:D11:1"
+   },
+   {
+    "text": "[2023-05-11] Gina says dance is her stress fix and she can't picture life without it.",
+    "source_ref": "gist:conv-30:D11:2"
+   },
+   {
+    "text": "[2023-05-11] Jon wants the studio to be a place for people to dance and express themselves.",
+    "source_ref": "gist:conv-30:D11:3"
+   },
+   {
+    "text": "[2023-05-11] Jon plans to keep Gina posted on the dance studio progress.",
+    "source_ref": "gist:conv-30:D11:4"
+   },
+   {
+    "text": "[2023-05-11] Gina had an interview for a design internship on 2023-05-10 and said it went great.",
+    "source_ref": "gist:conv-30:D11:5"
+   },
+   {
+    "text": "[2023-05-11] Jon has been practicing dance routines lately to keep his mind focused and motivated.",
+    "source_ref": "gist:conv-30:D11:6"
+   },
+   {
+    "text": "[2023-05-11] Jon offered to send Gina a video of one of his routines when she has time.",
+    "source_ref": "gist:conv-30:D11:7"
+   },
+   {
+    "text": "[2023-05-11] Gina agreed to watch Jon's routine video and said she is proud of him.",
+    "source_ref": "gist:conv-30:D11:8"
+   },
+   {
+    "text": "[2023-05-11] Gina said she is always here to help and can't wait to see the video.",
+    "source_ref": "gist:conv-30:D11:9"
+   },
+   {
+    "text": "[2023-05-27] Gina was accepted for a fashion internship, a part-time position in the fashion department of an international company.",
+    "source_ref": "gist:conv-30:D12:0"
+   },
+   {
+    "text": "[2023-05-27] Gina is excited and kinda nervous about the internship, a big change, and is trying to stay upbeat and learn as much as she can.",
+    "source_ref": "gist:conv-30:D12:1"
+   },
+   {
+    "text": "[2023-05-27] Jon is currently reading \"The Lean Startup\" and hoping it will give him tips for his business.",
+    "source_ref": "gist:conv-30:D12:2"
+   },
+   {
+    "text": "[2023-05-27] Gina asked whether the book could spark ideas for Jon's dance studio.",
+    "source_ref": "gist:conv-30:D12:3"
+   },
+   {
+    "text": "[2023-05-27] Jon said the book got him thinking about building a focused and efficient business and adapting and tweaking from customer feedback.",
+    "source_ref": "gist:conv-30:D12:4"
+   },
+   {
+    "text": "[2023-05-27] Jon uses a whiteboard with ideas and dates to keep track of ideas and milestones, giving him a visual of his progress and keeping him organized.",
+    "source_ref": "gist:conv-30:D12:5"
+   },
+   {
+    "text": "[2023-05-27] Jon is wrapping up the business plan and looking for investors.",
+    "source_ref": "gist:conv-30:D12:6"
+   },
+   {
+    "text": "[2023-05-27] Jon said searching for investors has been tough, but he is staying hopeful and learning a ton.",
+    "source_ref": "gist:conv-30:D12:7"
+   },
+   {
+    "text": "[2023-05-27] Jon said he will keep going and never quit and won't let anything get him down.",
+    "source_ref": "gist:conv-30:D12:8"
+   },
+   {
+    "text": "[2023-05-27] Gina told Jon that obstacles are inevitable but he can do awesome things and to keep going.",
+    "source_ref": "gist:conv-30:D12:9"
+   },
+   {
+    "text": "[2023-06-13] Jon is prepping for his dance studio and says opening it has been a great experience.",
+    "source_ref": "gist:conv-30:D13:0"
+   },
+   {
+    "text": "[2023-06-13] Jon wants the dance studio to be a place of support and encouragement for all dancers.",
+    "source_ref": "gist:conv-30:D13:1"
+   },
+   {
+    "text": "[2023-06-13] Jon offers dance classes, workshops, and one-on-one mentoring and training to help dancers reach their full potential.",
+    "source_ref": "gist:conv-30:D13:2"
+   },
+   {
+    "text": "[2023-06-13] Gina developed a video presentation to teach how to style her fashion pieces and will send it to Jon later.",
+    "source_ref": "gist:conv-30:D13:3"
+   },
+   {
+    "text": "[2023-06-13] Gina had a mentor when she was learning how to dance.",
+    "source_ref": "gist:conv-30:D13:4"
+   },
+   {
+    "text": "[2023-06-13] Jon uses a system to stay organized and motivated that sets goals, tracks achievements, and helps him find areas to improve.",
+    "source_ref": "gist:conv-30:D13:5"
+   },
+   {
+    "text": "[2023-06-13] Jon uses a whiteboard to stay on track, visualize goals, and tokenize successes.",
+    "source_ref": "gist:conv-30:D13:6"
+   },
+   {
+    "text": "[2023-06-13] Jon color-codes achievements to track his progress and stay motivated.",
+    "source_ref": "gist:conv-30:D13:7"
+   },
+   {
+    "text": "[2023-06-13] Gina says staying positive is very important and tells Jon to keep going for his dreams and not quit.",
+    "source_ref": "gist:conv-30:D13:8"
+   },
+   {
+    "text": "[2023-06-13] Jon says he won't give up and will keep pushing to make his dreams happen.",
+    "source_ref": "gist:conv-30:D13:9"
+   },
+   {
+    "text": "[2023-06-16] On 2023-06-15, Jon was mentored by a business person.",
+    "source_ref": "gist:conv-30:D14:0"
+   },
+   {
+    "text": "[2023-06-16] Gina is working on growing the customer base of her online store.",
+    "source_ref": "gist:conv-30:D14:1"
+   },
+   {
+    "text": "[2023-06-16] Jon has been doing promotion for his business and asked Gina for marketing tips.",
+    "source_ref": "gist:conv-30:D14:2"
+   },
+   {
+    "text": "[2023-06-16] Gina advised Jon to use social media channels and work with influencers for bigger reach.",
+    "source_ref": "gist:conv-30:D14:3"
+   },
+   {
+    "text": "[2023-06-16] Jon posted some of his dance videos on social media, creating a bit of a stir.",
+    "source_ref": "gist:conv-30:D14:4"
+   },
+   {
+    "text": "[2023-06-16] Gina became an entrepreneur after losing her job and opened an online clothing store.",
+    "source_ref": "gist:conv-30:D14:5"
+   },
+   {
+    "text": "[2023-06-16] Gina's advice for someone starting out: stay passionate, focused and resilient, believe in yourself, keep going, and stay open to learning and improving.",
+    "source_ref": "gist:conv-30:D14:6"
+   },
+   {
+    "text": "[2023-06-16] Gina shared a picture from when she was dancing.",
+    "source_ref": "gist:conv-30:D14:7"
+   },
+   {
+    "text": "[2023-06-16] Jon said the picture reminded him how much he loves performing.",
+    "source_ref": "gist:conv-30:D14:8"
+   },
+   {
+    "text": "[2023-06-16] Gina said failures lead you closer to success and that she is there for Jon.",
+    "source_ref": "gist:conv-30:D14:9"
+   },
+   {
+    "text": "[2023-06-19] Jon took a short trip to Rome last week to clear his mind.",
+    "source_ref": "gist:conv-30:D15:0"
+   },
+   {
+    "text": "[2023-06-19] Jon is still working on his biz, opening a dance studio.",
+    "source_ref": "gist:conv-30:D15:1"
+   },
+   {
+    "text": "[2023-06-19] Jon's dance studio official opening night is tomorrow (2023-06-20).",
+    "source_ref": "gist:conv-30:D15:2"
+   },
+   {
+    "text": "[2023-06-19] Gina says the studio looks amazing and is pumped for the launch tomorrow.",
+    "source_ref": "gist:conv-30:D15:3"
+   },
+   {
+    "text": "[2023-06-19] Gina says she is always proud of Jon and will be right by his side at the opening.",
+    "source_ref": "gist:conv-30:D15:4"
+   },
+   {
+    "text": "[2023-06-19] Jon says Gina's pride and support mean a lot to him.",
+    "source_ref": "gist:conv-30:D15:5"
+   },
+   {
+    "text": "[2023-06-19] Jon and Gina plan to make great memories at the grand opening tomorrow.",
+    "source_ref": "gist:conv-30:D15:6"
+   },
+   {
+    "text": "[2023-06-19] Gina says she loves being around friends and having a great time.",
+    "source_ref": "gist:conv-30:D15:7"
+   },
+   {
+    "text": "[2023-06-19] Gina says she can't wait to have fun at Jon's dance studio.",
+    "source_ref": "gist:conv-30:D15:8"
+   },
+   {
+    "text": "[2023-06-19] Jon and Gina agree to see each other tomorrow at the opening.",
+    "source_ref": "gist:conv-30:D15:9"
+   },
+   {
+    "text": "[2023-06-21] Gina has acquired new unique pieces for her store.",
+    "source_ref": "gist:conv-30:D16:0"
+   },
+   {
+    "text": "[2023-06-21] Gina made a limited edition line last week to show off her style and creativity.",
+    "source_ref": "gist:conv-30:D16:1"
+   },
+   {
+    "text": "[2023-06-21] Gina's hoodie is not for sale; it is from her own collection.",
+    "source_ref": "gist:conv-30:D16:2"
+   },
+   {
+    "text": "[2023-06-21] Gina's design reminds her of the grit it takes to stand out and face challenges.",
+    "source_ref": "gist:conv-30:D16:3"
+   },
+   {
+    "text": "[2023-06-21] Jon chose to go to networking events yesterday to make things happen.",
+    "source_ref": "gist:conv-30:D16:4"
+   },
+   {
+    "text": "[2023-06-21] Jon lost his job and has been having a tough time since.",
+    "source_ref": "gist:conv-30:D16:5"
+   },
+   {
+    "text": "[2023-06-21] Jon is investing his time in his business and is writing all his plans down.",
+    "source_ref": "gist:conv-30:D16:6"
+   },
+   {
+    "text": "[2023-06-21] Jon says seeing his goals written down on paper helps keep him motivated and focused.",
+    "source_ref": "gist:conv-30:D16:7"
+   },
+   {
+    "text": "[2023-06-21] Jon says a sign reminds him to never give up, however hard things get.",
+    "source_ref": "gist:conv-30:D16:8"
+   },
+   {
+    "text": "[2023-06-21] Gina tells Jon to believe in himself, keep going, and not quit.",
+    "source_ref": "gist:conv-30:D16:9"
+   },
+   {
+    "text": "[2023-07-09] Gina was noticed by fashion editors last week, which she found amazing but scary, with pressure to keep going up.",
+    "source_ref": "gist:conv-30:D17:0"
+   },
+   {
+    "text": "[2023-07-09] Jon plans to go full-time with his biz idea and make his own path.",
+    "source_ref": "gist:conv-30:D17:1"
+   },
+   {
+    "text": "[2023-07-09] Jon lost his job, which pushed him to pursue his biz dreams.",
+    "source_ref": "gist:conv-30:D17:2"
+   },
+   {
+    "text": "[2023-07-09] Jon started learning marketing and analytics tools today to push the biz forward.",
+    "source_ref": "gist:conv-30:D17:3"
+   },
+   {
+    "text": "[2023-07-09] Jon is excited to guide and mentor aspiring dancers on their dreams.",
+    "source_ref": "gist:conv-30:D17:4"
+   },
+   {
+    "text": "[2023-07-09] Gina called Jon the perfect mentor & guide and said his positivity and determination will make his dance studio a hit.",
+    "source_ref": "gist:conv-30:D17:5"
+   },
+   {
+    "text": "[2023-07-09] Gina said she is part of the solid community cheering Jon on and is rooting for him.",
+    "source_ref": "gist:conv-30:D17:6"
+   },
+   {
+    "text": "[2023-07-09] Jon said Gina's faith in him is a real boost and thanked her for being a great friend.",
+    "source_ref": "gist:conv-30:D17:7"
+   },
+   {
+    "text": "[2023-07-09] Gina said she is always there to cheer Jon on.",
+    "source_ref": "gist:conv-30:D17:8"
+   },
+   {
+    "text": "[2023-07-09] Gina and Jon said bye at the end of the chat.",
+    "source_ref": "gist:conv-30:D17:9"
+   },
+   {
+    "text": "[2023-07-21] Gina built a new website for customers to make orders last week (before 2023-07-21).",
+    "source_ref": "gist:conv-30:D18:0"
+   },
+   {
+    "text": "[2023-07-21] Jon's dance studio is on tenuous grounds right now.",
+    "source_ref": "gist:conv-30:D18:1"
+   },
+   {
+    "text": "[2023-07-21] Jon got a temp job to help cover expenses while he looks for investors.",
+    "source_ref": "gist:conv-30:D18:2"
+   },
+   {
+    "text": "[2023-07-21] Gina's business hurdle was sourcing trendy pieces for her store; she did research and networking.",
+    "source_ref": "gist:conv-30:D18:3"
+   },
+   {
+    "text": "[2023-07-21] Gina advised Jon not to be scared to reach out to people in his field for help and contacts.",
+    "source_ref": "gist:conv-30:D18:4"
+   },
+   {
+    "text": "[2023-07-21] Jon attended a networking event where he met some investors and got good advice.",
+    "source_ref": "gist:conv-30:D18:5"
+   },
+   {
+    "text": "[2023-07-21] Jon is sprucing up his biz plan, tweaking his pitch to investors, and working on an online platform to show off the dance studio's stuff.",
+    "source_ref": "gist:conv-30:D18:6"
+   },
+   {
+    "text": "[2023-07-21] Jon asked Gina for help with marketing strategies to reach his target audience and raise awareness for the dance studio.",
+    "source_ref": "gist:conv-30:D18:7"
+   },
+   {
+    "text": "[2023-07-21] Gina suggested Instagram and TikTok to reach a younger crowd, posting dance clips or dance-related content, and collaborating with local influencers or dance communities.",
+    "source_ref": "gist:conv-30:D18:8"
+   },
+   {
+    "text": "[2023-07-21] Gina offered to help Jon with making content and managing his social media accounts; Jon accepted.",
+    "source_ref": "gist:conv-30:D18:9"
+   },
+   {
+    "text": "[2023-07-23] On 2023-07-23, Jon and Gina talked after not having talked in a few days.",
+    "source_ref": "gist:conv-30:D19:0"
+   },
+   {
+    "text": "[2023-07-23] Jon has been rehearsing hard and working on business plans; it has been stressful, but dancing has kept him going.",
+    "source_ref": "gist:conv-30:D19:1"
+   },
+   {
+    "text": "[2023-07-23] Gina told Jon to \"just do it\" and to get to the point where anyone else would quit and not stop there.",
+    "source_ref": "gist:conv-30:D19:2"
+   },
+   {
+    "text": "[2023-07-23] Gina said the words \"just do it\" belong to Shia Labeouf.",
+    "source_ref": "gist:conv-30:D19:3"
+   },
+   {
+    "text": "[2023-07-23] Gina said that last Friday at dance class with a group of friends she felt that having a creative space for dancers is important.",
+    "source_ref": "gist:conv-30:D19:4"
+   },
+   {
+    "text": "[2023-07-23] Gina said Jon's studio will be a go-to spot for self-expression.",
+    "source_ref": "gist:conv-30:D19:5"
+   },
+   {
+    "text": "[2023-07-23] Jon said he can't wait until his studio starts welcoming dancers of all ages and backgrounds.",
+    "source_ref": "gist:conv-30:D19:6"
+   },
+   {
+    "text": "[2023-07-23] Gina said she is here to support Jon and that every step is getting him closer to his dream.",
+    "source_ref": "gist:conv-30:D19:7"
+   },
+   {
+    "text": "[2023-07-23] Jon said he won't quit and will keep going whatever comes his way.",
+    "source_ref": "gist:conv-30:D19:8"
+   },
+   {
+    "text": "[2023-07-23] Gina ended the conversation with \"Just do it!\" and \"Bye!\"",
+    "source_ref": "gist:conv-30:D19:9"
+   }
+  ],
+  "conv-41": [
+   {
+    "text": "[2022-12-17] On 2022-12-17, Maria and John talked after a long time apart.",
+    "source_ref": "gist:conv-41:D1:0"
+   },
+   {
+    "text": "[2022-12-17] John returned from a family road trip the day before, 2022-12-16.",
+    "source_ref": "gist:conv-41:D1:1"
+   },
+   {
+    "text": "[2022-12-17] Maria volunteers at a homeless shelter, keeps fit, and just started aerial yoga.",
+    "source_ref": "gist:conv-41:D1:2"
+   },
+   {
+    "text": "[2022-12-17] John does kickboxing, which he says gives him energy.",
+    "source_ref": "gist:conv-41:D1:3"
+   },
+   {
+    "text": "[2022-12-17] John hopes to get into local politics, focusing on improving education and infrastructure.",
+    "source_ref": "gist:conv-41:D1:4"
+   },
+   {
+    "text": "[2022-12-17] John's interest came from seeing lack of education and crumbling infrastructure affect his neighborhood growing up.",
+    "source_ref": "gist:conv-41:D1:5"
+   },
+   {
+    "text": "[2022-12-17] John showed Maria a picture of a school from last year, after it got funding.",
+    "source_ref": "gist:conv-41:D1:6"
+   },
+   {
+    "text": "[2022-12-17] The extra funding enabled needed repairs and renovations, making the learning environment safer and more modern for students.",
+    "source_ref": "gist:conv-41:D1:7"
+   },
+   {
+    "text": "[2022-12-17] John's next move is to chat with local leaders and organizations to get support and gather ideas.",
+    "source_ref": "gist:conv-41:D1:8"
+   },
+   {
+    "text": "[2022-12-17] Maria asked John to keep her posted on how his campaign is going.",
+    "source_ref": "gist:conv-41:D1:9"
+   },
+   {
+    "text": "[2022-12-22] Maria donated her old car to a homeless shelter she volunteers at yesterday (2022-12-21).",
+    "source_ref": "gist:conv-41:D2:0"
+   },
+   {
+    "text": "[2022-12-22] John is working on a campaign to make education better in their area, and has been networking with people for input.",
+    "source_ref": "gist:conv-41:D2:1"
+   },
+   {
+    "text": "[2022-12-22] John talked to someone who shared amazing stories, which fired up his passion for improving education.",
+    "source_ref": "gist:conv-41:D2:2"
+   },
+   {
+    "text": "[2022-12-22] John shared a pic of his family, saying they are the reason he never gives up and their love gives him strength.",
+    "source_ref": "gist:conv-41:D2:3"
+   },
+   {
+    "text": "[2022-12-22] John's family loves climbing, sliding, and playing games at a playground.",
+    "source_ref": "gist:conv-41:D2:4"
+   },
+   {
+    "text": "[2022-12-22] Maria's family is small; she spends time with friends watching movies, hiking, and having game nights at her place.",
+    "source_ref": "gist:conv-41:D2:5"
+   },
+   {
+    "text": "[2022-12-22] John shared a pic of his family at dinner; they made pizza together, picking out toppings.",
+    "source_ref": "gist:conv-41:D2:6"
+   },
+   {
+    "text": "[2022-12-22] Maria recently made peach cobbler.",
+    "source_ref": "gist:conv-41:D2:7"
+   },
+   {
+    "text": "[2022-12-22] John said family time means a lot to him and his family is his rock in tough times.",
+    "source_ref": "gist:conv-41:D2:8"
+   },
+   {
+    "text": "[2022-12-22] John is off to do some taekwondo.",
+    "source_ref": "gist:conv-41:D2:9"
+   },
+   {
+    "text": "[2023-01-01] John joined a service-focused online group last week.",
+    "source_ref": "gist:conv-41:D3:0"
+   },
+   {
+    "text": "[2023-01-01] John and Maria discussed the group's events, including a visit to a homeless shelter to give out food and supplies.",
+    "source_ref": "gist:conv-41:D3:1"
+   },
+   {
+    "text": "[2023-01-01] John and Maria discussed a toy drive organized for kids in need.",
+    "source_ref": "gist:conv-41:D3:2"
+   },
+   {
+    "text": "[2023-01-01] John and Maria brainstormed future projects to help underserved communities with education, mentorship, job training, and resume building.",
+    "source_ref": "gist:conv-41:D3:3"
+   },
+   {
+    "text": "[2023-01-01] John failed the military aptitude test recently and has been feeling stressed.",
+    "source_ref": "gist:conv-41:D3:4"
+   },
+   {
+    "text": "[2023-01-01] Maria said she has John's back and is there for him.",
+    "source_ref": "gist:conv-41:D3:5"
+   },
+   {
+    "text": "[2023-01-01] Maria took a photo at the beach last month, watching the sunset.",
+    "source_ref": "gist:conv-41:D3:6"
+   },
+   {
+    "text": "[2023-01-01] John had a film camera as a kid and took plenty of beach pics.",
+    "source_ref": "gist:conv-41:D3:7"
+   },
+   {
+    "text": "[2023-01-01] Maria said nature's beauty reminds her to slow down and enjoy the small stuff.",
+    "source_ref": "gist:conv-41:D3:8"
+   },
+   {
+    "text": "[2023-01-09] Maria is now friends with one of her fellow volunteers; they both love helping others.",
+    "source_ref": "gist:conv-41:D4:0"
+   },
+   {
+    "text": "[2023-01-09] John had an unexpected incident on his way home last week (relative to 2023-01-09).",
+    "source_ref": "gist:conv-41:D4:1"
+   },
+   {
+    "text": "[2023-01-09] John stayed calm and asked for assistance during the incident, and made it back safely.",
+    "source_ref": "gist:conv-41:D4:2"
+   },
+   {
+    "text": "[2023-01-09] John felt relieved and grateful to make it through without incident.",
+    "source_ref": "gist:conv-41:D4:3"
+   },
+   {
+    "text": "[2023-01-09] John likes to look at the sunset to calm down; it reminds him to enjoy the small things in life.",
+    "source_ref": "gist:conv-41:D4:4"
+   },
+   {
+    "text": "[2023-01-09] John has been looking into local politics, talking to community leaders, and learning the needs and hopes of the neighborhood.",
+    "source_ref": "gist:conv-41:D4:5"
+   },
+   {
+    "text": "[2023-01-09] Maria has been taking notes about local politics in her notebook.",
+    "source_ref": "gist:conv-41:D4:6"
+   },
+   {
+    "text": "[2023-01-09] John has a community meeting next week to discuss education and infrastructure upgrades.",
+    "source_ref": "gist:conv-41:D4:7"
+   },
+   {
+    "text": "[2023-01-09] John and Maria agree to work together as a team to bring positive changes to the neighborhood.",
+    "source_ref": "gist:conv-41:D4:8"
+   },
+   {
+    "text": "[2023-01-09] John thanks Maria for being an awesome friend; Maria says they make a great team.",
+    "source_ref": "gist:conv-41:D4:9"
+   },
+   {
+    "text": "[2023-01-28] On 2023-01-28, John told Maria he had attended a community meeting since they last spoke.",
+    "source_ref": "gist:conv-41:D5:0"
+   },
+   {
+    "text": "[2023-01-28] John said the meeting made him realize the upgrades are crucial, especially for the kids, and that he is upset about the state of education.",
+    "source_ref": "gist:conv-41:D5:1"
+   },
+   {
+    "text": "[2023-01-28] Maria said they should fight for more money and resources for schools and raise awareness about the importance of education.",
+    "source_ref": "gist:conv-41:D5:2"
+   },
+   {
+    "text": "[2023-01-28] John said his kids have so much and others don't.",
+    "source_ref": "gist:conv-41:D5:3"
+   },
+   {
+    "text": "[2023-01-28] Maria said last week she volunteered at a shelter during an event for kids.",
+    "source_ref": "gist:conv-41:D5:4"
+   },
+   {
+    "text": "[2023-01-28] Maria said she started volunteering to help make a difference and is inspired by her aunt, who believed in volunteering and used to help her family when they were struggling.",
+    "source_ref": "gist:conv-41:D5:5"
+   },
+   {
+    "text": "[2023-01-28] Maria said the most impactful moment was when she noticed a little girl around 8 sitting all alone, who seemed sad and had no other family; Maria sat with her, talked with her, gave her comfort and a listening ear, and they ended up laughing.",
+    "source_ref": "gist:conv-41:D5:6"
+   },
+   {
+    "text": "[2023-01-28] John said a photo reminds him of his childhood, when he had a little doll like it that always made him feel better, and it reminds him to look out for others.",
+    "source_ref": "gist:conv-41:D5:7"
+   },
+   {
+    "text": "[2023-01-28] Maria said kindness is key and a little compassion can turn someone's day around, and that she is glad they are on the same page.",
+    "source_ref": "gist:conv-41:D5:8"
+   },
+   {
+    "text": "[2023-02-05] Maria challenged herself last Friday and did a charity event, serving meals.",
+    "source_ref": "gist:conv-41:D6:0"
+   },
+   {
+    "text": "[2023-02-05] Maria spoke with someone named David at the event, who shared a story of hardship.",
+    "source_ref": "gist:conv-41:D6:1"
+   },
+   {
+    "text": "[2023-02-05] Maria linked David up with a nearby organization that offers housing and support for homeless individuals.",
+    "source_ref": "gist:conv-41:D6:2"
+   },
+   {
+    "text": "[2023-02-05] Maria said when she was younger, her family had money problems and relied on outside help from their auntie.",
+    "source_ref": "gist:conv-41:D6:3"
+   },
+   {
+    "text": "[2023-02-05] John started helping out with a food drive for folks who lost their jobs.",
+    "source_ref": "gist:conv-41:D6:4"
+   },
+   {
+    "text": "[2023-02-05] John said unemployment in their community was the reason behind starting the food drive.",
+    "source_ref": "gist:conv-41:D6:5"
+   },
+   {
+    "text": "[2023-02-05] John said they've been overwhelmed by the response and the volunteers.",
+    "source_ref": "gist:conv-41:D6:6"
+   },
+   {
+    "text": "[2023-02-05] Maria offered to lend a hand with networking or helping out at future events.",
+    "source_ref": "gist:conv-41:D6:7"
+   },
+   {
+    "text": "[2023-02-05] John said he feels a strong urge to serve his country and community, and running for office was his chance to make an impact.",
+    "source_ref": "gist:conv-41:D6:8"
+   },
+   {
+    "text": "[2023-02-05] Maria and John both said they will always be there for each other as friends.",
+    "source_ref": "gist:conv-41:D6:9"
+   },
+   {
+    "text": "[2023-02-25] Maria took a creative writing class recently and found it enlightening.",
+    "source_ref": "gist:conv-41:D7:0"
+   },
+   {
+    "text": "[2023-02-25] John is running for office again, motivated by the impact he saw he could make in the community through politics after his last run.",
+    "source_ref": "gist:conv-41:D7:1"
+   },
+   {
+    "text": "[2023-02-25] Maria has been volunteering at a homeless shelter and finds it rewarding.",
+    "source_ref": "gist:conv-41:D7:2"
+   },
+   {
+    "text": "[2023-02-25] On 2023-02-24 (yesterday), while volunteering, Maria met a woman named Jean.",
+    "source_ref": "gist:conv-41:D7:3"
+   },
+   {
+    "text": "[2023-02-25] Jean had been through a divorce, lost her job, and ended up homeless, yet stayed optimistic and resilient.",
+    "source_ref": "gist:conv-41:D7:4"
+   },
+   {
+    "text": "[2023-02-25] Jean values the little things and believes in the good of kindness.",
+    "source_ref": "gist:conv-41:D7:5"
+   },
+   {
+    "text": "[2023-02-25] John's colleague Rob invited John to a beginner's yoga class.",
+    "source_ref": "gist:conv-41:D7:6"
+   },
+   {
+    "text": "[2023-02-25] Maria and John agreed to keep spreading positivity, helping each other, and working together to make the community and world better.",
+    "source_ref": "gist:conv-41:D7:7"
+   },
+   {
+    "text": "[2023-02-25] Maria asked John if he has anything fun coming up soon; John said nothing too soon besides the yoga class invitation.",
+    "source_ref": "gist:conv-41:D7:8"
+   },
+   {
+    "text": "[2023-03-06] Maria's grandma passed away last week (the week before 2023-03-06).",
+    "source_ref": "gist:conv-41:D8:0"
+   },
+   {
+    "text": "[2023-03-06] John had a picnic with his wife and kids.",
+    "source_ref": "gist:conv-41:D8:1"
+   },
+   {
+    "text": "[2023-03-06] John's one-year-old son is named Kyle.",
+    "source_ref": "gist:conv-41:D8:2"
+   },
+   {
+    "text": "[2023-03-06] John takes his kid to the park a few times a week.",
+    "source_ref": "gist:conv-41:D8:3"
+   },
+   {
+    "text": "[2023-03-06] John found a violin concert last week that his family all enjoyed.",
+    "source_ref": "gist:conv-41:D8:4"
+   },
+   {
+    "text": "[2023-03-06] Maria got the idea for her home decoration from a trip to England a few years ago, specifically London, and she made a painting too.",
+    "source_ref": "gist:conv-41:D8:5"
+   },
+   {
+    "text": "[2023-03-06] John retook the aptitude test last week with great results and feels drawn to serving his country by volunteering.",
+    "source_ref": "gist:conv-41:D8:6"
+   },
+   {
+    "text": "[2023-03-06] John discussed volunteering with his family and friends, who have been supportive.",
+    "source_ref": "gist:conv-41:D8:7"
+   },
+   {
+    "text": "[2023-03-06] Maria volunteers at a homeless shelter and has built connections there by listening and showing compassion.",
+    "source_ref": "gist:conv-41:D8:8"
+   },
+   {
+    "text": "[2023-03-06] Maria loved doing something similar to John's family activities with her siblings when she was young.",
+    "source_ref": "gist:conv-41:D8:9"
+   },
+   {
+    "text": "[2023-04-02] Maria has been taking a poetry class lately to help her put her feelings into words.",
+    "source_ref": "gist:conv-41:D9:0"
+   },
+   {
+    "text": "[2023-04-02] John graduated last week (relative to session date 2023-04-02).",
+    "source_ref": "gist:conv-41:D9:1"
+   },
+   {
+    "text": "[2023-04-02] John is considering going into policymaking because of his degree and his passion for making a positive impact.",
+    "source_ref": "gist:conv-41:D9:2"
+   },
+   {
+    "text": "[2023-04-02] John is particularly interested in improving education and infrastructure.",
+    "source_ref": "gist:conv-41:D9:3"
+   },
+   {
+    "text": "[2023-04-02] John has attended community meetings and gotten involved in his community, which gave him a better understanding of challenges in education and infrastructure systems.",
+    "source_ref": "gist:conv-41:D9:4"
+   },
+   {
+    "text": "[2023-04-02] John says it is important to him to put his words into action and find solutions.",
+    "source_ref": "gist:conv-41:D9:5"
+   },
+   {
+    "text": "[2023-04-02] Maria offered to help John and said they work well together; John agreed working together would be great.",
+    "source_ref": "gist:conv-41:D9:6"
+   },
+   {
+    "text": "[2023-04-02] Maria and John volunteered together last year, which Maria called a fulfilling experience.",
+    "source_ref": "gist:conv-41:D9:7"
+   },
+   {
+    "text": "[2023-04-02] Maria and John agreed to keep supporting each other and finding ways to improve the lives of others.",
+    "source_ref": "gist:conv-41:D9:8"
+   },
+   {
+    "text": "[2023-04-07] John started a weekend yoga class with a colleague and says he feels great mentally and physically after each session.",
+    "source_ref": "gist:conv-41:D10:0"
+   },
+   {
+    "text": "[2023-04-07] John's yoga class is a beginner yoga class focusing on fundamentals like poses and breathing; he says it helps him relax and increase his flexibility.",
+    "source_ref": "gist:conv-41:D10:1"
+   },
+   {
+    "text": "[2023-04-07] John says his yoga instructor makes sure they do the poses properly, encourages them to listen to their bodies, and creates a relaxed environment where everyone feels welcome.",
+    "source_ref": "gist:conv-41:D10:2"
+   },
+   {
+    "text": "[2023-04-07] John says yoga is part of his daily routine now, for physical benefits and for peace of mind and mindfulness.",
+    "source_ref": "gist:conv-41:D10:3"
+   },
+   {
+    "text": "[2023-04-07] Maria participated in a 5K charity run for a homeless shelter last weekend.",
+    "source_ref": "gist:conv-41:D10:4"
+   },
+   {
+    "text": "[2023-04-07] Maria says the 5K charity run was rewarding and reminded her why she is passionate about charity work.",
+    "source_ref": "gist:conv-41:D10:5"
+   },
+   {
+    "text": "[2023-04-07] John volunteered at a career fair at a local school last weekend.",
+    "source_ref": "gist:conv-41:D10:6"
+   },
+   {
+    "text": "[2023-04-07] John says the career fair showed him how lack of resources affects kids' dreams, and helping them was rewarding.",
+    "source_ref": "gist:conv-41:D10:7"
+   },
+   {
+    "text": "[2023-04-07] John says the sign at the career fair reads, \"Always look on the bright side of life\".",
+    "source_ref": "gist:conv-41:D10:8"
+   },
+   {
+    "text": "[2023-04-07] John and Maria agree to keep pushing for the kids and helping people.",
+    "source_ref": "gist:conv-41:D10:9"
+   },
+   {
+    "text": "[2023-04-10] John's car broke down last Fri (2023-04-07) on his way to work, straining his wallet.",
+    "source_ref": "gist:conv-41:D11:0"
+   },
+   {
+    "text": "[2023-04-10] John and Maria took a road trip last year (2022) exploring the coast in the Pacific Northwest and some national parks.",
+    "source_ref": "gist:conv-41:D11:1"
+   },
+   {
+    "text": "[2023-04-10] Maria recently gave a few talks at the homeless shelter where she volunteers and received compliments from other volunteers.",
+    "source_ref": "gist:conv-41:D11:2"
+   },
+   {
+    "text": "[2023-04-10] Maria bought a cross necklace to feel closer to her faith.",
+    "source_ref": "gist:conv-41:D11:3"
+   },
+   {
+    "text": "[2023-04-10] Maria says the people at the shelter have become like family to her.",
+    "source_ref": "gist:conv-41:D11:4"
+   },
+   {
+    "text": "[2023-04-10] Maria shared a picture from last week (week of 2023-04-03) of everyone coming together.",
+    "source_ref": "gist:conv-41:D11:5"
+   },
+   {
+    "text": "[2023-04-10] Maria and others organized a meal for the shelter residents, and she helped get everything ready.",
+    "source_ref": "gist:conv-41:D11:6"
+   },
+   {
+    "text": "[2023-04-10] John and Maria last talked a few days before 2023-04-10.",
+    "source_ref": "gist:conv-41:D11:7"
+   },
+   {
+    "text": "[2023-04-18] On 2023-04-18, John and Maria had a conversation.",
+    "source_ref": "gist:conv-41:D12:0"
+   },
+   {
+    "text": "[2023-04-18] John has been blogging about politics and the government since he and Maria last chatted.",
+    "source_ref": "gist:conv-41:D12:1"
+   },
+   {
+    "text": "[2023-04-18] John says better education and infrastructure are needed and that he knows firsthand how this impacts neighborhoods.",
+    "source_ref": "gist:conv-41:D12:2"
+   },
+   {
+    "text": "[2023-04-18] John is researching policies and writing about his thoughts and ideas, focusing recently on education reform and infrastructure development.",
+    "source_ref": "gist:conv-41:D12:3"
+   },
+   {
+    "text": "[2023-04-18] John's goal is to raise awareness, start conversations, and get people involved by sharing ideas and taking action.",
+    "source_ref": "gist:conv-41:D12:4"
+   },
+   {
+    "text": "[2023-04-18] John has gotten good feedback on his blog posts so far.",
+    "source_ref": "gist:conv-41:D12:5"
+   },
+   {
+    "text": "[2023-04-18] John and his colleagues went to a convention together last month; they are all passionate about using tech for good in their community.",
+    "source_ref": "gist:conv-41:D12:6"
+   },
+   {
+    "text": "[2023-04-18] John is planning a trip to the East Coast.",
+    "source_ref": "gist:conv-41:D12:7"
+   },
+   {
+    "text": "[2023-04-18] Maria is still volunteering at the homeless shelter; she says it has been rewarding and tough, and the growing need for help can be overwhelming.",
+    "source_ref": "gist:conv-41:D12:8"
+   },
+   {
+    "text": "[2023-04-18] Maria says little acts of kindness can have a big effect, and John agrees every small act can make a big impact.",
+    "source_ref": "gist:conv-41:D12:9"
+   },
+   {
+    "text": "[2023-05-04] John started going to boot camps with his family last month (April 2023).",
+    "source_ref": "gist:conv-41:D13:0"
+   },
+   {
+    "text": "[2023-05-04] John and his family work out together three times a week.",
+    "source_ref": "gist:conv-41:D13:1"
+   },
+   {
+    "text": "[2023-05-04] John's kids are getting excited about staying active.",
+    "source_ref": "gist:conv-41:D13:2"
+   },
+   {
+    "text": "[2023-05-04] Maria's mom and Maria made dinner together last night (2023-05-03).",
+    "source_ref": "gist:conv-41:D13:3"
+   },
+   {
+    "text": "[2023-05-04] Maria's dinner spread included salads, sandwiches, and homemade desserts; her favorite is the banana split sundae, which she enjoys after a day of volunteering.",
+    "source_ref": "gist:conv-41:D13:4"
+   },
+   {
+    "text": "[2023-05-04] John made an apple pie for his kids yesterday (2023-05-03).",
+    "source_ref": "gist:conv-41:D13:5"
+   },
+   {
+    "text": "[2023-05-04] Maria took a solo trip to Spain last year (2022) and took a picture there.",
+    "source_ref": "gist:conv-41:D13:6"
+   },
+   {
+    "text": "[2023-05-04] Maria tried surfing for the first time on her vacation.",
+    "source_ref": "gist:conv-41:D13:7"
+   },
+   {
+    "text": "[2023-05-04] Maria relies on her small family for strength during tough times.",
+    "source_ref": "gist:conv-41:D13:8"
+   },
+   {
+    "text": "[2023-05-04] Maria takes care of herself physically, emotionally, and mentally through exercise, music, and spending time with loved ones.",
+    "source_ref": "gist:conv-41:D13:9"
+   },
+   {
+    "text": "[2023-05-06] On 2023-05-06, John told Maria that last week he decided to run for office again, though he has not been successful before.",
+    "source_ref": "gist:conv-41:D14:0"
+   },
+   {
+    "text": "[2023-05-06] Maria said she is 100% behind John and believes in him.",
+    "source_ref": "gist:conv-41:D14:1"
+   },
+   {
+    "text": "[2023-05-06] Maria said she has been involved in charity work and finds it rewarding, connected, and fulfilling.",
+    "source_ref": "gist:conv-41:D14:2"
+   },
+   {
+    "text": "[2023-05-06] Maria said that just yesterday (2023-05-05) she joined a nearby church to feel closer to a community and her faith.",
+    "source_ref": "gist:conv-41:D14:3"
+   },
+   {
+    "text": "[2023-05-06] Maria said life has been a bit rough lately but she is doing alright and taking time to reflect and find balance.",
+    "source_ref": "gist:conv-41:D14:4"
+   },
+   {
+    "text": "[2023-05-06] John said that last week there was a power cut in their area, making him realize the importance of upgrading infrastructure for stable services.",
+    "source_ref": "gist:conv-41:D14:5"
+   },
+   {
+    "text": "[2023-05-06] John said the roadways are full of potholes and can be dangerous for drivers and damaging to cars.",
+    "source_ref": "gist:conv-41:D14:6"
+   },
+   {
+    "text": "[2023-05-06] John is thinking about starting a community project regarding infrastructure and proposed working with Maria to get the neighborhood's backing; Maria agreed.",
+    "source_ref": "gist:conv-41:D14:7"
+   },
+   {
+    "text": "[2023-05-06] John and Maria agreed to fight for better housing and living conditions and affordable housing in their neighborhood.",
+    "source_ref": "gist:conv-41:D14:8"
+   },
+   {
+    "text": "[2023-05-06] John said he wants to work on improving his old area, West County, too.",
+    "source_ref": "gist:conv-41:D14:9"
+   },
+   {
+    "text": "[2023-05-20] John is working on a project to support military veterans and is trying to get a petition going.",
+    "source_ref": "gist:conv-41:D15:0"
+   },
+   {
+    "text": "[2023-05-20] John has always been passionate about veterans and their rights.",
+    "source_ref": "gist:conv-41:D15:1"
+   },
+   {
+    "text": "[2023-05-20] Last week, John realized again how much veterans have done for us and wanted to show his appreciation.",
+    "source_ref": "gist:conv-41:D15:2"
+   },
+   {
+    "text": "[2023-05-20] Maria agreed to help John with his veterans project.",
+    "source_ref": "gist:conv-41:D15:3"
+   },
+   {
+    "text": "[2023-05-20] John shared a pic from last Friday with some veterans who are excited about the project.",
+    "source_ref": "gist:conv-41:D15:4"
+   },
+   {
+    "text": "[2023-05-20] John and others threw a small party and invited some veterans to share their stories.",
+    "source_ref": "gist:conv-41:D15:5"
+   },
+   {
+    "text": "[2023-05-20] Maria is planning a ring-toss tournament for the homeless shelter's fundraiser later this month.",
+    "source_ref": "gist:conv-41:D15:6"
+   },
+   {
+    "text": "[2023-05-20] Session date: 2023-05-20.",
+    "source_ref": "gist:conv-41:D15:7"
+   },
+   {
+    "text": "[2023-05-25] John has been busy with a petition he started, which is tricky but has been cool for getting back in touch with his buddies and gaining support.",
+    "source_ref": "gist:conv-41:D16:0"
+   },
+   {
+    "text": "[2023-05-25] John has a picture of his workmates from a hiking trip.",
+    "source_ref": "gist:conv-41:D16:1"
+   },
+   {
+    "text": "[2023-05-25] Maria is busy at the shelter getting ready for a fundraiser next week, hoping to raise enough to cover basic needs for the homeless.",
+    "source_ref": "gist:conv-41:D16:2"
+   },
+   {
+    "text": "[2023-05-25] Maria needs to get the word out about the chili cook-off at the fundraiser and shared a poster.",
+    "source_ref": "gist:conv-41:D16:3"
+   },
+   {
+    "text": "[2023-05-25] John will spread the word about the fundraiser poster.",
+    "source_ref": "gist:conv-41:D16:4"
+   },
+   {
+    "text": "[2023-05-25] Maria asked John to let her know if he knows anyone interested in volunteering for the event.",
+    "source_ref": "gist:conv-41:D16:5"
+   },
+   {
+    "text": "[2023-05-25] John will ask around to see if anyone he knows wants to help.",
+    "source_ref": "gist:conv-41:D16:6"
+   },
+   {
+    "text": "[2023-05-25] John shared a pic of his fam at the beach.",
+    "source_ref": "gist:conv-41:D16:7"
+   },
+   {
+    "text": "[2023-05-25] Maria said the beach pic is gorgeous and gives her hope to appreciate the little moments.",
+    "source_ref": "gist:conv-41:D16:8"
+   },
+   {
+    "text": "[2023-05-25] Maria said the reminders help them stay motivated to make a positive impact.",
+    "source_ref": "gist:conv-41:D16:9"
+   },
+   {
+    "text": "[2023-06-03] John and Maria spoke on 2023-06-03.",
+    "source_ref": "gist:conv-41:D17:0"
+   },
+   {
+    "text": "[2023-06-03] John's family said goodbye to Max, who was part of their family for 10 years.",
+    "source_ref": "gist:conv-41:D17:1"
+   },
+   {
+    "text": "[2023-06-03] John shared a picture of Max chilling in the backyard.",
+    "source_ref": "gist:conv-41:D17:2"
+   },
+   {
+    "text": "[2023-06-03] John said Max taught them about unconditional love and loyalty, and he wants his kids to learn that too.",
+    "source_ref": "gist:conv-41:D17:3"
+   },
+   {
+    "text": "[2023-06-03] John and his family are considering adopting a rescue dog for love and to teach their kids responsibility and compassion.",
+    "source_ref": "gist:conv-41:D17:4"
+   },
+   {
+    "text": "[2023-06-03] Maria started volunteering at a local dog shelter once a month.",
+    "source_ref": "gist:conv-41:D17:5"
+   },
+   {
+    "text": "[2023-06-03] Maria offered to help John if he needs it.",
+    "source_ref": "gist:conv-41:D17:6"
+   },
+   {
+    "text": "[2023-06-03] John thanked Maria for her support and said it means a lot to him.",
+    "source_ref": "gist:conv-41:D17:7"
+   },
+   {
+    "text": "[2023-06-12] Maria offered condolences to John about Max, saying losing a pet is tough.",
+    "source_ref": "gist:conv-41:D18:0"
+   },
+   {
+    "text": "[2023-06-12] Maria went camping last weekend with some friends from church.",
+    "source_ref": "gist:conv-41:D18:1"
+   },
+   {
+    "text": "[2023-06-12] John went on a mountaineering trip last week with some workmates and reached the summit.",
+    "source_ref": "gist:conv-41:D18:2"
+   },
+   {
+    "text": "[2023-06-12] Maria said that when she was younger, her family went on a road trip to Oregon.",
+    "source_ref": "gist:conv-41:D18:3"
+   },
+   {
+    "text": "[2023-06-12] Maria has gone camping a few times but has never tried mountain climbing.",
+    "source_ref": "gist:conv-41:D18:4"
+   },
+   {
+    "text": "[2023-06-12] John has been camping plenty of times.",
+    "source_ref": "gist:conv-41:D18:5"
+   },
+   {
+    "text": "[2023-06-12] Maria finds peaceful moments through a moment to herself plus favorite tunes, and she enjoys aerial yoga.",
+    "source_ref": "gist:conv-41:D18:6"
+   },
+   {
+    "text": "[2023-06-12] Maria's favorite yoga poses are the upside-down poses, which make her feel free and light.",
+    "source_ref": "gist:conv-41:D18:7"
+   },
+   {
+    "text": "[2023-06-12] John had an awesome day at the park with his family; the kids had a lot of fun on the playground.",
+    "source_ref": "gist:conv-41:D18:8"
+   },
+   {
+    "text": "[2023-06-12] Session date: 2023-06-12.",
+    "source_ref": "gist:conv-41:D18:9"
+   },
+   {
+    "text": "[2023-06-16] Maria joined a gym last week (as of 2023-06-16) and is sticking to her workout routine.",
+    "source_ref": "gist:conv-41:D19:0"
+   },
+   {
+    "text": "[2023-06-16] Maria's fitness goals are to get stronger and improve her endurance, and she is trying kundalini yoga.",
+    "source_ref": "gist:conv-41:D19:1"
+   },
+   {
+    "text": "[2023-06-16] John is trying out different workout regimes and wants to try rock climbing; Maria has not tried rock climbing.",
+    "source_ref": "gist:conv-41:D19:2"
+   },
+   {
+    "text": "[2023-06-16] John got promoted at work and is now an assistant manager.",
+    "source_ref": "gist:conv-41:D19:3"
+   },
+   {
+    "text": "[2023-06-16] John has a trophy that commemorates his journey and the obstacles he overcame.",
+    "source_ref": "gist:conv-41:D19:4"
+   },
+   {
+    "text": "[2023-06-16] John's worst challenge was self-doubt; he also faced tech and workplace hurdles.",
+    "source_ref": "gist:conv-41:D19:5"
+   },
+   {
+    "text": "[2023-06-16] John says he is lucky to have his family on his journey and gets support at home.",
+    "source_ref": "gist:conv-41:D19:6"
+   },
+   {
+    "text": "[2023-06-16] John usually works during regular work hours, but sometimes brings work home.",
+    "source_ref": "gist:conv-41:D19:7"
+   },
+   {
+    "text": "[2023-06-16] John had a special vacation to California with a gorgeous sunset and a night strolling the shore.",
+    "source_ref": "gist:conv-41:D19:8"
+   },
+   {
+    "text": "[2023-06-16] Maria has a picture from a vacation in Florida with her family, where she felt gratitude.",
+    "source_ref": "gist:conv-41:D19:9"
+   },
+   {
+    "text": "[2023-06-27] On 2023-06-27, Maria and John had a conversation after a long time without talking.",
+    "source_ref": "gist:conv-41:D20:0"
+   },
+   {
+    "text": "[2023-06-27] Maria said she has been struggling but is focusing on the positive and relying on her friends and family for support.",
+    "source_ref": "gist:conv-41:D20:1"
+   },
+   {
+    "text": "[2023-06-27] Maria said her family has been her rock, giving her words of encouragement and reminding her she is not alone.",
+    "source_ref": "gist:conv-41:D20:2"
+   },
+   {
+    "text": "[2023-06-27] John said that last week he and his family had a blast at a live music event, and seeing them dancing and having fun was awesome.",
+    "source_ref": "gist:conv-41:D20:3"
+   },
+   {
+    "text": "[2023-06-27] Maria said volunteering at the shelter made her feel great to help, even if just for a bit.",
+    "source_ref": "gist:conv-41:D20:4"
+   },
+   {
+    "text": "[2023-06-27] Maria said a special memory from the shelter was meeting someone special who had been sad for months and suddenly laughed when Maria was playing with the kids.",
+    "source_ref": "gist:conv-41:D20:5"
+   },
+   {
+    "text": "[2023-06-27] Maria said being able to make a difference brings her joy.",
+    "source_ref": "gist:conv-41:D20:6"
+   },
+   {
+    "text": "[2023-06-27] Maria said she will continue volunteering as her way of spreading kindness and positivity.",
+    "source_ref": "gist:conv-41:D20:7"
+   },
+   {
+    "text": "[2023-06-27] John said Maria's way of passing on kindness and positivity is making a big impact on the world.",
+    "source_ref": "gist:conv-41:D20:8"
+   },
+   {
+    "text": "[2023-06-27] Maria and John ended the conversation with Maria saying she will speak to him soon and John saying take care.",
+    "source_ref": "gist:conv-41:D20:9"
+   },
+   {
+    "text": "[2023-07-03] On 2023-07-03, Maria and John had a conversation after a long time without seeing each other.",
+    "source_ref": "gist:conv-41:D21:0"
+   },
+   {
+    "text": "[2023-07-03] Maria met kids at a shelter; their smiles warmed her heart.",
+    "source_ref": "gist:conv-41:D21:1"
+   },
+   {
+    "text": "[2023-07-03] Yesterday (2023-07-02), a car ran a red light and hit Maria and the others, but thankfully everyone is okay.",
+    "source_ref": "gist:conv-41:D21:2"
+   },
+   {
+    "text": "[2023-07-03] Maria's cousin recently had a tough time and had to leave and find a new place in a hurry; Maria is helping her find a new place.",
+    "source_ref": "gist:conv-41:D21:3"
+   },
+   {
+    "text": "[2023-07-03] Maria asked John for resources or organizations that could help her cousin; John offered to look for some.",
+    "source_ref": "gist:conv-41:D21:4"
+   },
+   {
+    "text": "[2023-07-03] A shelter resident named Laura wrote Maria and the others a letter expressing gratitude.",
+    "source_ref": "gist:conv-41:D21:5"
+   },
+   {
+    "text": "[2023-07-03] Maria loves volunteering because it makes her feel like she is making a difference, even if it's a small one.",
+    "source_ref": "gist:conv-41:D21:6"
+   },
+   {
+    "text": "[2023-07-03] John participated in a marching event for veterans' rights.",
+    "source_ref": "gist:conv-41:D21:7"
+   },
+   {
+    "text": "[2023-07-03] John has always had great respect for the military and wanted to show his support.",
+    "source_ref": "gist:conv-41:D21:8"
+   },
+   {
+    "text": "[2023-07-03] John said being around others who shared his values and passion motivated him to try to make a difference through activism.",
+    "source_ref": "gist:conv-41:D21:9"
+   },
+   {
+    "text": "[2023-07-05] On 2023-07-05, John and Maria talked about how education and infrastructure shape communities.",
+    "source_ref": "gist:conv-41:D22:0"
+   },
+   {
+    "text": "[2023-07-05] John said he has been thinking about education and infrastructure since the last chat and wants to make things better.",
+    "source_ref": "gist:conv-41:D22:1"
+   },
+   {
+    "text": "[2023-07-05] Maria said she is inspired by chatting to people, volunteering, and listening to music.",
+    "source_ref": "gist:conv-41:D22:2"
+   },
+   {
+    "text": "[2023-07-05] John said he is inspired by his family, exercise, and spending time with friends.",
+    "source_ref": "gist:conv-41:D22:3"
+   },
+   {
+    "text": "[2023-07-05] John shared a picture of his family, which he said was from a trip they took last year for his daughter Sara's birthday.",
+    "source_ref": "gist:conv-41:D22:4"
+   },
+   {
+    "text": "[2023-07-05] John said his family motivates him and keeps him going.",
+    "source_ref": "gist:conv-41:D22:5"
+   },
+   {
+    "text": "[2023-07-05] John shared a picture from his walk last week that reminds him to take a break, breathe, and appreciate nature.",
+    "source_ref": "gist:conv-41:D22:6"
+   },
+   {
+    "text": "[2023-07-05] John said he sees sunsets like that on his walks at least once a week.",
+    "source_ref": "gist:conv-41:D22:7"
+   },
+   {
+    "text": "[2023-07-05] Maria said she has been taking regular \"me-time\" walks at the park nearby.",
+    "source_ref": "gist:conv-41:D22:8"
+   },
+   {
+    "text": "[2023-07-05] John and Maria ended the chat saying stay safe and chat soon.",
+    "source_ref": "gist:conv-41:D22:9"
+   },
+   {
+    "text": "[2023-07-07] John's old area was hit by a nasty flood last week.",
+    "source_ref": "gist:conv-41:D23:0"
+   },
+   {
+    "text": "[2023-07-07] John says the infrastructure in his old area wasn't great, so lots of homes were ruined.",
+    "source_ref": "gist:conv-41:D23:1"
+   },
+   {
+    "text": "[2023-07-07] John is getting people together to chat about the flood and discuss potential solutions.",
+    "source_ref": "gist:conv-41:D23:2"
+   },
+   {
+    "text": "[2023-07-07] Maria offered to help and agreed to join John's meeting to contribute to making the community better.",
+    "source_ref": "gist:conv-41:D23:3"
+   },
+   {
+    "text": "[2023-07-07] John and Maria are friends who share a passion for helping others and improving their community.",
+    "source_ref": "gist:conv-41:D23:4"
+   },
+   {
+    "text": "[2023-07-07] John and Maria plan to work together to make a difference in their community.",
+    "source_ref": "gist:conv-41:D23:5"
+   },
+   {
+    "text": "[2023-07-07] Maria said she is off to have dinner with some friends from the gym.",
+    "source_ref": "gist:conv-41:D23:6"
+   },
+   {
+    "text": "[2023-07-17] On 2023-07-17, John and Maria had a conversation.",
+    "source_ref": "gist:conv-41:D24:0"
+   },
+   {
+    "text": "[2023-07-17] Last week, John visited a veteran's hospital and met some amazing people.",
+    "source_ref": "gist:conv-41:D24:1"
+   },
+   {
+    "text": "[2023-07-17] John heard cool stories from an elderly veteran named Samuel.",
+    "source_ref": "gist:conv-41:D24:2"
+   },
+   {
+    "text": "[2023-07-17] John said the visit reminded him why he wanted to join the military.",
+    "source_ref": "gist:conv-41:D24:3"
+   },
+   {
+    "text": "[2023-07-17] John said he is part of an organization and that they are like a family.",
+    "source_ref": "gist:conv-41:D24:4"
+   },
+   {
+    "text": "[2023-07-17] Last weekend, Maria had a picnic with some friends from church; they chilled under the trees, played games, and ate yummy food.",
+    "source_ref": "gist:conv-41:D24:5"
+   },
+   {
+    "text": "[2023-07-17] Maria said they played charades and a scavenger hunt.",
+    "source_ref": "gist:conv-41:D24:6"
+   },
+   {
+    "text": "[2023-07-17] John is thinking of setting up something like Maria's picnic for his kids soon.",
+    "source_ref": "gist:conv-41:D24:7"
+   },
+   {
+    "text": "[2023-07-17] Last month, John saw arts and crafts at a community event with fun activities and games for families.",
+    "source_ref": "gist:conv-41:D24:8"
+   },
+   {
+    "text": "[2023-07-17] John figured he'd try those activities out with his family and friends.",
+    "source_ref": "gist:conv-41:D24:9"
+   },
+   {
+    "text": "[2023-07-22] On 2023-07-22, John and Maria talked again; John said a lot had changed since last time.",
+    "source_ref": "gist:conv-41:D25:0"
+   },
+   {
+    "text": "[2023-07-22] John said he is really enjoying his new job and that his team has been super encouraging and inspiring.",
+    "source_ref": "gist:conv-41:D25:1"
+   },
+   {
+    "text": "[2023-07-22] Maria said she had a great experience last weekend hiking with her church friends, enjoying nature and supportive people.",
+    "source_ref": "gist:conv-41:D25:2"
+   },
+   {
+    "text": "[2023-07-22] Maria said she went on the hike to make connections, laugh together and take in nature's beauty.",
+    "source_ref": "gist:conv-41:D25:3"
+   },
+   {
+    "text": "[2023-07-22] Maria said reaching the top was amazing, the view was breathtaking, and seeing how huge the world is gave her a sense of peace.",
+    "source_ref": "gist:conv-41:D25:4"
+   },
+   {
+    "text": "[2023-07-22] Maria said she is going to explore more and volunteer at shelters next month.",
+    "source_ref": "gist:conv-41:D25:5"
+   },
+   {
+    "text": "[2023-07-22] John said he goes often to a yoga studio with a chill vibe and awesome instructors.",
+    "source_ref": "gist:conv-41:D25:6"
+   },
+   {
+    "text": "[2023-07-22] John said the yoga studio offers a bunch of classes, like yoga, kickboxing, and circuit training.",
+    "source_ref": "gist:conv-41:D25:7"
+   },
+   {
+    "text": "[2023-07-22] John said he has done weight training so far too, which was challenging but peaceful, kinda like yoga.",
+    "source_ref": "gist:conv-41:D25:8"
+   },
+   {
+    "text": "[2023-07-22] Maria said she is off to bake some cakes and will talk to John soon.",
+    "source_ref": "gist:conv-41:D25:9"
+   },
+   {
+    "text": "[2023-07-31] Maria dropped off baked goods at a homeless shelter last week (relative to 2023-07-31).",
+    "source_ref": "gist:conv-41:D26:0"
+   },
+   {
+    "text": "[2023-07-31] Maria says she is more motivated than ever to help people.",
+    "source_ref": "gist:conv-41:D26:1"
+   },
+   {
+    "text": "[2023-07-31] John joined a fire-fighting brigade.",
+    "source_ref": "gist:conv-41:D26:2"
+   },
+   {
+    "text": "[2023-07-31] John says the fire brigade training was intense and taxing.",
+    "source_ref": "gist:conv-41:D26:3"
+   },
+   {
+    "text": "[2023-07-31] John's fire brigade had its first call-out last Sunday (relative to 2023-07-31).",
+    "source_ref": "gist:conv-41:D26:4"
+   },
+   {
+    "text": "[2023-07-31] John's team saved a family from a burning building on that call-out.",
+    "source_ref": "gist:conv-41:D26:5"
+   },
+   {
+    "text": "[2023-07-31] John says his fire brigade teammates have become like family to him.",
+    "source_ref": "gist:conv-41:D26:6"
+   },
+   {
+    "text": "[2023-07-31] John says the bond with his fire brigade team is one he hasn't felt since his time in the military.",
+    "source_ref": "gist:conv-41:D26:7"
+   },
+   {
+    "text": "[2023-07-31] Maria shared a photo she got when she volunteered.",
+    "source_ref": "gist:conv-41:D26:8"
+   },
+   {
+    "text": "[2023-07-31] Maria says John's support means a lot to her.",
+    "source_ref": "gist:conv-41:D26:9"
+   },
+   {
+    "text": "[2023-08-03] On 2023-08-03, John told Maria he asked family and friends to join the virtual support group he is a part of and be advocates for the military.",
+    "source_ref": "gist:conv-41:D27:0"
+   },
+   {
+    "text": "[2023-08-03] Maria said she volunteers at a homeless shelter.",
+    "source_ref": "gist:conv-41:D27:1"
+   },
+   {
+    "text": "[2023-08-03] Maria said she started volunteering at the shelter about a year ago after witnessing a family struggling on the streets.",
+    "source_ref": "gist:conv-41:D27:2"
+   },
+   {
+    "text": "[2023-08-03] Maria said she reached out to the shelter and asked if they needed volunteers, and they said yes.",
+    "source_ref": "gist:conv-41:D27:3"
+   },
+   {
+    "text": "[2023-08-03] Maria said a shelter resident named Cindy wrote a note that is a heartfelt expression of gratitude.",
+    "source_ref": "gist:conv-41:D27:4"
+   },
+   {
+    "text": "[2023-08-03] John said that last week he and his kids had a meaningful experience at a military memorial.",
+    "source_ref": "gist:conv-41:D27:5"
+   },
+   {
+    "text": "[2023-08-03] John said his kids were awestruck and humbled when they saw the military memorial.",
+    "source_ref": "gist:conv-41:D27:6"
+   },
+   {
+    "text": "[2023-08-03] Maria said it is important for younger generations to remember and appreciate those who served.",
+    "source_ref": "gist:conv-41:D27:7"
+   },
+   {
+    "text": "[2023-08-03] John said showing his kids how to respect and appreciate those who served the country is important.",
+    "source_ref": "gist:conv-41:D27:8"
+   },
+   {
+    "text": "[2023-08-03] Maria said we need more people like John.",
+    "source_ref": "gist:conv-41:D27:9"
+   },
+   {
+    "text": "[2023-08-05] On 2023-08-05, John told Maria he lost his job at the mechanical engineering company, which tanked.",
+    "source_ref": "gist:conv-41:D28:0"
+   },
+   {
+    "text": "[2023-08-05] John said he has been looking into opportunities in the tech industry for a while.",
+    "source_ref": "gist:conv-41:D28:1"
+   },
+   {
+    "text": "[2023-08-05] John said he may have found a job at a tech company he likes that needs his mechanical skills for their hardware team.",
+    "source_ref": "gist:conv-41:D28:2"
+   },
+   {
+    "text": "[2023-08-05] Maria said yesterday she took up community work with her friends from church, which was super rewarding.",
+    "source_ref": "gist:conv-41:D28:3"
+   },
+   {
+    "text": "[2023-08-05] John said last year he helped renovate a rundown community center back home.",
+    "source_ref": "gist:conv-41:D28:4"
+   },
+   {
+    "text": "[2023-08-05] John said he hasn't been able to volunteer much lately but definitely cares about it.",
+    "source_ref": "gist:conv-41:D28:5"
+   },
+   {
+    "text": "[2023-08-05] Maria said kindness and compassion are important.",
+    "source_ref": "gist:conv-41:D28:6"
+   },
+   {
+    "text": "[2023-08-05] Maria said she is here to support John and offered to help if there's anything else she can do.",
+    "source_ref": "gist:conv-41:D28:7"
+   },
+   {
+    "text": "[2023-08-05] John said he will reach out to Maria if he needs anything.",
+    "source_ref": "gist:conv-41:D28:8"
+   },
+   {
+    "text": "[2023-08-05] Maria said John is adaptable, inspiring, and making a real difference.",
+    "source_ref": "gist:conv-41:D28:9"
+   },
+   {
+    "text": "[2023-08-09] On 2023-08-09, Maria and John checked in with each other; Maria said last week she volunteered at the homeless shelter and received a medal.",
+    "source_ref": "gist:conv-41:D29:0"
+   },
+   {
+    "text": "[2023-08-09] John said last weekend he participated in a community event to raise money for a good cause, with a great turnout.",
+    "source_ref": "gist:conv-41:D29:1"
+   },
+   {
+    "text": "[2023-08-09] John set up a 5K charity run in their neighborhood to help veterans and their families, and they raised funds.",
+    "source_ref": "gist:conv-41:D29:2"
+   },
+   {
+    "text": "[2023-08-09] John said organizing the run involved getting sponsors, coordinating with the city, and spreading the word; getting sponsors was difficult, but they ended up with awesome sponsors.",
+    "source_ref": "gist:conv-41:D29:3"
+   },
+   {
+    "text": "[2023-08-09] John said they worked with a local organization that helps victims of domestic abuse and raised awareness and funds for the cause at the event.",
+    "source_ref": "gist:conv-41:D29:4"
+   },
+   {
+    "text": "[2023-08-09] Maria and John agreed to keep spreading awareness and supporting causes like domestic abuse organizations and to talk again soon.",
+    "source_ref": "gist:conv-41:D29:5"
+   },
+   {
+    "text": "[2023-08-09] Maria called John a friend who is passionate and motivated; John said friends like Maria make a big difference.",
+    "source_ref": "gist:conv-41:D29:6"
+   },
+   {
+    "text": "[2023-08-11] Maria got a puppy named Coco two weeks before 2023-08-11.",
+    "source_ref": "gist:conv-41:D30:0"
+   },
+   {
+    "text": "[2023-08-11] John has a pet named Max and shared a photo of him.",
+    "source_ref": "gist:conv-41:D30:1"
+   },
+   {
+    "text": "[2023-08-11] John and Max went on a camping trip last summer, where they hiked, swam, and made memories.",
+    "source_ref": "gist:conv-41:D30:2"
+   },
+   {
+    "text": "[2023-08-11] John said there have been tough times lately for him.",
+    "source_ref": "gist:conv-41:D30:3"
+   },
+   {
+    "text": "[2023-08-11] John feels he is not making much of an impact and is questioning his decisions and goals.",
+    "source_ref": "gist:conv-41:D30:4"
+   },
+   {
+    "text": "[2023-08-11] John wants to positively affect people and the world but feels stuck.",
+    "source_ref": "gist:conv-41:D30:5"
+   },
+   {
+    "text": "[2023-08-11] John's idea is to join local organizations or volunteering programs.",
+    "source_ref": "gist:conv-41:D30:6"
+   },
+   {
+    "text": "[2023-08-11] John plans to make a list of organizations that suit what he believes in and reach out for more info.",
+    "source_ref": "gist:conv-41:D30:7"
+   },
+   {
+    "text": "[2023-08-11] Maria advised John to do research and explore organizations he'd be interested in.",
+    "source_ref": "gist:conv-41:D30:8"
+   },
+   {
+    "text": "[2023-08-11] Maria said she will keep spreading positivity.",
+    "source_ref": "gist:conv-41:D30:9"
+   },
+   {
+    "text": "[2023-08-13] John volunteers as a mentor for a local school.",
+    "source_ref": "gist:conv-41:D31:0"
+   },
+   {
+    "text": "[2023-08-13] Maria adopted a pup from a shelter last week; the pup's name is Shadow.",
+    "source_ref": "gist:conv-41:D31:1"
+   },
+   {
+    "text": "[2023-08-13] Shadow is full of energy and gets along great with Maria's other dog.",
+    "source_ref": "gist:conv-41:D31:2"
+   },
+   {
+    "text": "[2023-08-13] Maria did not have any pets growing up.",
+    "source_ref": "gist:conv-41:D31:3"
+   },
+   {
+    "text": "[2023-08-13] John plans to look into shelters near him soon to get a new pup.",
+    "source_ref": "gist:conv-41:D31:4"
+   },
+   {
+    "text": "[2023-08-13] John says the mentoring students show improvement in confidence and skills; one student was excited to show him their essay last week.",
+    "source_ref": "gist:conv-41:D31:5"
+   },
+   {
+    "text": "[2023-08-13] Shadow is learning commands and house training.",
+    "source_ref": "gist:conv-41:D31:6"
+   },
+   {
+    "text": "[2023-08-13] John's family is him, his wife (\"the missus\"), and the kids.",
+    "source_ref": "gist:conv-41:D31:7"
+   },
+   {
+    "text": "[2023-08-13] John's family enjoys hikes, the park, picnics, board games, and movie nights at home.",
+    "source_ref": "gist:conv-41:D31:8"
+   },
+   {
+    "text": "[2023-08-13] Session date: 2023-08-13.",
+    "source_ref": "gist:conv-41:D31:9"
+   },
+   {
+    "text": "[2023-08-16] John is now part of the fire-fighting brigade and is excited to help his community.",
+    "source_ref": "gist:conv-41:D32:0"
+   },
+   {
+    "text": "[2023-08-16] John was impressed with the brigade's dedication and teamwork, and found being around them inspiring.",
+    "source_ref": "gist:conv-41:D32:1"
+   },
+   {
+    "text": "[2023-08-16] John's brigade activity took two hours and was satisfying.",
+    "source_ref": "gist:conv-41:D32:2"
+   },
+   {
+    "text": "[2023-08-16] John's group raised donations including canned food, toiletries, and clothes to help the local fire station.",
+    "source_ref": "gist:conv-41:D32:3"
+   },
+   {
+    "text": "[2023-08-16] John says the donations helped get a brand new fire truck.",
+    "source_ref": "gist:conv-41:D32:4"
+   },
+   {
+    "text": "[2023-08-16] John feels fire-fighting is his true calling and gives him a sense of purpose and passion.",
+    "source_ref": "gist:conv-41:D32:5"
+   },
+   {
+    "text": "[2023-08-16] Maria volunteered at a shelter's front desk last Friday (2023-08-11), where she saw smiles on people's faces when they got food or a bed.",
+    "source_ref": "gist:conv-41:D32:6"
+   },
+   {
+    "text": "[2023-08-16] Maria says she and John have the power to make a difference in people's lives.",
+    "source_ref": "gist:conv-41:D32:7"
+   },
+   {
+    "text": "[2023-08-16] John and Maria agree to keep spreading kindness and motivating each other to make a difference in their community.",
+    "source_ref": "gist:conv-41:D32:8"
+   },
+   {
+    "text": "[2023-08-16] Maria says she is there for John and supports his newfound passion.",
+    "source_ref": "gist:conv-41:D32:9"
+   }
+  ]
+ }
+}
