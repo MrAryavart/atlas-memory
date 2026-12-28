@@ -1,9 +1,9 @@
 # Why Hindsight scores higher than ATLAS
 
 Hindsight (arXiv 2512.12818, `hindsightai/hindsight`, MIT) reports 89.61 on LoCoMo and 91.4 on
-LongMemEval in its paper, and 92.01 on the 2026 public leaderboard. ATLAS's own run is 59.2% on
-the 1,540 non-adversarial LoCoMo questions at k=20 (64.6% on all 1,986 including the 446
-adversarial, which Hindsight's protocol excludes). This page separates **protocol** from
+LongMemEval in its paper, and 92.01 on the 2026 public leaderboard. ATLAS's own headline is 62.2% on
+the 1,540 non-adversarial LoCoMo questions (68.3% on all 1,986 including the 446 adversarial, which
+Hindsight's protocol excludes), at k=20 with the evidence-then-answer prompt. This page separates **protocol** from
 **architecture** and lists what Hindsight does that ATLAS does not.
 
 Everything below is from Hindsight's own paper, README, release notes and benchmark page, fetched
@@ -13,7 +13,7 @@ Everything below is from Hindsight's own paper, README, release notes and benchm
 
 | | ATLAS | Hindsight |
 |---|---|---|
-| answer step | **one** LLM call over the top-k atoms (k=10/20), `deepseek-flash` | **reflect** — a reasoning loop over retrieved memories; their benchmark page states "answers each question with reflect" |
+| answer step | **one** LLM call over the top-20 atoms with a two-line evidence-then-answer prompt, `deepseek-flash` | **reflect** — a reasoning loop over retrieved memories; their benchmark page states "answers each question with reflect" |
 | judge | `deepseek-flash` (validated 92.5% agreement with `deepseek-v4-pro`) | `gemini-3.1-flash-lite` (their published benchmark page) |
 | dataset | LoCoMo release, 1,986 questions (1,540 scored) | "LoCoMo-fixed", 1,502 questions — questions the conversation never answers, or where the wrong person is named, are **removed** |
 | answer model | `deepseek-flash` | e.g. `gemma-4-26b-a4b` at 85.5 on their board; paper's 89.61–91.4 with a scaled backbone |
