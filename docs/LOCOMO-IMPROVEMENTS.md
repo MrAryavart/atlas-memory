@@ -1,7 +1,9 @@
 # LoCoMo: where the score comes from and what moves it
 
-Baseline run: **61.2%** accuracy, k=10, hybrid recall, `deepseek-flash` answer and judge, turns
-stored as atoms without LLM extraction ([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md)).
+Headline run: **68.3%** overall accuracy (k=20, evidence-then-answer prompt, 1,986 questions,
+`deepseek-flash` answer and judge, turns stored as atoms without LLM extraction). On the 1,540
+non-adversarial questions that vendors report, that is **62.2%**. The same retrieval without the
+prompt scores 64.6% (k=20) and 61.2% (k=10) — [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md).
 
 ## Two ceilings
 
@@ -14,57 +16,55 @@ Accuracy is retrieval multiplied by answering. Measured on the same corpus:
 | gold evidence in top-50 | 88.1% |
 | all evidence retrieved, @10 (questions with ≥2 evidence turns, n=409) | 18.8% |
 | all evidence retrieved, @50 | 42.0% |
-| accuracy when the evidence was retrieved (k=20 run) | 73.3% |
-| accuracy when the evidence was not (k=20 run) | 38.5% |
+| accuracy when the evidence was retrieved (k=20 plain run) | 73.3% |
+| accuracy when the evidence was not (k=20 plain run) | 38.5% |
 
-The k=20 run's 64.6% decomposes as 75.5% hit × 73.3% + 24.5% miss × 38.5%. Both halves have room:
-the retriever misses a quarter of the evidence, and the answer model loses roughly a quarter of
-the questions it has the evidence for.
+The k=20 plain run's 64.6% decomposes as 75.5% hit × 73.3% + 24.5% miss × 38.5%. Both halves have
+room: the retriever misses a quarter of the evidence, and the answer model loses roughly a quarter
+of the questions it has the evidence for.
 
 ## Levers measured
 
 | lever | result | cost | verdict |
 |---|---|---|---|
 | k=20 instead of k=10 | **64.6% accuracy (+3.4 points)**, token F1 0.454 → 0.508, evidence hit 67.7% → 75.5% | prompt roughly doubles in tokens | ship |
+| evidence-then-answer prompt (`--answer-prompt cot`), k=20, all 10 conversations (1,986 q) | **68.3% vs 64.6% plain (+3.6)**, token F1 0.469 vs 0.508; cats 1–4 **62.2% vs 59.2%**; temporal 65.1 vs 50.8, open-domain 40.6 vs 29.2, multi-hop 42.6 vs 41.8, single-hop 70.2 vs 71.7, adversarial 89.2 vs 83.4 | one longer prompt, ~2 lines per answer | **current best** |
+| reflect-style loop (`--reflect`: the answer model reads the first hits and plans re-queries), k=10, 1 conversation (199 q) | accuracy **60.8% vs 59.3%** plain k=10; the model asked for a re-query in only 31/199 questions; plain k=20 is 66.3% and plain k=30 is 67.8% on the same sample | up to 2 extra LLM calls per question | not a lever at this model — more context beats it |
 | cross-encoder rerank over the top-20 (jina-reranker-v1-turbo-en), 3 conversations / 383 questions | evidence@1 **32.6% → 42.0% (+9.4)**, @5 60.3% → 66.3%, @10 72.9% → 75.7% (+2.9) | 0.5–1.5 s per query on CPU | implement as opt-in |
+| rerank end-to-end, k=20, top-50 candidates (jina-reranker-v1-turbo-en), 1 conversation (199 q) | accuracy **65.3% vs 66.3%** baseline; evidence in the returned 20 **76.1% vs 82.7%** | ~2 s per query on CPU | keep opt-in, not default |
 | rerank with `BAAI/bge-reranker-v2-m3-int8` over 50 candidates | ~1.7 s per query on this CPU; 2 of 10 conversations in 35 minutes | too slow at k=50 | only with a GPU or fewer candidates |
 | stronger answer model (`deepseek-v4-pro`, thinking on), same k=10, 3 conversations | **59.4% vs 64.8%** baseline — worse | higher | not the lever |
 | answer-prompt variants (convert relative times to dates, copy the exact words), same k=10, 3 conversations | plain **64.8%** · with citation suffix 65.8% · without citation 63.4% | one prompt | no clear win — plain stays |
 | refuse-unless-quoted prompt (`--answer-prompt quote`), same k=10, 3 conversations | **55.5%** vs 64.8% plain; temporal 66.7% → 18.9%, adversarial 89.3% → 91.1% | one prompt | rejected — over-refuses |
 | query expansion: question + 3 LLM rewrites fused by RRF, 383 questions | recall@10 **72.85% vs 72.85%** (no change); @20 81.98 vs 81.46; @1 31.85 vs 32.64 | one cheap LLM call + 4 searches | no gain |
 | extraction on vs raw turns, 1 conversation (150 questions, k=10) | evidence found **72.7% raw turns vs 2.0% through the extractor**; 419 turns → 76 atoms | LLM extraction | extraction (built for durable user facts) drops QA-style detail |
-| rerank end-to-end, k=20, top-50 candidates (`jina-reranker-v1-turbo-en`), 1 conversation (199 questions) | accuracy **65.3% vs 66.3%** baseline; evidence in the returned 20 **76.1% vs 82.7%** | ~2 s per query on CPU | keep opt-in, do not default |
 
-The reranker is a precision instrument, not a recall win: it lifts rank 1 (evidence@1 32.6% → 42.0%
-on the 3-conversation subset) but demotes some evidence that RRF had ranked 11–20, which is why at
-k=20 the returned set got worse. It is implemented as `ATLAS_RERANK_MODEL=<model>` (off by default)
-plus `search(..., rerank=True)`; atoms carry `rerank_score`. Use it where only the top hit is shown
-(one-memory surfaces, the thought gate), not as a default for question answering.
+Notes:
 
-The prompt experiments are within noise on 497 questions (±2 points), and the citation suffix that
-helped accuracy slightly collapses token F1 (0.497 → 0.325), so the plain prompt stays.
-
-Query expansion and the extraction stage were then measured (rows above): neither lifts the score.
-That leaves two structural levers untested — a reflect-style multi-step answer path (retrieve →
-read → re-query → answer, which is what Hindsight runs on this benchmark; see
-[HINDSIGHT.md](HINDSIGHT.md)) and graph-aware retrieval that folds `edges` into ranking. The
-extraction result also says ATLAS should keep verbatim turns retrievable alongside extracted atoms
-(`atlas_observe` does this) rather than relying on the extractor alone.
+- **The reranker is a precision instrument, not a recall win.** It lifts rank 1 (+9.4 on 383
+  questions) but demotes some evidence RRF had ranked 11–20, so at k=20 the returned set got worse.
+  Use it where only the top hit is shown (one-memory surfaces, the thought gate).
+- **The prompt win is in date handling and open-domain reasoning**, not in the small categories:
+  temporal +14.3 points, open-domain +11.5, adversarial +5.8, multi-hop +0.7, single-hop −1.6.
+  Token F1 goes down because the two-line answer carries an "In ..." phrasing.
+- **The reflect loop was the Hindsight-style lever and did not pay at this model size**: the
+  planner (`deepseek-flash`, same model as the answerer) declares the evidence sufficient and asks
+  for nothing; when it does, the extra context is worth less than simply asking for k=30.
+- **Extraction is additive, not the record.** It keeps durable user facts and drops most
+  conversational detail, so ATLAS must keep verbatim turns retrievable (`atlas_observe`) and layer
+  extracted atoms on top.
 
 ## What to do, in order
 
-1. **Default recall depth for question answering: k=20.** Measured +3.4 points, no code change
-   beyond the caller asking for more.
-2. **Optional local reranker.** Put a cross-encoder behind a flag; measured +9.4 at rank 1 and
-   +2.9 at rank 10; rerun the end-to-end QA to confirm the accuracy gain before making it default.
-3. **Multi-evidence retrieval for multi-hop.** All evidence in the top-10 is 18.8%, and category 1
-   accuracy is 41.8% even at k=20. A second retrieval pass seeded by the first result (or a walk
-   over `edges` after a relink) is the structural fix.
-4. **Answer stage.** With the evidence in hand, 26.7% of answers are still wrong. Test a prompt
-   that forces an explicit quote with its atom id, explicit date arithmetic, and a refusal only
-   when no quote supports an answer.
-5. **Memory construction.** Store atomic claims with entity links (the extraction pipeline) instead
-   of raw turns; measure whether it lifts multi-hop.
+1. **Answer at k=20 with the evidence-then-answer prompt.** Measured 68.3% overall / 62.2% on the
+   1,540-question basis, from 61.2% at the start (+7.1).
+2. **Multi-evidence retrieval for multi-hop.** All evidence in the top-10 is 18.8%, multi-hop is
+   42.6% even with the prompt. A second retrieval pass seeded by the first result, or a walk over
+   `edges` after a relink, is the structural fix.
+3. **Retry the reflect loop only with a stronger planner** (a model that reliably notices a
+   missing fact) — not with `deepseek-flash`.
+4. **Keep the reranker opt-in** for one-hit surfaces.
+5. **Dual record:** verbatim turns plus extracted atoms, never extraction alone.
 6. **Evaluation hygiene.** Cross-family judge check on every run (done for the baseline: 92.5%
    agreement), then LongMemEval and `sdebench`.
 
@@ -73,12 +73,18 @@ extraction result also says ATLAS should keep verbatim turns retrievable alongsi
 ```bash
 # evidence-rank curve, no LLM calls, ~4 minutes
 python scripts/atlas-locomo-curve.py --data locomo10.json --out reports/locomo-evidence-curve.json
-# same curve with a local cross-encoder reranking the top-20
-python scripts/atlas-locomo-curve.py --data locomo10.json --rerank-model jinaai/jina-reranker-v1-turbo-en \
-    --rerank-top 20 --out reports/locomo-evidence-curve-rerank.json
-# end-to-end QA at k=20 (9–14 minutes, LLM calls)
+# headline run (evidence-then-answer prompt, k=20, ~10 minutes, LLM calls)
+DEEPSEEK_API_KEY=... python scripts/atlas-locomo.py --data locomo10.json \
+    --out reports/locomo-k20-cot.json --k 20 --workers 8 --answer-prompt cot
+# plain k=20 and k=10 baselines
 DEEPSEEK_API_KEY=... python scripts/atlas-locomo.py --data locomo10.json \
     --out reports/locomo-k20.json --k 20 --workers 8
+# reflect-style loop (retrieve -> read -> re-query), same model
+DEEPSEEK_API_KEY=... python scripts/atlas-locomo.py --data locomo10.json \
+    --out /tmp/reflect.json --samples 0 --k 10 --workers 8 --reflect
+# extraction stage on the same questions
+python scripts/atlas-extraction-eval.py --data locomo10.json --samples 0 --block 25
 ```
 
-Per-question results for both QA runs are in `reports/locomo-k10.json` and `reports/locomo-k20.json`.
+Per-question results: `reports/locomo-k10.json`, `reports/locomo-k20.json`,
+`reports/locomo-k20-cot.json`, `reports/locomo-extraction-eval.json`.

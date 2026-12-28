@@ -4,9 +4,31 @@ One run of [LoCoMo](https://github.com/snap-research/locomo) (`locomo10.json`): 
 1,986 questions in five categories. ATLAS 0.8.0, hybrid recall at k=10, `deepseek-flash` as both
 answer model and judge.
 
-Two runs are published: k=10 (below) and k=20 (64.6% overall, token F1 0.508). The diagnostics
-that explain the difference — evidence-rank curves, a reranker test, a stronger-answer-model test —
-are in [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md).
+Three runs are published: the **headline** (k=20, evidence-then-answer prompt: **68.3%** overall,
+62.2% on the 1,540 non-adversarial questions), the plain k=20 run (64.6%) and the original k=10
+run (61.2%, below). The diagnostics that explain the differences — evidence-rank curves, reranker,
+answer-model and prompt tests — are in [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md).
+
+## Result — headline (k=20, evidence-then-answer prompt)
+
+The answer prompt asks for two lines — `Evidence: <the dates and facts used, with the excerpt id and
+relative times converted to dates>` then `Final answer: <1–6 words>`; the judge sees only the
+final answer. `deepseek-flash` answers and judges; retrieval identical to the k=10 run but k=20.
+
+| category | questions | accuracy (LLM judge) | token F1 | evidence in top-20 |
+|---|---|---|---|---|
+| 1 multi-hop | 282 | 42.6% | 0.348 | 77.3% |
+| 2 temporal | 321 | 65.1% | 0.499 | 79.8% |
+| 3 open-domain | 96 | 40.6% | 0.186 | 53.3% |
+| 4 single-hop | 841 | 70.2% | 0.530 | 80.6% |
+| 5 adversarial (should refuse) | 446 | 89.2% | — | — |
+| **overall** | **1,986** | **68.3%** | **0.469** | **75.5%** (cats 1–4) |
+| **cats 1–4 only** (the basis vendors report) | **1,540** | **62.2%** | **0.469** | — |
+
+Per-question results: [reports/locomo-k20-cot.json](../reports/locomo-k20-cot.json). The gain over
+the plain prompt is concentrated in date handling and open-domain reasoning (temporal +14.3 points,
+open-domain +11.5, adversarial +5.8, multi-hop +0.7, single-hop −1.6); token F1 falls because the
+final answer carries an "In ..." phrasing.
 
 ## Result (k=10)
 
@@ -46,10 +68,12 @@ it is consistent.
 ## What the numbers say
 
 - Retrieval is the ceiling: the gold evidence appears in the top 10 for 68.3% of answerable
-  questions, and end-to-end accuracy is 61.2%. A better retriever (reranker, larger k, LLM
-  extraction into atomic claims) moves the first number; the answer prompt moves the rest.
-- Multi-hop (33%) and open-domain (25%) are the weak categories, as expected from a single-pass
-  top-k retriever with no multi-step reasoning and no web access.
+  questions, in the top 20 for 75.5%, and end-to-end accuracy at k=10 is 61.2% (68.3% at k=20 with
+  the evidence-then-answer prompt). A better retriever (larger k, reranker for rank 1) moves the
+  first number; the answer prompt moves the rest.
+- Multi-hop (42.6%) and open-domain (40.6%) remain the weak categories at the headline setting, as
+  expected from a single-pass top-k retriever with no multi-step reasoning and no web access.
+  A reflect-style re-query loop was tested (`--reflect`) and did not help at this model size.
 - The adversarial category (87.4%) shows the "answer only from memories" instruction works: the
   model refused 377 of 446 unanswerable questions.
 

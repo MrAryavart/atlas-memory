@@ -65,6 +65,16 @@ ANSWER_SYSTEM_STRICT = (
     "Answer in 1-6 words, no explanation, no citation."
 )
 
+ANSWER_SYSTEM_COT = (
+    "You answer questions about a long conversation between two people, using only the memory excerpts "
+    "given. Write exactly two lines.\n"
+    "Evidence: the dates and facts from the excerpts you used, with the excerpt's short id in brackets — "
+    "convert any relative time to a calendar date using the excerpt's [YYYY-MM-DD] prefix. If no excerpt "
+    "answers the question write: Evidence: none.\n"
+    "Final answer: 1-6 words — the specific fact; write No information available only when no excerpt "
+    "contains it."
+)
+
 ANSWER_SYSTEM_QUOTE = (
     "You answer questions about a long conversation between two people. Answer ONLY from the memory "
     "excerpts given: reuse the exact words of the excerpt that contains the answer (the name, the place, "
@@ -184,6 +194,47 @@ def token_f1(pred: str, gold: str) -> float:
 
 
 # ----------------------------------------------------------------------------- one sample
+REFLECT_SYSTEM = (
+    "You are checking whether a memory search needs another query. You get a question and the "
+    "excerpts the search returned. Reply DONE only if one excerpt literally states the answer to "
+    "the question (the exact date, number, name or place). If the excerpts merely mention the "
+    "topic, or give a different fact about the same people, reply with ONE new search query "
+    "(max 10 words) that would land on the sentence containing the answer — use the words and "
+    "names from the question, not 'tell me about'. Output only DONE or the query."
+)
+
+
+def reflect_loop(store, question: str, first_hits: List[Dict[str, Any]], args: argparse.Namespace):
+    """Retrieve -> read -> re-query loop (a reflect-style answer path), same answer model."""
+    queries = [question]
+    pool = list(first_hits)
+    seen = {h["id"] for h in pool}
+    for _ in range(max(0, int(getattr(args, "reflect_rounds", 2)))):
+        excerpts = "\n".join(f"- {h['text'][:200]}" for h in pool[:12])
+        plan = chat([{"role": "system", "content": REFLECT_SYSTEM},
+                     {"role": "user", "content": f"Question: {question}\nExcerpts:\n{excerpts}"}],
+                    args.answer_model, max_tokens=32, thinking=False)
+        plan = (plan or "").strip()
+        if plan.startswith("__ERROR__") or plan.upper().startswith("DONE"):
+            break
+        nq = plan.strip('"').strip("'").splitlines()[0].strip()
+        if not nq or nq.lower() in {q.lower() for q in queries}:
+            break
+        queries.append(nq)
+        new = store.search(nq, limit=args.k, log=False, mode=args.mode,
+                           rerank=True if getattr(args, "rerank", False) else None)
+        added = 0
+        for h in new:
+            if h["id"] not in seen:
+                seen.add(h["id"])
+                pool.append(h)
+                added += 1
+        if not added:
+            break
+    cap = max(args.k, int(getattr(args, "reflect_cap", 30)))
+    return pool[:cap], queries
+
+
 def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
                lock: threading.Lock) -> List[Dict[str, Any]]:
     sid = sample.get("sample_id", f"sample_{idx}")
@@ -204,14 +255,20 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
         question = q["question"]
         hits = store.search(question, limit=args.k, log=False, mode=args.mode,
                             rerank=True if getattr(args, "rerank", False) else None)
+        reflect_queries = None
+        if getattr(args, "reflect", False):
+            hits, reflect_queries = reflect_loop(store, question, hits, args)
         memories = "\n".join(f"- {h['text']}  [{h['source_ref'].rsplit(':', 1)[-1]}]" for h in hits)
         prompt = (f"Memories:\n{memories}\n\nQuestion: {question}\nAnswer:")
         style = getattr(args, "answer_prompt", "plain")
         system_prompt = (ANSWER_SYSTEM_STRICT if style == "strict"
-                         else ANSWER_SYSTEM_QUOTE if style == "quote" else ANSWER_SYSTEM)
+                         else ANSWER_SYSTEM_QUOTE if style == "quote"
+                         else ANSWER_SYSTEM_COT if style == "cot" else ANSWER_SYSTEM)
         pred = chat([{"role": "system", "content": system_prompt},
                      {"role": "user", "content": prompt}], args.answer_model,
                     max_tokens=(400 if THINKING == "enabled" else 64), thinking=(THINKING == "enabled"))
+        if style == "cot" and "Final answer:" in pred:
+            pred = pred.split("Final answer:")[-1].strip()
         cat = q.get("category")
         if cat == 5:
             gold = "(unanswerable — the correct response says the information is not available)"
@@ -234,6 +291,7 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
                 "judge_raw": verdict, "correct": ok, "f1": f1, "category": cat,
                 "evidence_hit": (rank is not None) if ev else None,
                 "evidence_rank": rank, "n_evidence": len(ev),
+                **({"reflect_queries": reflect_queries} if reflect_queries else {}),
                 "retrieved": [{"text": h["text"], "source_ref": h["source_ref"]} for h in hits]}
 
     qa = sample["qa"]
@@ -283,8 +341,12 @@ def main() -> int:
     ap.add_argument("--samples", default="", help="comma-separated sample indices (default: all)")
     ap.add_argument("--limit-per-sample", type=int, default=0)
     ap.add_argument("--thinking", action="store_true", help="let the model reason (slower, costs more)")
-    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict", "quote"],
+    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict", "quote", "cot"],
                     help="strict: convert relative times to dates and copy the exact words from the excerpt")
+    ap.add_argument("--reflect", action="store_true",
+                    help="reflect-style path: retrieve, let the answer model read and re-query (same model)")
+    ap.add_argument("--reflect-rounds", type=int, default=2, help="max re-queries per question")
+    ap.add_argument("--reflect-cap", type=int, default=30, help="max atoms shown to the answer model")
     ap.add_argument("--rerank", action="store_true", help="enable the local cross-encoder reranker in recall")
     ap.add_argument("--rerank-model", default="jinaai/jina-reranker-v1-turbo-en")
     ap.add_argument("--rerank-top", type=int, default=50)
@@ -308,7 +370,7 @@ def main() -> int:
         rows.extend(run_sample(i, data[i], a, lock))
     summary = summarise(rows)
     out = {"meta": {"benchmark": "LoCoMo (locomo10.json)", "k": a.k, "mode": a.mode,
-                    "answer_prompt": a.answer_prompt,
+                    "answer_prompt": a.answer_prompt, "reflect": bool(a.reflect), "reflect_rounds": (a.reflect_rounds if a.reflect else None),
                     "rerank": (a.rerank_model if a.rerank else None), "rerank_top_n": (a.rerank_top if a.rerank else None),
                     "answer_model": a.answer_model, "judge_model": a.judge_model,
                     "atlas_version": "0.8.0", "samples": idxs, "seconds": round(time.time() - t0, 1),

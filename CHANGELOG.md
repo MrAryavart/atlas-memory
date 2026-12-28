@@ -44,6 +44,11 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
   and `prefetch` now run the idle check, flushing turns left by a gap at the next turn
 - `tests/test_versions.py` (29 checks) + 2 cross-chat checks in `tests/test_extraction.py`;
   suite counts now 14 suites / 301 checks
+- LoCoMo harness: `--reflect` / `--reflect-rounds` / `--reflect-cap` (retrieve → read → re-query
+  loop using the answer model) and `--answer-prompt cot` (two-line evidence-then-answer prompt).
+  Headline run at k=20 with the prompt: **68.3%** overall, 62.2% on the 1,540 non-adversarial
+  questions (+3.6 over plain k=20, +7.1 over k=10); reflect measured 60.8% vs 59.3% plain on one
+  conversation — no gain at this model size. `reports/locomo-k20-cot.json` committed
 - Conflict surfacing at recall: `store.conflicts_for(ids)` reads `may_conflict` edges and the
   prefetch block adds a NOTE to the older atom naming the newer conflicting value and its id
   (`tests/test_conflicts.py`, 8 checks)
