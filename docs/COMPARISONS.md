@@ -1,8 +1,8 @@
 # Comparison with other agent memory systems
 
-ATLAS has run LoCoMo twice — 61.2% (k=10) and 64.6% (k=20) overall accuracy on 1,986 questions;
-59.2% on the 1,540 non-adversarial questions at k=20, `deepseek-flash` as answer model and judge,
-turns stored as atoms without extraction ([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md),
+ATLAS has run LoCoMo three times — 61.2% (k=10), 64.6% (k=20), and **68.3%** at k=20 with the
+evidence-then-answer prompt; **62.2%** on the 1,540 non-adversarial questions vendors report,
+`deepseek-flash` as answer model and judge, turns stored as atoms without extraction ([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md),
 [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md)) — and has not run LongMemEval. What Hindsight
 does differently is analysed in [docs/HINDSIGHT.md](HINDSIGHT.md). This page records what other systems publish, how the designs differ, and
 the conditions under which another system is the better choice.
@@ -18,7 +18,7 @@ is comparable with the ATLAS ablation.
 | Hindsight | 89.61 on LoCoMo, 91.4 on LongMemEval; the paper states partial independent reproduction by the Virginia Tech Sanghani Center and The Washington Post | [arXiv 2512.12818](https://arxiv.org/abs/2512.12818), [repository](https://github.com/hindsightai/hindsight) |
 | Mnemosyne (Kaliber AI) | 54.6 average on LoCoMo; 65.8% blind human-evaluation win rate on longitudinal healthcare dialogues | [arXiv 2510.08601](https://arxiv.org/abs/2510.08601) |
 | Mem0 / Zep / Letta | 66.9 / 75.1 / 74.0 on LoCoMo, as published by each vendor | vendor pages |
-| **ATLAS** | 64.6% on LoCoMo (1,986 questions, k=20; 59.2% on the 1,540 non-adversarial), `deepseek-flash` answer + judge, no LLM extraction, single-call answer over top-20 atoms. No LongMemEval run. | [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md) |
+| **ATLAS** | 68.3% on LoCoMo (1,986 questions, k=20 + evidence-then-answer prompt; **62.2%** on the 1,540 non-adversarial), `deepseek-flash` answer + judge, no LLM extraction, single-call answer over top-20 atoms. No LongMemEval run. | [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md) |
 
 The name Mnemosyne is shared by unrelated projects: the Kaliber AI paper above (edge-based LLMs),
 a SQLite/TypeScript MCP server (`28naem-del/mnemosyne`), a Python MCP server
@@ -41,8 +41,9 @@ one it refers to.
 ## Where another system is the better choice
 
 - **Accuracy on standard benchmarks:** Hindsight reports 89.61 on LoCoMo and 91.4 on LongMemEval;
-  Mnemosyne reports 54.6 on LoCoMo and a 65.8% human win rate. ATLAS's own LoCoMo run is 61.2% on
-  a different answer model and judge, so treat cross-harness comparison as indicative only.
+  Mnemosyne reports 54.6 on LoCoMo and a 65.8% human win rate. ATLAS's own LoCoMo headline is 68.3%
+  (62.2% on the 1,540-question basis) on a different answer model and judge, so treat cross-harness
+  comparison as indicative only.
 - **Scale:** ATLAS performs a full-corpus numpy scan and is comfortable to about 100k atoms; there
   is no multi-tenant support. PostgreSQL/pgvector and graph-based systems are the appropriate tools
   above that range.
