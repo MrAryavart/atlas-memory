@@ -230,7 +230,7 @@ encryption or backup orchestration. Wiki tiers are not enforced. Multi-hop trave
 ## Tests
 
 ```bash
-for t in tests/test_*.py; do python "$t" || exit 1; done    # 14 suites, 301 checks, no network
+for t in tests/test_*.py; do python "$t" || exit 1; done    # 15 suites, 309 checks, no network
 ```
 
 Every suite is a self-contained script on a throwaway DB (no live store is touched). Individually:
@@ -240,7 +240,8 @@ Every suite is a self-contained script on a throwaway DB (no live store is touch
 `test_search_modes.py` · `test_extras.py` · `test_maintenance.py` (self-maintenance, lease, nothing
 deleted) · `test_installer.py` (one-click install, wiring, uninstall) · `test_mcp.py` (MCP protocol) ·
 `test_rerank.py` (optional cross-encoder: ordering, explain entry, fallbacks) ·
-`test_versions.py` (auto-supersede on changed values, history chains, `as_of` recall, guards).
+`test_versions.py` (auto-supersede on changed values, history chains, `as_of` recall, guards) ·
+`test_conflicts.py` (conflicting atoms flagged in prefetch).
 
 ## Contributing
 

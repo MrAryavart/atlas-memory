@@ -65,6 +65,14 @@ ANSWER_SYSTEM_STRICT = (
     "Answer in 1-6 words, no explanation, no citation."
 )
 
+ANSWER_SYSTEM_QUOTE = (
+    "You answer questions about a long conversation between two people. Answer ONLY from the memory "
+    "excerpts given: reuse the exact words of the excerpt that contains the answer (the name, the place, "
+    "the number, the date). If the excerpts do not state the answer, or only mention the topic without "
+    "the fact, reply exactly: No information available — never guess a value, a date or a number. "
+    "Answer in 1-6 words, no explanation."
+)
+
 JUDGE_SYSTEM = (
     "You grade an answer. Reply with exactly one word: CORRECT or INCORRECT.\n"
     "Consider an answer CORRECT if it is factually equivalent to the reference "
@@ -198,7 +206,9 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
                             rerank=True if getattr(args, "rerank", False) else None)
         memories = "\n".join(f"- {h['text']}  [{h['source_ref'].rsplit(':', 1)[-1]}]" for h in hits)
         prompt = (f"Memories:\n{memories}\n\nQuestion: {question}\nAnswer:")
-        system_prompt = ANSWER_SYSTEM_STRICT if getattr(args, "answer_prompt", "plain") == "strict" else ANSWER_SYSTEM
+        style = getattr(args, "answer_prompt", "plain")
+        system_prompt = (ANSWER_SYSTEM_STRICT if style == "strict"
+                         else ANSWER_SYSTEM_QUOTE if style == "quote" else ANSWER_SYSTEM)
         pred = chat([{"role": "system", "content": system_prompt},
                      {"role": "user", "content": prompt}], args.answer_model,
                     max_tokens=(400 if THINKING == "enabled" else 64), thinking=(THINKING == "enabled"))
@@ -273,7 +283,7 @@ def main() -> int:
     ap.add_argument("--samples", default="", help="comma-separated sample indices (default: all)")
     ap.add_argument("--limit-per-sample", type=int, default=0)
     ap.add_argument("--thinking", action="store_true", help="let the model reason (slower, costs more)")
-    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict"],
+    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict", "quote"],
                     help="strict: convert relative times to dates and copy the exact words from the excerpt")
     ap.add_argument("--rerank", action="store_true", help="enable the local cross-encoder reranker in recall")
     ap.add_argument("--rerank-model", default="jinaai/jina-reranker-v1-turbo-en")

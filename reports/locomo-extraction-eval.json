@@ -1,0 +1,26 @@
+{
+ "k": 10,
+ "block": 25,
+ "model": "deepseek-flash",
+ "samples": {
+  "conv-26": {
+   "turns": 419,
+   "questions": 150,
+   "extraction_calls": 17,
+   "raw": {
+    "n": 150,
+    "found": 109,
+    "recall": 0.7267,
+    "seconds": 40.1
+   },
+   "extracted": {
+    "n": 150,
+    "found": 3,
+    "recall": 0.02,
+    "seconds": 67.4,
+    "atoms": 76
+   },
+   "recall_delta": -0.7067
+  }
+ }
+}
