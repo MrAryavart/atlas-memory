@@ -55,11 +55,18 @@ layer does** — one LLM pass per session wrote 679 gist atoms and the score jum
 k=20, almost closing the temporal gap (86.7–87.8 vs Hindsight 84.4) and bringing single-hop to
 84.5 (Hindsight 87.5). The remaining gap is multi-hop (56.8 vs 67.6) and open-domain (n=21).
 
+The prompt-only attempts at open-domain (n=96, ±5 points at 95% CI): `cot3` inference-allowed
+47.9% overall-corpus (vs 37.5), `cot4` 40.6, `cot5` 36.5 with a subset run at 42.7 that did not
+replicate; adversarial refusal fell 2.0 points under `cot3`. None of it holds above noise, so the
+headline stays `cot2`. Per-person profile gists (244 atoms) scored 37.5 vs 42.7 without them —
+negative. Open-domain needs a different mechanism (retrieval of evidence for abstract questions is
+only 56%), not another prompt.
+
 Still to try, in order: (a) gist kinds — one gist per entity (person/place/object) in addition to
 per session, and gists at 5-turn granularity; (b) LLM relation edges (HippoRAG) on top of gists,
 PPR fused with hybrid, for the multi-hop all-evidence ceiling; (c) `valid_from`/`valid_to` on
 edges; (d) LongMemEval as the second benchmark; (e) full 10-conversation headline run with the
-gist + IRCoT configuration (running).
+gist + IRCoT configuration (done: 77.8% / 73.6%).
 
 Guardrails stay: one SQLite file, local embeddings, no LLM at ingest for the raw record, retrieval
 under ~150 ms, answer path under ~2 s and ~2–3k tokens of context. Hindsight gets 82.3% at 29 s and
