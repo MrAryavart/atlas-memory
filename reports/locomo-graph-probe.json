@@ -1,0 +1,23 @@
+{
+ "note": "scripts/atlas-graph-probe.py on conv-26/30/41, 497 questions, no LLM; evidence hit metrics only",
+ "bge-small-en-v1.5": {
+  "recall20_base": 0.8078,
+  "recall20_fused": 0.8104,
+  "alle20_base": 0.3626,
+  "alle20_fused": 0.3516,
+  "multihop_base": 0.7838,
+  "multihop_fused": 0.7973,
+  "multihop_all_base": 0.3429,
+  "multihop_all_fused": 0.3143
+ },
+ "bge-base-en-v1.5": {
+  "recall20_base": 0.813,
+  "recall20_fused": 0.8364,
+  "alle20_base": 0.3297,
+  "alle20_fused": 0.2747,
+  "multihop_base": 0.8243,
+  "multihop_fused": 0.7838,
+  "multihop_all_base": 0.3,
+  "multihop_all_fused": 0.2429
+ }
+}

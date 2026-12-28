@@ -251,6 +251,44 @@ _STOP = {"The", "This", "That", "When", "What", "Where", "Who", "Why", "How", "A
          "Also", "Maybe", "Yeah", "Okay", "Well", "Like", "Just", "Not", "Have", "Had", "Did"}
 
 
+IRCOT_SYSTEM = (
+    "You answer a question from memory excerpts by reasoning in short steps. Write ONE reasoning "
+    "step of 1-2 sentences using the excerpts. If the next fact you need is still missing, end with "
+    "a new line: Search: <3-8 word search query for that missing fact>. If the excerpts already "
+    "let you answer the question, end with a new line: Answer ready."
+)
+
+
+def ircot_loop(store, question: str, first_hits: List[Dict[str, Any]], args: argparse.Namespace):
+    """IRCoT-style interleaved retrieval: the reasoning step itself writes the next query."""
+    queries = [question]
+    pool = list(first_hits)
+    seen = {h["id"] for h in pool}
+    for _ in range(int(getattr(args, "ircot_rounds", 2))):
+        excerpts = "\n".join(f"- {h['text'][:200]}" for h in pool[:15])
+        out = chat([{"role": "system", "content": IRCOT_SYSTEM},
+                    {"role": "user", "content": f"Question: {question}\nExcerpts:\n{excerpts}"}],
+                   args.answer_model, max_tokens=120, thinking=False)
+        if not out or out.startswith("__ERROR__"):
+            break
+        lines = [ln for ln in out.splitlines() if ln.strip().lower().startswith("search:")]
+        if not lines:
+            break
+        nq = lines[-1].split(":", 1)[1].strip().strip('"').strip("'")
+        if not nq or nq.lower() in {q.lower() for q in queries}:
+            break
+        queries.append(nq)
+        added = 0
+        for h in store.search(nq, limit=min(args.k, 10), log=False, mode=args.mode):
+            if h["id"] not in seen:
+                seen.add(h["id"])
+                pool.append(h)
+                added += 1
+        if not added:
+            break
+    return pool[: int(getattr(args, "ircot_cap", 30))], queries
+
+
 def two_hop_merge(store, question: str, hits: List[Dict[str, Any]], args: argparse.Namespace):
     """Second pass seeded by the names and dates the first hits mention, fused by score.
 
@@ -306,6 +344,9 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
         reflect_queries = None
         if getattr(args, "reflect", False):
             hits, reflect_queries = reflect_loop(store, question, hits, args)
+        ircot_queries = None
+        if getattr(args, "ircot", False):
+            hits, ircot_queries = ircot_loop(store, question, hits, args)
         memories = "\n".join(f"- {h['text']}  [{h['source_ref'].rsplit(':', 1)[-1]}]" for h in hits)
         prompt = (f"Memories:\n{memories}\n\nQuestion: {question}\nAnswer:")
         style = getattr(args, "answer_prompt", "plain")
@@ -342,6 +383,7 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
                 "evidence_hit": (rank is not None) if ev else None,
                 "evidence_rank": rank, "n_evidence": len(ev),
                 **({"reflect_queries": reflect_queries} if reflect_queries else {}),
+                **({"ircot_queries": ircot_queries} if ircot_queries else {}),
                 "retrieved": [{"text": h["text"], "source_ref": h["source_ref"]} for h in hits]}
 
     qa = sample["qa"]
@@ -399,6 +441,10 @@ def main() -> int:
                     help="reflect-style path: retrieve, let the answer model read and re-query (same model)")
     ap.add_argument("--reflect-rounds", type=int, default=2, help="max re-queries per question")
     ap.add_argument("--reflect-cap", type=int, default=30, help="max atoms shown to the answer model")
+    ap.add_argument("--ircot", action="store_true",
+                    help="IRCoT-style loop: the reasoning step writes the next search query")
+    ap.add_argument("--ircot-rounds", type=int, default=2, help="max interleaved retrieval rounds")
+    ap.add_argument("--ircot-cap", type=int, default=30, help="max atoms kept after the IRCoT rounds")
     ap.add_argument("--rerank", action="store_true", help="enable the local cross-encoder reranker in recall")
     ap.add_argument("--rerank-model", default="jinaai/jina-reranker-v1-turbo-en")
     ap.add_argument("--rerank-top", type=int, default=50)
