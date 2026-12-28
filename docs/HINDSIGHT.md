@@ -152,8 +152,13 @@ because the shipped 300-candidate default took ~57 s per query on this CPU.
   install. What ATLAS is missing is not a better prompt — it is the agentic loop over memory
   (query, read, re-query with a new query, answer) and the retrieval breadth it buys.
 - Verified-not-the-limit: ATLAS's own reflect loop was one re-query by `deepseek-flash` at k=10 and
-  gained 60.8% vs 59.3%. The Hindsight loop does up to 3 iterations with 2 tool calls and its own
-  query construction. Rebuilding that shape for ATLAS is the next lever, not a rerun of the old one.
+  gained 60.8% vs 59.3%. Rebuilt at k=20 with 3 rounds and the evidence-then-answer prompt on the
+  same 497 questions it scores 73.2% vs 73.6% without the loop — the planner declares the excerpt
+  sufficient in ~81% of questions and re-queries ~19% once ([reports/locomo-k20-cot-reflect.json]).
+  The Hindsight loop does up to 3 iterations with 2 tool calls and its own query construction.
+  Rebuilding that shape for ATLAS is the next lever, not a rerun of the old one.
+
+[reports/locomo-k20-cot-reflect.json]: ../reports/locomo-k20-cot-reflect.json
 
 Per-question records: [reports/hindsight-h2h.json](../reports/hindsight-h2h.json) (recall path),
 [reports/hindsight-reflect.json](../reports/hindsight-reflect.json) (reflect path, 497 questions)

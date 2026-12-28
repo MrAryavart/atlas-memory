@@ -54,6 +54,9 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
   same judge: **82.3%** (multi-hop 67.6, temporal 84.4, open-domain 71.4, single-hop 87.5,
   adversarial 83.0), 0 errors, 29.0 s per question — 8.7 points above ATLAS's best (73.6%).
   `scripts/hindsight-reflect-eval.py`, `reports/hindsight-reflect.json`
+- ATLAS's own reflect loop re-measured at k=20 / 3 rounds / evidence-then-answer prompt on the same
+  497 questions: **73.2% vs 73.6%** without the loop (no gain; planner re-queried ~19% of questions
+  once) — `reports/locomo-k20-cot-reflect.json`, `docs/LOCOMO-IMPROVEMENTS.md`
 - LoCoMo harness: `--reflect` / `--reflect-rounds` / `--reflect-cap` (retrieve → read → re-query
   loop using the answer model) and `--answer-prompt cot` (two-line evidence-then-answer prompt).
   Headline run at k=20 with the prompt: **68.3%** overall, 62.2% on the 1,540 non-adversarial
