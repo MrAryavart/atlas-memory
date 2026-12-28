@@ -75,6 +75,16 @@ ANSWER_SYSTEM_COT = (
     "contains it."
 )
 
+ANSWER_SYSTEM_COT2 = (
+    "You answer questions about a long conversation between two people, using only the memory excerpts "
+    "given. Write exactly two lines.\n"
+    "Evidence: the dates and facts from the excerpts you used, with the excerpt's short id in brackets — "
+    "convert any relative time to a calendar date using the excerpt's [YYYY-MM-DD] prefix. If no excerpt "
+    "answers the question write: Evidence: none.\n"
+    "Final answer: the specific fact(s) in a short sentence or list, up to 20 words — include every part "
+    "the question asks for; write No information available only when no excerpt contains it."
+)
+
 ANSWER_SYSTEM_QUOTE = (
     "You answer questions about a long conversation between two people. Answer ONLY from the memory "
     "excerpts given: reuse the exact words of the excerpt that contains the answer (the name, the place, "
@@ -235,6 +245,42 @@ def reflect_loop(store, question: str, first_hits: List[Dict[str, Any]], args: a
     return pool[:cap], queries
 
 
+_STOP = {"The", "This", "That", "When", "What", "Where", "Who", "Why", "How", "And", "But", "She",
+         "Her", "His", "They", "Them", "Their", "Then", "There", "These", "Those", "Yes", "No",
+         "On", "In", "At", "It", "He", "We", "You", "For", "With", "From", "After", "Before",
+         "Also", "Maybe", "Yeah", "Okay", "Well", "Like", "Just", "Not", "Have", "Had", "Did"}
+
+
+def two_hop_merge(store, question: str, hits: List[Dict[str, Any]], args: argparse.Namespace):
+    """Second pass seeded by the names and dates the first hits mention, fused by score.
+
+    A question rarely repeats the name or date of the fact it needs; the first hits usually
+    mention it. One extra local search per candidate atom (no LLM call, ~35 ms each).
+    """
+    import re
+    if not hits:
+        return hits
+    text = " ".join(h["text"] for h in hits[:5])
+    q_words = set(re.findall(r"[A-Za-z]{3,}", question))
+    names = [w for w in dict.fromkeys(re.findall(r"\b([A-Z][a-z]{2,})\b", text))
+             if w not in _STOP and w not in q_words][:3]
+    dates = [d for d in dict.fromkeys(re.findall(r"\b(\d{4}-\d{2}-\d{2})\b", text))][:2]
+    extra_queries = [f"{question} {t}" for t in names + dates]
+    if not extra_queries:
+        return hits
+    pool = {h["id"]: dict(h) for h in hits}
+    for q in extra_queries:
+        for h in store.search(q, limit=args.k, log=False, mode=args.mode):
+            prev = pool.get(h["id"])
+            if prev is None:
+                h = dict(h)
+                h["score"] = h["score"] * 0.85
+                pool[h["id"]] = h
+            else:
+                prev["score"] = round(prev["score"] + 0.35 * h["score"], 6)
+    return sorted(pool.values(), key=lambda x: x["score"], reverse=True)[: args.k]
+
+
 def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
                lock: threading.Lock) -> List[Dict[str, Any]]:
     sid = sample.get("sample_id", f"sample_{idx}")
@@ -255,6 +301,8 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
         question = q["question"]
         hits = store.search(question, limit=args.k, log=False, mode=args.mode,
                             rerank=True if getattr(args, "rerank", False) else None)
+        if getattr(args, "two_hop", False):
+            hits = two_hop_merge(store, question, hits, args)
         reflect_queries = None
         if getattr(args, "reflect", False):
             hits, reflect_queries = reflect_loop(store, question, hits, args)
@@ -263,11 +311,13 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
         style = getattr(args, "answer_prompt", "plain")
         system_prompt = (ANSWER_SYSTEM_STRICT if style == "strict"
                          else ANSWER_SYSTEM_QUOTE if style == "quote"
+                         else ANSWER_SYSTEM_COT2 if style == "cot2"
                          else ANSWER_SYSTEM_COT if style == "cot" else ANSWER_SYSTEM)
         pred = chat([{"role": "system", "content": system_prompt},
                      {"role": "user", "content": prompt}], args.answer_model,
-                    max_tokens=(400 if THINKING == "enabled" else 64), thinking=(THINKING == "enabled"))
-        if style == "cot" and "Final answer:" in pred:
+                    max_tokens=(400 if THINKING == "enabled" else (200 if style in ("cot", "cot2") else 64)),
+                    thinking=(THINKING == "enabled"))
+        if style in ("cot", "cot2") and "Final answer:" in pred:
             pred = pred.split("Final answer:")[-1].strip()
         cat = q.get("category")
         if cat == 5:
@@ -341,8 +391,10 @@ def main() -> int:
     ap.add_argument("--samples", default="", help="comma-separated sample indices (default: all)")
     ap.add_argument("--limit-per-sample", type=int, default=0)
     ap.add_argument("--thinking", action="store_true", help="let the model reason (slower, costs more)")
-    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict", "quote", "cot"],
+    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict", "quote", "cot", "cot2"],
                     help="strict: convert relative times to dates and copy the exact words from the excerpt")
+    ap.add_argument("--two-hop", action="store_true",
+                    help="second retrieve pass seeded by names/dates in the first hits (no LLM, local)")
     ap.add_argument("--reflect", action="store_true",
                     help="reflect-style path: retrieve, let the answer model read and re-query (same model)")
     ap.add_argument("--reflect-rounds", type=int, default=2, help="max re-queries per question")

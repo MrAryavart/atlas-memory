@@ -143,9 +143,11 @@ because the shipped 300-candidate default took ~57 s per query on this CPU.
   `POST /v1/default/banks/{bank}/reflect` (`budget="mid"`, `max_tokens=1024`) on the same 497
   questions, judged by the same `deepseek-flash` judge: **82.3% overall** (multi-hop 67.6,
   temporal 84.4, open-domain 71.4, single-hop 87.5, adversarial 83.0), 0 errors, mean **29.0 s**
-  per question (server log: 3 iterations, 2 tool calls per reflect). It beats ATLAS's best
-  (73.6%) by **8.7 points** — on multi-hop by 21.7, single-hop by 12.5, open-domain by 19.0
-  (n=21), temporal by 5.6. ATLAS is better only on adversarial (89.3 vs 83.0). Token F1 is not
+  per question (server log: 3 iterations, 2 tool calls per reflect). It beats ATLAS's
+  evidence-then-answer prompt (73.6%) by **8.7 points** — on multi-hop by 21.7, single-hop by
+  12.5, open-domain by 19.0 (n=21), temporal by 5.6. After this run ATLAS's best on the same 497
+  questions is 74.9% (relaxed `cot2` answer format) and 75.5% at k=50, so the gap is 6.8–7.4.
+  ATLAS is better only on adversarial (89.3 vs 83.0). Token F1 is not
   comparable for reflect (its answers are markdown paragraphs; F1 0.099), so accuracy only.
 - So Hindsight's published 85–92% band is not a judge artifact: with our judge, our prompt-free
   question set, the same answer model, `reflect` lands at 82.3% at 29 s per question and 7 GB of
