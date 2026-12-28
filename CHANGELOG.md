@@ -57,6 +57,13 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - ATLAS's own reflect loop re-measured at k=20 / 3 rounds / evidence-then-answer prompt on the same
   497 questions: **73.2% vs 73.6%** without the loop (no gain; planner re-queried ~19% of questions
   once) — `reports/locomo-k20-cot-reflect.json`, `docs/LOCOMO-IMPROVEMENTS.md`
+- LoCoMo levers measured on the 497-question head-to-head set: answer token cap 64→200 (no accuracy
+  change, 17 truncated answers fixed); relaxed answer format `--answer-prompt cot2` **74.9% vs
+  73.6%** (+1.2, single-hop 79.5 vs 75.0); `--two-hop` local re-query **73.2%** (no gain, evidence
+  unchanged); k=50 + prompt **75.5%** (evidence recall 88.1% vs 80.2%, multi-hop 56.8 vs 45.9,
+  accuracy_when_hit 79.8% vs 80.9%). Reports under `reports/locomo-k20-cot2.json`,
+  `reports/locomo-k20-cot-twohop.json`, `reports/locomo-k20-cot-cap200.json`,
+  `reports/locomo-k50-cot.json`
 - LoCoMo harness: `--reflect` / `--reflect-rounds` / `--reflect-cap` (retrieve → read → re-query
   loop using the answer model) and `--answer-prompt cot` (two-line evidence-then-answer prompt).
   Headline run at k=20 with the prompt: **68.3%** overall, 62.2% on the 1,540 non-adversarial
