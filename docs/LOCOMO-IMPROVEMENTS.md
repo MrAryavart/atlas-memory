@@ -1,9 +1,12 @@
 # LoCoMo: where the score comes from and what moves it
 
-Headline run: **68.3%** overall accuracy (k=20, evidence-then-answer prompt, 1,986 questions,
-`deepseek-flash` answer and judge, turns stored as atoms without LLM extraction). On the 1,540
-non-adversarial questions that vendors report, that is **62.2%**. The same retrieval without the
-prompt scores 64.6% (k=20) and 61.2% (k=10) — [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md).
+Headline run: **77.8%** overall accuracy (1,986 questions, k=20, session gist atoms beside the
+verbatim turns, `cot2` answer format, 2-round IRCoT loop, `deepseek-flash` answer and judge). On the
+1,540 non-adversarial questions that vendors report, that is **73.6%**. Without the gist layer the
+same retrieval scores 68.3% (k=20 with the evidence-then-answer prompt), 64.6% (k=20 plain) and
+61.2% (k=10) — [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md). The 497-question head-to-head set
+used for the comparisons below has its own ladder: 73.6% → 74.9% (`cot2`) → 79.5% (gists) → 80.3%
+(gists + IRCoT) against Hindsight `reflect` 82.3%.
 
 ## Two ceilings
 
@@ -39,6 +42,7 @@ of the questions it has the evidence for.
 | IRCoT-style loop (`--ircot`, 2 rounds, k=20, `cot2`), same 497 q | **75.45% vs 74.85%** (+0.6); 171/497 questions re-queried (218 extra queries); single-hop 80.0 vs 79.5, temporal 82.2 vs 80.0, multi-hop 43.2 vs 44.6, evidence recall 80.2% unchanged; accuracy_when_hit 83.4 vs 82.1 | 1–2 extra LLM calls per question | kept; the loop cannot fix retrieval it does not change |
 | **session gist atoms** (`scripts/atlas-make-gists.py`: one LLM pass per session writes 1–10 bullet facts as `[date]` atoms beside the verbatim turns; 68 sessions → 679 atoms), k=20 + `cot2`, same 497 q | **79.48% vs 74.85% (+4.6)**: multi-hop 52.7 vs 44.6, temporal 86.7 vs 80.0, single-hop 84.5 vs 79.5, adversarial 91.1 vs 90.2, open-domain 33.3 vs 33.3; turn-level evidence recall drops to 69.5% because gists take slots — accuracy rises anyway | 1 LLM call per session at ingest (~40 s for 3 conversations) | **the lever** |
 | gists + IRCoT loop (`--ircot`, k=20, `cot2`), same 497 q | **80.28% vs 74.85% (+5.4)**: multi-hop 56.8, temporal 87.8, single-hop 84.5, open-domain 38.1, adversarial 90.2; re-queried 137/497 | +1–2 LLM calls per question | **current best on the 497 set** (Hindsight reflect 82.3) |
+| same configuration, **full corpus** (1,986 q, 10 conversations, 2,666 gist atoms) | **77.8% overall / 73.6% on the 1,540 non-adversarial**: multi-hop 55.0, temporal 76.0, open-domain 37.5, single-hop 83.1, adversarial 92.2, 0 errors, 865 s; 635/1,986 questions re-queried once — [reports/locomo-full-cot2-ircot-gists.json](../reports/locomo-full-cot2-ircot-gists.json) | one LLM call per session at ingest | **headline** |
 | stronger embedder (bge-base-en-v1.5, 768-d instead of bge-small 384-d), same 497 q, evidence only | any@20 81.3% vs 80.8%, all-evidence@20 **33.0% vs 36.3%**, multi-hop all 30.0 vs 34.3 | 3× model size | not a lever |
 | cross-encoder rerank over the top-20 (jina-reranker-v1-turbo-en), 3 conversations / 383 questions | evidence@1 **32.6% → 42.0% (+9.4)**, @5 60.3% → 66.3%, @10 72.9% → 75.7% (+2.9) | 0.5–1.5 s per query on CPU | implement as opt-in |
 | rerank end-to-end, k=20, top-50 candidates (jina-reranker-v1-turbo-en), 1 conversation (199 q) | accuracy **65.3% vs 66.3%** baseline; evidence in the returned 20 **76.1% vs 82.7%** | ~2 s per query on CPU | keep opt-in, not default |

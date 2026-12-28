@@ -52,12 +52,15 @@ What the numbers say, plainly:
 
 ## LoCoMo
 
-Full LoCoMo runs (1,986 questions, `locomo10.json`, ATLAS 0.8.0, `deepseek-flash` answer and judge,
-turns stored as atoms without LLM extraction): **68.3% overall accuracy** at k=20 with the
-evidence-then-answer prompt (**62.2%** on the 1,540 non-adversarial questions vendors report),
-64.6% at k=20 plain, 61.2% at k=10 (0.454 token F1, 68.3% evidence-in-top-10). Per-category
-numbers, the judge check, the caveats and the diagnostics: [docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md),
-[docs/LOCOMO-IMPROVEMENTS.md](docs/LOCOMO-IMPROVEMENTS.md). Harness: `scripts/atlas-locomo.py`.
+Full LoCoMo runs (1,986 questions, `locomo10.json`, ATLAS 0.8.0, `deepseek-flash` answer and judge):
+**77.8% overall accuracy** at k=20 with per-session gist atoms beside the verbatim turns, the `cot2`
+prompt and a 2-round IRCoT loop (**73.6%** on the 1,540 non-adversarial questions vendors report),
+0 errors, 865 s. Without the gist layer the same retrieval scores 68.3% at k=20 with the
+evidence-then-answer prompt, 64.6% plain k=20 and 61.2% at k=10 (0.454 token F1, 68.3%
+evidence-in-top-10). Per-category numbers, the judge check, the caveats and the diagnostics:
+[docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md),
+[docs/LOCOMO-IMPROVEMENTS.md](docs/LOCOMO-IMPROVEMENTS.md), [docs/DESIGN-NEXT.md](docs/DESIGN-NEXT.md).
+Harness: `scripts/atlas-locomo.py`.
 
 ## How this relates to other memory systems
 
