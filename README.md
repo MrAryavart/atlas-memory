@@ -87,7 +87,7 @@ block to paste into it.
 |---|---|
 | **atom** | One memory: a single sentence, a source reference, a confidence, and a veracity tag. That is the only thing ATLAS stores. |
 | **veracity** | Where the claim came from — `stated` (a person said it), `tool` (we observed it), `inferred` (the model reasoned it out → goes to a review queue, never live) or `imported`. |
-| **supersede** | When a fact changes, the new atom points back at the old one instead of overwriting it. History stays readable. |
+| **supersede** | When a fact changes, the new atom points back at the old one instead of overwriting it. History stays readable: `atlas_history <id>` lists every version, and `atlas_get --as-of 2026-03-01` answers what the value was on that date. A restated claim with a new value (`Bread price is $2.99` → `$3.15`) chains automatically — no id needed. |
 | **recall** | Hybrid search: keyword search + meaning search, fused and ranked by importance and confidence. `explain=True` shows exactly how each result scored. |
 | **thoughts** | Proactive recall: on every turn ATLAS searches quietly and only surfaces a memory if it clears a similarity floor, a 12-hour cooldown and your own past verdicts. |
 
@@ -185,7 +185,8 @@ atlas uninstall [--purge]
 
 | Tool | Purpose |
 |---|---|
-| `atlas_put` / `atlas_get` | store an atom / hybrid recall (`explain=True` optional) |
+| `atlas_put` / `atlas_get` | store an atom / hybrid recall (`explain=True` optional; `as_of=DATE` for a past date, `include_superseded=True` for old versions) |
+| `atlas_history` | every version of a fact, newest first |
 | `atlas_verdict` / `atlas_report` | judge a recall / read telemetry |
 | `atlas_thoughts` | proactive recall + funnel |
 | `atlas_wiki` | pages over atoms: list / show / upsert (review-gated) / add_facts / render |
@@ -220,15 +221,16 @@ benchmarking — each is a dry run unless asked to write.
 
 ## Limits (stated plainly)
 
-Full-corpus numpy vector scan is comfortable to ~100k atoms, not millions. No cross-encoder reranker
-yet (on the roadmap, gated by the benchmark). Extraction quality is not benchmarked yet. No built-in
+Full-corpus numpy vector scan is comfortable to ~100k atoms, not millions. The cross-encoder reranker is
+opt-in (`ATLAS_RERANK_MODEL`) and off by default: it lifts rank 1 but not k=20 accuracy
+([docs/LOCOMO-IMPROVEMENTS.md](docs/LOCOMO-IMPROVEMENTS.md)). Extraction quality is not benchmarked yet. No built-in
 encryption or backup orchestration. Wiki tiers are not enforced. Multi-hop traversal exists
 (`related`), graph-assisted recall does not yet fold into `atlas_get` ranking.
 
 ## Tests
 
 ```bash
-for t in tests/test_*.py; do python "$t" || exit 1; done    # 13 suites, 270 checks, no network
+for t in tests/test_*.py; do python "$t" || exit 1; done    # 14 suites, 301 checks, no network
 ```
 
 Every suite is a self-contained script on a throwaway DB (no live store is touched). Individually:
@@ -237,7 +239,8 @@ Every suite is a self-contained script on a throwaway DB (no live store is touch
 `test_telemetry.py` · `test_thoughts.py` · `test_wiki.py` · `test_dedup_guard.py` ·
 `test_search_modes.py` · `test_extras.py` · `test_maintenance.py` (self-maintenance, lease, nothing
 deleted) · `test_installer.py` (one-click install, wiring, uninstall) · `test_mcp.py` (MCP protocol) ·
-`test_rerank.py` (optional cross-encoder: ordering, explain entry, fallbacks).
+`test_rerank.py` (optional cross-encoder: ordering, explain entry, fallbacks) ·
+`test_versions.py` (auto-supersede on changed values, history chains, `as_of` recall, guards).
 
 ## Contributing
 

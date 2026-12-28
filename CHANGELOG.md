@@ -31,6 +31,19 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - LoCoMo harness `scripts/atlas-locomo.py` and the first published run: 61.2% accuracy on 1,986
   questions (k=10, `deepseek-flash` answer and judge, no LLM extraction), 68.3% evidence-in-top-10;
   results in `reports/locomo-k10.json`, method in `docs/BENCHMARK-LOCOMO.md`
+- Automatic versioning on changed values: `put()` chains a restated claim with a new value onto the
+  one it replaces (same value-bearing claim, wording Jaccard >= 0.6, no history/negation marker,
+  versioned kinds only) and writes a `supersedes` edge; returned record carries `auto_superseded`.
+  `put(auto_version=False)` disables it; `ATLAS_VERSION_SIM` (default 0.80) is the candidate floor
+- `history(atom_id)` / `atlas history <id>`: full version chain, newest first; `atlas_history` tool
+- `search(as_of=...)` / `atlas_get --as-of`: recall as memory stood on a date (later atoms hidden,
+  versions superseded after that date still visible); MCP `atlas_recall` accepts `as_of`
+- Cross-chat freshness fix: the idle-extraction trigger could never fire (it was
+  checked right after the timestamp was reset), so turns buffered in one chat could
+  wait for 40 messages or session end before another chat saw them. `on_turn_start`
+  and `prefetch` now run the idle check, flushing turns left by a gap at the next turn
+- `tests/test_versions.py` (29 checks) + 2 cross-chat checks in `tests/test_extraction.py`;
+  suite counts now 14 suites / 301 checks
 - LoCoMo harness `--answer-prompt strict` (date conversion + exact words) — tested on 497 questions
   against the plain prompt: 65.8% with a citation suffix, 63.4% without, 64.8% plain — no clear win,
   plain stays the default

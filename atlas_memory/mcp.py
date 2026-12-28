@@ -65,6 +65,10 @@ TOOLS: List[Dict[str, Any]] = [
             "limit": {"type": "integer", "default": 8, "description": "1-20"},
             "explain": {"type": "boolean", "default": False,
                         "description": "include the fts/vector/fusion breakdown per atom"},
+            "as_of": {"type": "string", "default": "",
+                      "description": "ISO date/time — recall as memory stood then (the value current at that date)"},
+            "include_superseded": {"type": "boolean", "default": False,
+                                   "description": "include replaced older versions of a fact"},
         }, ["query"]),
     },
     {
@@ -160,7 +164,9 @@ def _store():
 def _call(name: str, args: Dict[str, Any], store) -> Any:
     if name == "atlas_recall":
         return store.search(str(args.get("query", "")), limit=int(args.get("limit", 8)),
-                            explain=bool(args.get("explain", False)))
+                            explain=bool(args.get("explain", False)),
+                            as_of=(args.get("as_of") or None),
+                            include_superseded=bool(args.get("include_superseded", False)))
     if name == "atlas_remember":
         return store.put(
             str(args["text"]),

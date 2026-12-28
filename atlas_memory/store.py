@@ -256,8 +256,91 @@ def claims_compatible(a: str, b: str) -> bool:
     return True
 
 
+# --- automatic versioning: the same claim with a changed value --------------
+# "Bread price is $2.99" then "Bread price is $3.15" is one claim with a new
+# value: the new atom supersedes the old one even when the caller does not know
+# the old atom's id. Guarded so that a different subject, a negation, or an
+# explicitly historical statement ("used to", "before", "until") never becomes
+# a version chain.
+_VERSIONED_KINDS = {"fact", "metric", "preference", "entity", "decision"}
+_VERSION_BLOCK_RX = [
+    re.compile(p, re.IGNORECASE)
+    for p in (
+        r"\bused to\b", r"\bno longer\b", r"\bformerly\b", r"\bpreviously\b",
+        r"\bwill be\b", r"\bwon'?t be\b", r"\bwill not\b", r"\bscheduled to\b",
+        r"\bplanned\b", r"\bupcoming\b", r"\bdeprecated\b", r"\bretired\b",
+        r"\bbefore\b", r"\bafter\b", r"\buntil\b", r"\bnot\b", r"\bnever\b",
+    )
+]
+_SKELETON_RX = re.compile(
+    r"(?:C\$|CA\$|\$)\s?\d[\d,]*(?:\.\d+)?"
+    r"|\d[\d,]*(?:\.\d+)?\s?%"
+    r"|\d[\d,]*(?:\.\d+)?\s?/\s?(?:mo|month|hr|hour|wk|week|yr|year)"
+    r"|\d[\d,]*(?:\.\d+)?"
+    r"|\[?\d{4}-\d{2}-\d{2}\]?",
+    re.IGNORECASE,
+)
+_BARE_NUM_RX = re.compile(r"(?<![\d.])(\d[\d,]*(?:\.\d+)?)(?![\d%])")
+_SKELETON_STOP = {
+    "the", "and", "for", "was", "were", "is", "are", "be", "been", "has", "have",
+    "had", "now", "but", "with", "from", "that", "this", "its", "will", "per",
+    "each", "still", "currently",
+}
+
+
+def _version_values(text: str) -> Dict[str, set]:
+    """Values a claim carries, grouped by unit ('currency', 'pct', 'per', 'num')."""
+    vals: Dict[str, set] = {u: set(v) for u, v in _unit_values(text or "").items()}
+    body = _VALUE_RX.sub(" ", text or "")
+    for m in _BARE_NUM_RX.finditer(body):
+        try:
+            x = float(m.group(1).replace(",", ""))
+        except ValueError:
+            continue
+        if x.is_integer() and 1900 <= x <= 2100:  # a year, not a value
+            continue
+        vals.setdefault("num", set()).add(x)
+    return vals
+
+
+def _claim_skeleton(text: str) -> set:
+    """The words of a claim with its values and dates removed (light stemming)."""
+    body = _SKELETON_RX.sub(" ", text or "").lower()
+    words = {w for w in re.findall(r"[a-z']+", body) if len(w) > 2 and w not in _SKELETON_STOP}
+    return {w[:-1] if w.endswith("s") and len(w) > 3 else w for w in words}
+
+
+def is_value_update(new_text: str, old_text: str) -> bool:
+    """True when new_text restates old_text with a different value.
+
+    All must hold: both carry values of the same unit(s), at least one value
+    differs, neither uses an explicit history/negation marker, and the
+    value-free wording matches (Jaccard >= 0.6 over stemmed words).
+    """
+    va, vb = _version_values(new_text), _version_values(old_text)
+    if not va or set(va) != set(vb):
+        return False
+    if all(va[u] == vb[u] for u in va):
+        return False
+    for rx in _VERSION_BLOCK_RX:
+        if rx.search(new_text or "") or rx.search(old_text or ""):
+            return False
+    sa, sb = _claim_skeleton(new_text), _claim_skeleton(old_text)
+    if not sa or not sb:
+        return False
+    return len(sa & sb) / len(sa | sb) >= 0.6
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _as_of_bound(value: str) -> str:
+    """'2026-03-01' -> end of that UTC day; full ISO timestamps pass through."""
+    v = (value or "").strip().replace(" ", "T")
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
+        return v + "T23:59:59.999999+00:00"
+    return v
 
 
 class AtlasStore:
@@ -464,6 +547,7 @@ class AtlasStore:
         supersedes: Optional[str] = None,
         pinned: bool = False,
         dedup: bool = True,
+        auto_version: bool = True,
     ) -> Dict[str, Any]:
         """Insert an atom. Returns the stored record dict.
 
@@ -477,6 +561,12 @@ class AtlasStore:
 
         pinned=True marks the atom as permanent: importance decay never
         touches it and recall always keeps it eligible.
+
+        auto_version=True (default): when the new text is the same claim with a
+        changed value ("Bread price is $2.99" -> "Bread price is $3.15") the new
+        atom supersedes the old one automatically and the old version is hidden
+        from recall but kept in history (store.history / search(as_of=...)).
+        The returned record carries `auto_superseded` = the old atom's id.
         """
         if kind not in VALID_KINDS:
             raise ValueError(f"invalid kind {kind!r}; expected one of {sorted(VALID_KINDS)}")
@@ -496,13 +586,25 @@ class AtlasStore:
         # otherwise identical-text updates (e.g. task completion) would merge
         # into the old atom and self-supersede, losing the update.
         embedding = self._embed([text])[0]
+        auto_superseded: Optional[str] = None
         if dedup and not supersedes:
             existing = self._dedup_candidate(text, embedding)
             if existing is not None and not claims_compatible(text, existing["text"]):
-                # Wording is near-identical but it is a different claim (a changed
-                # value, a negation, a historical/temporal variant). Merging would
-                # lose information — write the new atom instead.
+                # Wording is near-identical but it is a different claim. If it is
+                # the same claim with a new value (and the kind is versioned),
+                # chain it as a new version so recall returns the current value
+                # only. Otherwise merging would lose information — write instead.
+                if auto_version and kind in _VERSIONED_KINDS and is_value_update(text, existing["text"]):
+                    supersedes = existing["id"]
+                    auto_superseded = existing["id"]
                 existing = None
+            if existing is None and auto_version and not supersedes and kind in _VERSIONED_KINDS:
+                # The dedup floor missed it (the value change moves the embedding)
+                # — look for the same claim one similarity band lower.
+                vc = self._version_candidate(text, embedding)
+                if vc is not None:
+                    supersedes = vc["id"]
+                    auto_superseded = vc["id"]
             if existing is not None:
                 # Merge without losing evidence: union tags, keep the stronger
                 # veracity and the higher confidence, and record the incoming
@@ -553,10 +655,21 @@ class AtlasStore:
         self.conn.commit()
         with self._lock:
             self._vec_rows[atom_id] = embedding
+        if supersedes:
+            self.conn.execute(
+                "INSERT OR REPLACE INTO edges(from_id, to_id, relation, weight, created_at) "
+                "VALUES (?,?,?,?,?)",
+                (atom_id, supersedes, "supersedes", 1.0, now),
+            )
+            self.conn.commit()
 
-        return self.get_by_id(atom_id)
+        row = self.get_by_id(atom_id)
+        if auto_superseded:
+            row["auto_superseded"] = auto_superseded
+        return row
 
-    def _dedup_candidate(self, text: str, emb: Optional[List[float]] = None) -> Optional[sqlite3.Row]:
+    def _dedup_candidate(self, text: str, emb: Optional[List[float]] = None,
+                         threshold: Optional[float] = None) -> Optional[sqlite3.Row]:
         """Return the most-similar existing atom if sim >= threshold.
 
         Full-store numpy scan (was: first 2,000 rows only). Superseded atoms are
@@ -574,9 +687,10 @@ class AtlasStore:
             r["supersedes"]
             for r in self.conn.execute("SELECT supersedes FROM atoms WHERE supersedes IS NOT NULL")
         }
+        thr = config.DEDUP_SIM_THRESHOLD if threshold is None else float(threshold)
         for i in np.argsort(-sims):
             i = int(i)
-            if float(sims[i]) < config.DEDUP_SIM_THRESHOLD:
+            if float(sims[i]) < thr:
                 break
             aid = ids[i]
             if aid in superseded:
@@ -588,6 +702,36 @@ class AtlasStore:
         return None
 
     # -- reads --------------------------------------------------------------
+
+    def _version_candidate(self, text: str, emb: List[float]) -> Optional[sqlite3.Row]:
+        """Most similar live atom that is the SAME claim with a different value.
+
+        Uses a lower similarity floor than dedup (the changed number moves the
+        embedding), then requires is_value_update() on the wording.
+        """
+        import numpy as np
+
+        ids, mat = self._vector_index()
+        if not ids:
+            return None
+        sims = mat @ self._normalize(emb)
+        superseded = {
+            r["supersedes"]
+            for r in self.conn.execute("SELECT supersedes FROM atoms WHERE supersedes IS NOT NULL")
+        }
+        for i in np.argsort(-sims):
+            i = int(i)
+            if float(sims[i]) < config.VERSION_SIM_THRESHOLD:
+                break
+            aid = ids[i]
+            if aid in superseded:
+                continue
+            row = self.conn.execute("SELECT * FROM atoms WHERE id=?", (aid,)).fetchone()
+            if row is None or row["merged_into"] or row["kind"] not in _VERSIONED_KINDS:
+                continue
+            if is_value_update(text, row["text"]):
+                return row
+        return None
 
     def get_by_id(self, atom_id: str) -> Dict[str, Any]:
         row = self.conn.execute("SELECT * FROM atoms WHERE id=?", (atom_id,)).fetchone()
@@ -617,6 +761,38 @@ class AtlasStore:
         ]
 
     # -- graph + portability -------------------------------------------------
+
+    def history(self, atom_id: str) -> List[Dict[str, Any]]:
+        """Full version chain of an atom, newest first (current value at index 0).
+
+        Accepts any version's id: walks `supersedes` up to the original, then
+        forward through successors. Superseded versions stay readable here —
+        they are only hidden from recall.
+        """
+        cur = self.get_by_id(atom_id)
+        if not cur:
+            return []
+        root, seen = cur, set()
+        while root.get("supersedes") and root["id"] not in seen:
+            seen.add(root["id"])
+            prev = self.get_by_id(root["supersedes"])
+            if not prev:
+                break
+            root = prev
+        chain = [root]
+        while True:
+            row = self.conn.execute(
+                "SELECT id FROM atoms WHERE supersedes=? ORDER BY created_at DESC LIMIT 1",
+                (chain[-1]["id"],),
+            ).fetchone()
+            if row is None or any(c["id"] == row["id"] for c in chain):
+                break
+            nxt = self.get_by_id(row["id"])
+            if not nxt:
+                break
+            chain.append(nxt)
+        chain.reverse()
+        return chain
 
     def related(self, atom_id: str, hops: int = 1, limit: int = 25) -> List[Dict[str, Any]]:
         """Neighbours of an atom in the edges graph (both directions), up to `hops`."""
@@ -730,6 +906,7 @@ class AtlasStore:
         mode: str = "hybrid",
         feedback: bool = False,
         explain: bool = False,
+        as_of: Optional[str] = None,
         rerank: Optional[bool] = None,
     ) -> List[Dict[str, Any]]:
         """Recall: BM25 (FTS5) + vector (cosine) + importance, fused with RRF.
@@ -746,6 +923,11 @@ class AtlasStore:
         Every recall is logged to recall_log (timing, result ids) unless
         log=False; pass source= to tag the caller (prefetch|tool|cli|...).
 
+        as_of="2026-03-01" answers "what did memory hold on that date": atoms created
+        later are invisible, and a version that was superseded only AFTER that date
+        is still returned (its successor did not exist yet). Expiry is judged
+        against the same date.
+
         rerank: None follows ATLAS_RERANK_MODEL (off when unset); True forces the local
         cross-encoder over the top ATLAS_RERANK_TOP_N candidates; False disables it.
         Reranked atoms carry `rerank_score` (and `explain["rerank"]` with explain=True).
@@ -759,14 +941,25 @@ class AtlasStore:
 
         # Atom IDs that have been superseded (an atom whose id appears in any
         # other atom's `supersedes` column is an OLD version — hide it).
+        bound = _as_of_bound(as_of) if as_of else None
         superseded_ids: set[str] = set()
         if not include_superseded:
-            superseded_ids = {
-                r["supersedes"]
-                for r in self.conn.execute(
-                    "SELECT supersedes FROM atoms WHERE supersedes IS NOT NULL"
-                )
-            }
+            if bound:
+                # only successors that already existed at `as_of` hide their predecessor
+                superseded_ids = {
+                    r["supersedes"]
+                    for r in self.conn.execute(
+                        "SELECT supersedes FROM atoms WHERE supersedes IS NOT NULL AND created_at <= ?",
+                        (bound,),
+                    )
+                }
+            else:
+                superseded_ids = {
+                    r["supersedes"]
+                    for r in self.conn.execute(
+                        "SELECT supersedes FROM atoms WHERE supersedes IS NOT NULL"
+                    )
+                }
 
         q_emb = self._embed([query])[0] if mode != "fts" else None
 
@@ -822,7 +1015,10 @@ class AtlasStore:
             atom = self.conn.execute("SELECT * FROM atoms WHERE id=?", (atom_id,)).fetchone()
             if atom is None:
                 continue
-            if not include_expired and atom["valid_until"] and atom["valid_until"] < now:
+            if bound and (atom["created_at"] or "") > bound:
+                continue  # did not exist yet at as_of
+            expires_against = bound or now
+            if not include_expired and atom["valid_until"] and atom["valid_until"] < expires_against:
                 continue
             if atom_id in superseded_ids:
                 continue
