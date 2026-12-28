@@ -119,6 +119,7 @@ because the shipped 300-candidate default took ~57 s per query on this CPU.
 | ATLAS k=20, plain prompt | 68.2% | 45.9% | 61.1% | 28.6% | 75.0% | 83.9% |
 | **ATLAS k=20, evidence-then-answer prompt** | **73.6%** | 45.9% | 78.9% | 52.4% | 75.0% | 89.3% |
 | **Hindsight recall + same plain prompt** | 72.2% | 44.6% | **80.0%** | 23.8% | 75.0% | 88.4% |
+| **Hindsight `reflect` (its own reasoning loop, our judge)** | **82.3%** | **67.6%** | 84.4% | 71.4% | **87.5%** | 83.0% |
 
 | cost of one question | ATLAS | Hindsight |
 |---|---|---|
@@ -138,11 +139,24 @@ because the shipped 300-candidate default took ~57 s per query on this CPU.
   what a single-call prompt from the same excerpts fixes without extra retrieval.
 - Cost is not a tie: 35 ms vs 5.4 s per question, 1.6× less context, a single SQLite file against
   6.9 GB + Postgres, and no LLM at ingest.
-- **Caveat:** this is Hindsight's recall path. Its published numbers use `reflect` (a reasoning
-  loop), its own judge (`gemini-3.1-flash-lite`) and a 1,502-question filtered set. A 16-question
-  probe of `reflect` on conv-26 gave 12/16 correct (75%) at 15.5 s per question — too small to
-  conclude anything, but it does not suggest reflect is out of reach of the recall numbers above.
+- **Hindsight's own answer path is stronger than its recall path and stronger than ATLAS.**
+  `POST /v1/default/banks/{bank}/reflect` (`budget="mid"`, `max_tokens=1024`) on the same 497
+  questions, judged by the same `deepseek-flash` judge: **82.3% overall** (multi-hop 67.6,
+  temporal 84.4, open-domain 71.4, single-hop 87.5, adversarial 83.0), 0 errors, mean **29.0 s**
+  per question (server log: 3 iterations, 2 tool calls per reflect). It beats ATLAS's best
+  (73.6%) by **8.7 points** — on multi-hop by 21.7, single-hop by 12.5, open-domain by 19.0
+  (n=21), temporal by 5.6. ATLAS is better only on adversarial (89.3 vs 83.0). Token F1 is not
+  comparable for reflect (its answers are markdown paragraphs; F1 0.099), so accuracy only.
+- So Hindsight's published 85–92% band is not a judge artifact: with our judge, our prompt-free
+  question set, the same answer model, `reflect` lands at 82.3% at 29 s per question and 7 GB of
+  install. What ATLAS is missing is not a better prompt — it is the agentic loop over memory
+  (query, read, re-query with a new query, answer) and the retrieval breadth it buys.
+- Verified-not-the-limit: ATLAS's own reflect loop was one re-query by `deepseek-flash` at k=10 and
+  gained 60.8% vs 59.3%. The Hindsight loop does up to 3 iterations with 2 tool calls and its own
+  query construction. Rebuilding that shape for ATLAS is the next lever, not a rerun of the old one.
 
-Per-question records: [reports/hindsight-h2h.json](../reports/hindsight-h2h.json) (recall path) and
-[reports/hindsight-reflect-probe.json](../reports/hindsight-reflect-probe.json) (16-question
-reflect probe). Harness: `scripts/hindsight-eval.py` (`ingest`, `recall-cache`, `answer`).
+Per-question records: [reports/hindsight-h2h.json](../reports/hindsight-h2h.json) (recall path),
+[reports/hindsight-reflect.json](../reports/hindsight-reflect.json) (reflect path, 497 questions)
+and [reports/hindsight-reflect-probe.json](../reports/hindsight-reflect-probe.json) (16-question
+probe). Harness: `scripts/hindsight-eval.py` (`ingest`, `recall-cache`, `answer`) and
+`scripts/hindsight-reflect-eval.py`.
