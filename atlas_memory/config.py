@@ -7,7 +7,7 @@ from pathlib import Path
 
 # Provider identity
 PROVIDER_NAME = "atlas"
-PROVIDER_VERSION = "0.8.0"
+PROVIDER_VERSION = "0.9.0"
 
 # Root of the checkout
 ATLAS_ROOT = Path(__file__).resolve().parent.parent

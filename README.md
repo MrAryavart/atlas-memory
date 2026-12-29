@@ -17,10 +17,10 @@ https://github.com/user-attachments/assets/3f5457f3-4950-4161-a924-b6fabc1c2b18
 [docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4).*
 
 *Memory walk-through — 2:03, one memory from message to answer to update (`$2.99` → `$3.15` → "as of May" `$2.99`), 1080p, 5 MB:
-[atlas-demo.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-demo.mp4) ·
+[atlas-demo.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.9.0/atlas-demo.mp4) ·
 [docs/media/atlas-demo.mp4](docs/media/atlas-demo.mp4).*
 
-[![memory walk-through](docs/media/atlas-demo-poster.jpg)](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-demo.mp4)
+[![memory walk-through](docs/media/atlas-demo-poster.jpg)](https://github.com/MrAryavart/atlas-memory/releases/download/v0.9.0/atlas-demo.mp4)
 
 ---
 
