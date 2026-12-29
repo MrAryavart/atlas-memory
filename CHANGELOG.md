@@ -57,6 +57,12 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - ATLAS's own reflect loop re-measured at k=20 / 3 rounds / evidence-then-answer prompt on the same
   497 questions: **73.2% vs 73.6%** without the loop (no gain; planner re-queried ~19% of questions
   once) — `reports/locomo-k20-cot-reflect.json`, `docs/LOCOMO-IMPROVEMENTS.md`
+- LongMemEval oracle split measured with `scripts/atlas-longmemeval.py` (official per-type judge
+  prompts, deepseek-flash judge, 500 q, 0 errors): **82.6%** overall — knowledge-update 91.0,
+  single-session-user 92.9, single-session-assistant 100.0, single-session-preference 56.7,
+  multi-session 72.9, temporal-reasoning 80.5, abstention 96.7. `docs/BENCHMARK-LONGMEMEVAL.md`,
+  `reports/longmemeval-atlas-oracle.json`. Not comparable with Hindsight's S-split 91.4% (different
+  split, reader and judge).
 - **New headline: 79.3% overall / 75.5% on the 1,540 non-adversarial LoCoMo questions** (1,986 q,
   0 errors) with `cot3` (inference allowed for hypothetical/character questions, refusal only when
   no excerpt states the fact), a gist quota of top-20 turns + 10 gist atoms, and the 2-round IRCoT

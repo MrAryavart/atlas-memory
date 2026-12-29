@@ -6,7 +6,7 @@ atoms (`cot2`), and **79.3%** on the full 1,986 questions (**75.5%** on the 1,54
 questions vendors report) with `cot3`, gist quota and the IRCoT loop; `deepseek-flash` as answer
 model and judge
 ([docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md))
-— and has not run LongMemEval. What Hindsight
+— and has a LongMemEval oracle run (82.6%, [docs/BENCHMARK-LONGMEMEVAL.md](BENCHMARK-LONGMEMEVAL.md)). What Hindsight
 does differently is analysed in [docs/HINDSIGHT.md](HINDSIGHT.md). This page records what other systems publish, how the designs differ, and
 the conditions under which another system is the better choice. A matched head-to-head against a
 self-hosted Hindsight 1.4.1 on 497 LoCoMo questions (same answer model, prompt and judge) is in
@@ -25,7 +25,7 @@ is comparable with the ATLAS ablation.
 | Hindsight | 89.61 on LoCoMo, 91.4 on LongMemEval; the paper states partial independent reproduction by the Virginia Tech Sanghani Center and The Washington Post | [arXiv 2512.12818](https://arxiv.org/abs/2512.12818), [repository](https://github.com/hindsightai/hindsight) |
 | Mnemosyne (Kaliber AI) | 54.6 average on LoCoMo; 65.8% blind human-evaluation win rate on longitudinal healthcare dialogues | [arXiv 2510.08601](https://arxiv.org/abs/2510.08601) |
 | Mem0 / Zep / Letta | 66.9 / 75.1 / 74.0 on LoCoMo, as published by each vendor | vendor pages |
-| **ATLAS** | 79.3% on LoCoMo (1,986 questions, k=20 turns + 10 gists, `cot3` prompt + IRCoT loop; **75.5%** on the 1,540 non-adversarial), `deepseek-flash` answer + judge, one LLM pass per session at ingest. No LongMemEval run. | [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md) |
+| **ATLAS** | 79.3% on LoCoMo (1,986 questions, k=20 turns + 10 gists, `cot3` prompt + IRCoT loop; **75.5%** on the 1,540 non-adversarial), `deepseek-flash` answer + judge, one LLM pass per session at ingest. LongMemEval oracle 82.6% (500 q, deepseek-flash judge, different split from Hindsight's S). | [docs/BENCHMARK-LOCOMO.md](BENCHMARK-LOCOMO.md), [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md) |
 
 The name Mnemosyne is shared by unrelated projects: the Kaliber AI paper above (edge-based LLMs),
 a SQLite/TypeScript MCP server (`28naem-del/mnemosyne`), a Python MCP server

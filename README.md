@@ -154,6 +154,14 @@ and k=10 61.2%. Method, judge check (92.5% agreement with a second judge) and ca
 [docs/BENCHMARK-LOCOMO.md](docs/BENCHMARK-LOCOMO.md) · [BENCHMARKS.md](BENCHMARKS.md) ·
 [docs/DESIGN-NEXT.md](docs/DESIGN-NEXT.md).
 
+**LongMemEval (28 Dec 2026, oracle split, 500 questions):** **82.6%** with `deepseek-flash` as
+answer model and judge and the official per-type judge prompts — single-session-user 92.9%,
+single-session-assistant 100.0%, single-session-preference 56.7%, multi-session 72.9%,
+temporal-reasoning 80.5%, knowledge-update 91.0%, abstention 96.7%. The oracle split contains only
+the evidence sessions, so this measures the reader, not retrieval; Hindsight's published 91.4% is
+on the S split with a Gemini-3 Pro reader and a GPT-OSS-120B judge — not comparable.
+[docs/BENCHMARK-LONGMEMEVAL.md](docs/BENCHMARK-LONGMEMEVAL.md).
+
 **How is this different from Hindsight, Mnemosyne or Mem0?** Those projects report higher LoCoMo
 numbers under their own harnesses (Hindsight 89.6, Mem0 66.9, Zep 75.1, Letta 74.0, Mnemosyne 54.6);
 a matched head-to-head against a self-hosted Hindsight 1.4.1 on 497 questions with the same answer
