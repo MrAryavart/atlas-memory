@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/MrAryavart/atlas-memory/actions/workflows/tests.yml/badge.svg)](https://github.com/MrAryavart/atlas-memory/actions/workflows/tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![release](https://img.shields.io/badge/release-v0.8.0-brightgreen)](https://github.com/MrAryavart/atlas-memory/releases)
+[![release](https://img.shields.io/badge/release-v0.9.0-brightgreen)](https://github.com/MrAryavart/atlas-memory/releases)
 [![python](https://img.shields.io/badge/python-3.10%2B-3776AB)](pyproject.toml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -13,12 +13,13 @@ No server. No subscription. No database to run. One command installs it, and the
 https://github.com/user-attachments/assets/3f5457f3-4950-4161-a924-b6fabc1c2b18
 
 *ATLAS explainer — 1:32 walkthrough, 1080p, 4.1 MB. Full narration (4:34, 13 scenes):
-[atlas-explainer.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4) ·
+[atlas-explainer.mp4 on the v0.9.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.9.0/atlas-explainer.mp4) ·
 [docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4).*
 
 *Memory walk-through — 2:03, one memory from message to answer to update (`$2.99` → `$3.15` → "as of May" `$2.99`), 1080p, 5 MB:
-[atlas-demo.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.9.0/atlas-demo.mp4) ·
-[docs/media/atlas-demo.mp4](docs/media/atlas-demo.mp4).*
+[atlas-demo.mp4 on the v0.9.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.9.0/atlas-demo.mp4) ·
+[docs/media/atlas-demo.mp4](docs/media/atlas-demo.mp4) ·
+[master, 26 MB](https://github.com/MrAryavart/atlas-memory/releases/download/v0.9.0/atlas-demo-master.mp4).*
 
 [![memory walk-through](docs/media/atlas-demo-poster.jpg)](https://github.com/MrAryavart/atlas-memory/releases/download/v0.9.0/atlas-demo.mp4)
 
