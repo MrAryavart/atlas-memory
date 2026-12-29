@@ -81,6 +81,7 @@ def run_one(example, args):
     db = os.path.join(tempfile.mkdtemp(prefix="atlas-lme-"), "a.db")
     store = AtlasStore(db)
     turns = 0
+    pending = []
     for s_i, (sid, date, session) in enumerate(zip(example["haystack_session_ids"],
                                                    example["haystack_dates"],
                                                    example["haystack_sessions"])):
@@ -88,9 +89,13 @@ def run_one(example, args):
         for t_i, turn in enumerate(session):
             text = f"{turn.get('role', 'user')}: {turn.get('content', '')}"
             prefix = f"[{d}] " if d else ""
-            store.put(f"{prefix}{text}".strip(), kind="fact", veracity="stated", confidence=0.8,
-                      source_ref=f"lme:{qid}:{sid}:{t_i}", importance=0.5, dedup=False)
-            turns += 1
+            pending.append((f"{prefix}{text}".strip(), f"lme:{qid}:{sid}:{t_i}"))
+    texts = [t for t, _ in pending]
+    embs = store.embed_batch(texts) if texts else []
+    for (text, ref), emb in zip(pending, embs):
+        store.put(text, kind="fact", veracity="stated", confidence=0.8,
+                  source_ref=ref, importance=0.5, dedup=False, embedding=emb)
+        turns += 1
     question = example["question"]
     qdate = parse_lme_date(example.get("question_date", ""))
     hits = store.search(question, limit=args.k, log=False)
@@ -127,6 +132,7 @@ def main():
     ap.add_argument("--out", default="reports/longmemeval-atlas-oracle.json")
     ap.add_argument("--k", type=int, default=20)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--offset", type=int, default=0)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--answer-prompt", default="cot2")
     ap.add_argument("--answer-model", default="deepseek-flash")
@@ -134,6 +140,8 @@ def main():
     ap.add_argument("--gist-quota", type=int, default=0)
     a = ap.parse_args()
     data = json.load(open(a.data))
+    if a.offset:
+        data = data[a.offset:]
     if a.limit:
         data = data[: a.limit]
     t0 = time.time()
@@ -160,7 +168,7 @@ def main():
                "abstention": block([r for r in rows if r["abstention"]]),
                "errors": sum(1 for r in rows if str(r["prediction"]).startswith("__ERROR__")),
                "seconds": round(time.time() - t0, 1)}
-    out = {"meta": {"benchmark": "LongMemEval oracle", "data": a.data, "k": a.k, "answer_prompt": a.answer_prompt,
+    out = {"meta": {"benchmark": "LongMemEval oracle" if "oracle" in a.data else "LongMemEval S", "data": a.data, "k": a.k, "answer_prompt": a.answer_prompt,
                     "answer_model": a.answer_model, "judge_model": a.judge_model,
                     "judge": "official LongMemEval per-type prompt"},
            "summary": summary, "records": rows}
