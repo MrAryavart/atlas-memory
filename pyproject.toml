@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -10,9 +10,9 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
-  "numpy>=1.26",
-  "sqlite-vec>=0.1.6",
-  "fastembed>=0.4",
+  "numpy>=2.2.6",
+  "sqlite-vec>=0.1.9",
+  "fastembed>=0.9.1",
 ]
 
 [project.scripts]
@@ -20,7 +20,7 @@ atlas = "atlas_memory.cli:main"
 
 [project.optional-dependencies]
 # nothing extra is required for a one-click install; this is for contributors
-dev = ["pytest>=7", "ruff>=0.6"]
+dev = ["pytest>=9.2.0", "ruff>=0.17.8"]
 
 [tool.setuptools.packages.find]
 include = ["atlas_memory*"]
