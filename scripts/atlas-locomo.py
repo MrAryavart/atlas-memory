@@ -125,6 +125,21 @@ ANSWER_SYSTEM_COT5 = (
     "brief reason from the excerpts instead of refusing."
 )
 
+ANSWER_SYSTEM_COT6 = (
+    "You answer questions about a long conversation between two people, using the memory excerpts "
+    "given. Write exactly two lines.\n"
+    "Evidence: the dates and facts from the excerpts you used, with the excerpt's short id in brackets — "
+    "convert any relative time to a calendar date using the excerpt's [YYYY-MM-DD] prefix. If no excerpt "
+    "is relevant write: Evidence: none.\n"
+    "Final answer: the specific fact(s) in a short sentence or list, up to 25 words. Rules: only use "
+    "facts about the person the question asks about — check the speaker name in each excerpt and ignore "
+    "the other person's facts; if the question asks for several items (activities, events, books, "
+    "places), list every distinct item the excerpts attribute to that person and nothing else; if the "
+    "question asks what someone would do, might be, is likely to be, or how they feel, give the most "
+    "likely answer with a brief reason from the excerpts instead of refusing; write No information "
+    "available only when no excerpt states the fact asked."
+)
+
 ANSWER_SYSTEM_QUOTE = (
     "You answer questions about a long conversation between two people. Answer ONLY from the memory "
     "excerpts given: reuse the exact words of the excerpt that contains the answer (the name, the place, "
@@ -368,6 +383,56 @@ def inference_question(q: str) -> bool:
     return bool(_INFER_RE.search(q or ""))
 
 
+_REFUSAL_RE = re.compile(
+    r"no information|not (mentioned|stated|provided|contain|enough)|unable to|cannot (find|determine)|"
+    r"does not (mention|state|contain)|doesn't (mention|state|contain)|not specified|isn't stated|is not stated", re.I)
+
+
+def is_refusal(text: str) -> bool:
+    return bool(_REFUSAL_RE.search(text or ""))
+
+
+def _norm_answer(s: str) -> str:
+    s = (s or "").lower()
+    s = "".join(ch for ch in s if ch not in string.punctuation)
+    return " ".join(s.split())
+
+
+def _mode(preds):
+    """Most common answer (normalized); on a tie or all-different take the first."""
+    from collections import Counter
+    norms = [_norm_answer(p) for p in preds]
+    top, cnt = Counter(norms).most_common(1)[0]
+    if cnt >= 2:
+        for p, n in zip(preds, norms):
+            if n == top:
+                return p
+    return preds[0]
+
+
+def _majority_block(preds):
+    """Majority over 4 candidates; on no majority prefer the 2nd (cot3@k) answer."""
+    from collections import Counter
+    norms = [_norm_answer(p) for p in preds]
+    top, cnt = Counter(norms).most_common(1)[0]
+    if cnt >= 2:
+        for p, n in zip(preds, norms):
+            if n == top:
+                return p
+    return preds[0]
+
+
+def _majority(preds):
+    """Majority over (cot2, cot3, cot5); on no agreement use cot3 (the strongest single prompt)."""
+    a, b, c = (list(preds) + ["", "", ""])[:3]
+    na, nb, nc = _norm_answer(a), _norm_answer(b), _norm_answer(c)
+    if nb == nc:
+        return b
+    if na == nb or na == nc:
+        return a
+    return b
+
+
 def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
                lock: threading.Lock) -> List[Dict[str, Any]]:
     sid = sample.get("sample_id", f"sample_{idx}")
@@ -396,6 +461,12 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
         question = q["question"]
         hits = store.search(question, limit=args.k, log=False, mode=args.mode,
                             rerank=True if getattr(args, "rerank", False) else None)
+        if getattr(args, "gist_quota", 0):
+            deep = store.search(question, limit=max(args.k * 3, 60), log=False, mode=args.mode)
+            turns = [h for h in deep if not str(h.get("source_ref", "")).startswith("gist:")][: args.k]
+            gists = [h for h in deep if str(h.get("source_ref", "")).startswith("gist:")][: int(args.gist_quota)]
+            seen = {h["id"] for h in turns}
+            hits = turns + [g for g in gists if g["id"] not in seen]
         if getattr(args, "two_hop", False):
             hits = two_hop_merge(store, question, hits, args)
         reflect_queries = None
@@ -409,19 +480,63 @@ def run_sample(idx: int, sample: Dict[str, Any], args: argparse.Namespace,
         style = getattr(args, "answer_prompt", "plain")
         if style == "auto":
             style = "cot3" if inference_question(question) else "cot2"
-        system_prompt = (ANSWER_SYSTEM_STRICT if style == "strict"
-                         else ANSWER_SYSTEM_QUOTE if style == "quote"
-                         else ANSWER_SYSTEM_COT5 if style == "cot5"
-                         else ANSWER_SYSTEM_COT4 if style == "cot4"
-                         else ANSWER_SYSTEM_COT3 if style == "cot3"
-                         else ANSWER_SYSTEM_COT2 if style == "cot2"
-                         else ANSWER_SYSTEM_COT if style == "cot" else ANSWER_SYSTEM)
-        pred = chat([{"role": "system", "content": system_prompt},
-                     {"role": "user", "content": prompt}], args.answer_model,
-                    max_tokens=(400 if THINKING == "enabled" else (200 if style in ("cot", "cot2", "cot3", "cot4", "cot5") else 64)),
-                    thinking=(THINKING == "enabled"))
-        if style in ("cot", "cot2", "cot3", "cot4", "cot5") and "Final answer:" in pred:
-            pred = pred.split("Final answer:")[-1].strip()
+
+        def _sys(style_name: str) -> str:
+            return (ANSWER_SYSTEM_STRICT if style_name == "strict"
+                    else ANSWER_SYSTEM_QUOTE if style_name == "quote"
+                    else ANSWER_SYSTEM_COT6 if style_name == "cot6"
+                    else ANSWER_SYSTEM_COT5 if style_name == "cot5"
+                    else ANSWER_SYSTEM_COT4 if style_name == "cot4"
+                    else ANSWER_SYSTEM_COT3 if style_name == "cot3"
+                    else ANSWER_SYSTEM_COT2 if style_name == "cot2"
+                    else ANSWER_SYSTEM_COT if style_name == "cot" else ANSWER_SYSTEM)
+
+        def _ask_with(style_name: str, prompt_text: str) -> str:
+            out = chat([{"role": "system", "content": _sys(style_name)},
+                        {"role": "user", "content": prompt_text}], args.answer_model,
+                       max_tokens=(400 if THINKING == "enabled" else (200 if style_name in ("cot", "cot2", "cot3", "cot4", "cot5", "cot6") else 64)),
+                       thinking=(THINKING == "enabled"))
+            if style_name in ("cot", "cot2", "cot3", "cot4", "cot5", "cot6") and "Final answer:" in out:
+                out = out.split("Final answer:")[-1].strip()
+            return out
+
+        def _ask(style_name: str) -> str:
+            return _ask_with(style_name, prompt)
+
+        def _retrieve(kk: int, gq: int):
+            deep = store.search(question, limit=max(kk * 3, 60), log=False, mode=args.mode)
+            th = [h for h in deep if not str(h.get("source_ref", "")).startswith("gist:")][:kk]
+            gh = [h for h in deep if str(h.get("source_ref", "")).startswith("gist:")][:gq]
+            hs = th + [g for g in gh if g["id"] not in {h["id"] for h in th}]
+            if getattr(args, "ircot", False):
+                hs, _q = ircot_loop(store, question, hs, args)
+            return hs
+
+        def _prompt_for(hs) -> str:
+            mem = "\n".join(f"- {h['text']}  [{h['source_ref'].rsplit(':', 1)[-1]}]" for h in hs)
+            return f"Memories:\n{mem}\n\nQuestion: {question}\nAnswer:"
+
+        if style == "ens4":
+            configs = [("cot3", args.k, int(getattr(args, "gist_quota", 0))),
+                       ("cot5", args.k, int(getattr(args, "gist_quota", 0))),
+                       ("cot6", args.k, int(getattr(args, "gist_quota", 0))),
+                       ("cot3", max(args.k - 4, 4), int(getattr(args, "gist_quota", 0)) + 4)]
+            cand = []
+            for st_name, kk, gq in configs:
+                cand.append(_ask_with(st_name, _prompt_for(_retrieve(kk, gq))))
+            pred = _majority_block(cand)
+        elif style == "vote":
+            pred = _majority([_ask(sn) for sn in ("cot2", "cot3", "cot5")])
+        elif style in ("self3", "self5"):
+            n_self = 3 if style == "self3" else 5
+            pred = _mode([_ask("cot3") for _ in range(n_self)])
+        else:
+            pred = _ask(style)
+        if getattr(args, "rescue", False) and is_refusal(pred):
+            hs2 = _retrieve(min(args.k + 20, 60), int(getattr(args, "gist_quota", 0)) + 4)
+            pred2 = _ask_with("cot3", _prompt_for(hs2))
+            if not is_refusal(pred2):
+                pred = pred2
         cat = q.get("category")
         if cat == 5:
             gold = "(unanswerable — the correct response says the information is not available)"
@@ -498,7 +613,7 @@ def main() -> int:
     ap.add_argument("--samples", default="", help="comma-separated sample indices (default: all)")
     ap.add_argument("--limit-per-sample", type=int, default=0)
     ap.add_argument("--thinking", action="store_true", help="let the model reason (slower, costs more)")
-    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict", "quote", "cot", "cot2", "cot3", "cot4", "cot5", "auto"],
+    ap.add_argument("--answer-prompt", default="plain", choices=["plain", "strict", "quote", "cot", "cot2", "cot3", "cot4", "cot5", "cot6", "auto", "vote", "self3", "self5", "ens4"],
                     help="strict: convert relative times to dates and copy the exact words from the excerpt")
     ap.add_argument("--two-hop", action="store_true",
                     help="second retrieve pass seeded by names/dates in the first hits (no LLM, local)")
@@ -506,6 +621,10 @@ def main() -> int:
                     help="JSON of session gist atoms (from scripts/atlas-make-gists.py) to add to the store")
     ap.add_argument("--categories", default="",
                     help="comma-separated LoCoMo categories to answer (default: all)")
+    ap.add_argument("--rescue", action="store_true",
+                    help="if the first answer is a refusal, search deeper (k+20) and ask again")
+    ap.add_argument("--gist-quota", type=int, default=0,
+                    help="if >0: take k non-gist turns plus this many gist atoms (deep pool)")
     ap.add_argument("--reflect", action="store_true",
                     help="reflect-style path: retrieve, let the answer model read and re-query (same model)")
     ap.add_argument("--reflect-rounds", type=int, default=2, help="max re-queries per question")

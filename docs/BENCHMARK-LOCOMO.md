@@ -4,21 +4,42 @@ One run of [LoCoMo](https://github.com/snap-research/locomo) (`locomo10.json`): 
 1,986 questions in five categories. ATLAS 0.8.0, hybrid recall at k=10, `deepseek-flash` as both
 answer model and judge.
 
-The current headline is the session-gist + IRCoT configuration: **77.8% overall** (1,986 questions,
-0 errors) and **73.6%** on the 1,540 non-adversarial questions, at k=20. Earlier runs published
-here: the evidence-then-answer prompt at k=20 (68.3% overall, 62.2% non-adversarial), the plain k=20
-run (64.6%) and the original k=10 run (61.2%, below). The diagnostics that explain the differences —
-evidence-rank curves, reranker, answer-model and prompt tests — are in
+The current headline is the session-gist + `cot3` + IRCoT configuration: **79.3% overall**
+(1,986 questions, 0 errors) and **75.5%** on the 1,540 non-adversarial questions, at k=20 turns
+plus 10 gist atoms per question. Earlier runs published here: gists + `cot2` (77.8% / 73.6%), the
+evidence-then-answer prompt at k=20 (68.3% / 62.2%), the plain k=20 run (64.6%) and the original
+k=10 run (61.2%, below). The diagnostics that explain the differences — evidence-rank curves,
+reranker, answer-model and prompt tests — are in
 [docs/LOCOMO-IMPROVEMENTS.md](LOCOMO-IMPROVEMENTS.md) and [docs/DESIGN-NEXT.md](DESIGN-NEXT.md).
 
-## Result — current headline (k=20, session gists + `cot2` prompt + IRCoT loop)
+## Result — current headline (k=20 turns + 10 gists, `cot3` prompt, IRCoT loop)
 
 Ingestion is the turns verbatim **plus** one LLM pass per LoCoMo session that writes 1–10 bullet gist
 atoms (`[YYYY-MM-DD] fact`, `source_ref = gist:<sample>:D<session>:<i>`); the ten conversations
-produce 2,666 gist atoms (`scripts/atlas-make-gists.py`). Retrieval is the same hybrid search at
-k=20. The answer path is the two-line `cot2` prompt (`Evidence:` then `Final answer:` up to 20
-words) after up to two IRCoT rounds in which the reasoning step may emit `Search: <query>` (635 of
-1,986 questions re-queried once). `deepseek-flash` answers and judges.
+produce 2,666 gist atoms (`scripts/atlas-make-gists.py`). Retrieval is hybrid search with a
+separate quota: the top 20 turns **and** the top 10 gist atoms (`--gist-quota 10`), then up to two
+IRCoT rounds where the reasoning step may emit `Search: <query>`. The answer prompt is `cot3`
+(two lines — `Evidence:` then `Final answer:` — with inference allowed for hypothetical/character
+questions, refusal only when no excerpt states the fact). `deepseek-flash` answers and judges.
+
+| category | questions | accuracy (LLM judge) | token F1 |
+|---|---|---|---|
+| 1 multi-hop | 282 | 58.9% | 0.320 |
+| 2 temporal | 321 | 77.0% | 0.350 |
+| 3 open-domain | 96 | 51.0% | 0.155 |
+| 4 single-hop | 841 | 83.4% | 0.491 |
+| 5 adversarial (should refuse) | 446 | 92.4% | — |
+| **overall** | **1,986** | **79.3%** | **0.409** |
+| **cats 1–4 only** (the basis vendors report) | **1,540** | **75.5%** | — |
+
+Per-question results: [reports/locomo-full-cot3-k20q10.json](../reports/locomo-full-cot3-k20q10.json),
+gist atoms used: [reports/locomo-gists-10conv.json](../reports/locomo-gists-10conv.json). 2,531 s
+on 8 CPU cores (extra LLM calls: gist-quota deep search, IRCoT rounds).
+On the 497-question head-to-head set this configuration scores **82.7% vs Hindsight 1.4.1
+`reflect` 82.3%** (same answer model, prompt-agnostic judge, same retrieval-free comparison);
+per-question: [reports/locomo-497-cot3-k20q10.json](../reports/locomo-497-cot3-k20q10.json).
+
+## Result — gists + `cot2` (previous headline)
 
 | category | questions | accuracy (LLM judge) | token F1 |
 |---|---|---|---|
@@ -28,15 +49,11 @@ words) after up to two IRCoT rounds in which the reasoning step may emit `Search
 | 4 single-hop | 841 | 83.1% | 0.531 |
 | 5 adversarial (should refuse) | 446 | 92.2% | — |
 | **overall** | **1,986** | **77.8%** | **0.418** |
-| **cats 1–4 only** (the basis vendors report) | **1,540** | **73.6%** | — |
+| **cats 1–4 only** | **1,540** | **73.6%** | — |
 
-Per-question results: [reports/locomo-full-cot2-ircot-gists.json](../reports/locomo-full-cot2-ircot-gists.json),
-gist atoms used: [reports/locomo-gists-10conv.json](../reports/locomo-gists-10conv.json). 865 s on
-8 CPU cores. Turn-level evidence recall in this run reads 67.3% only because gist atoms take top-20
-slots; the same retrieval without gists scores 75.5% evidence-in-top-20 but 5.4 points less accuracy
-on the 497-question head-to-head set (see LOCOMO-IMPROVEMENTS.md). Compared with Hindsight 1.4.1
-`reflect` on the same 497 questions (82.3% vs 80.3% for this configuration), see
-[HINDSIGHT.md](HINDSIGHT.md).
+Per-question results: [reports/locomo-full-cot2-ircot-gists.json](../reports/locomo-full-cot2-ircot-gists.json).
+Turn-level evidence recall reads 67.3% only because gist atoms take top-20 slots; the same retrieval
+without gists scores 75.5% evidence-in-top-20 but 5.4 points less accuracy on the 497-question set.
 
 ## Result — evidence-then-answer prompt (k=20, previous headline)
 
