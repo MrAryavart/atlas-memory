@@ -27,6 +27,15 @@ from `haystack_dates`), hybrid recall at k=20, `cot3` two-line prompt. 500 quest
 
 Per-question records: [reports/longmemeval-atlas-oracle.json](../reports/longmemeval-atlas-oracle.json).
 
+## S split — attempted, not measured
+
+The S split (500 questions, 45–50 sessions each, ~115k tokens per question) was run on this
+laptop: 8 sharded processes, one thread each. At ~16 minutes per question the full run needed
+another ~10 hours, so it was stopped at **200 of 500 questions**. That 200-question slice
+(**77.5%** — knowledge-update 96.4, single-session-user 84.4, single-session-assistant 100,
+single-session-preference 42.1, multi-session 61.2, temporal-reasoning 82.0, abstention 100) is
+unbalanced across types and is **not** a headline result. The full S run stays open.
+
 ## What this is and is not
 
 - It is **oracle**: the haystack contains only the sessions with the answer, so it measures how well
