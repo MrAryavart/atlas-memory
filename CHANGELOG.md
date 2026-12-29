@@ -57,6 +57,15 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - ATLAS's own reflect loop re-measured at k=20 / 3 rounds / evidence-then-answer prompt on the same
   497 questions: **73.2% vs 73.6%** without the loop (no gain; planner re-queried ~19% of questions
   once) — `reports/locomo-k20-cot-reflect.json`, `docs/LOCOMO-IMPROVEMENTS.md`
+- **New headline: 79.3% overall / 75.5% on the 1,540 non-adversarial LoCoMo questions** (1,986 q,
+  0 errors) with `cot3` (inference allowed for hypothetical/character questions, refusal only when
+  no excerpt states the fact), a gist quota of top-20 turns + 10 gist atoms, and the 2-round IRCoT
+  loop. On the 497-question matched head-to-head set this is **82.7% vs Hindsight 1.4.1 `reflect`
+  82.3%** (same answer model and judge). Also measured on the 497 set: quota variations (k=14+10
+  82.5%, k=24+8 81.1%, k=30+10 76.7%), `--rescue` 82.7% (neutral), ensembles `vote` 80.9%, `self5`
+  81.9%, `ens4` 81.5% (all below the best single config). New harness flags `--gist-quota`, `--answer-prompt cot3|cot4|cot5|cot6|vote|self5|ens4`, `--categories`, `--rescue`;
+  `scripts/atlas-longmemeval.py` (LongMemEval harness, official per-type judge prompts).
+  Reports: `reports/locomo-full-cot3-k20q10.json`, `reports/locomo-497-cot3-k20q10.json`
 - Open-domain investigation (96 LoCoMo questions, `cot3`–`cot5` prompt variants, `--categories 3,5`):
   the category is inference questions and `cot2` refused 44 of 60 wrong answers; inference-allowed
   prompts moved open-domain 37.5 → 47.9 (`cot3`, full corpus) but cost 2.0 points on adversarial

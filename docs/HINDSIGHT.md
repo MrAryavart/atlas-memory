@@ -1,10 +1,10 @@
 # Why Hindsight scores higher than ATLAS
 
 Hindsight (arXiv 2512.12818, `hindsightai/hindsight`, MIT) reports 89.61 on LoCoMo and 91.4 on
-LongMemEval in its paper, and 92.01 on the 2026 public leaderboard. ATLAS's own headline is 73.6% on
-the 1,540 non-adversarial LoCoMo questions (77.8% on all 1,986 including the 446 adversarial, which
-Hindsight's protocol excludes), at k=20 with per-session gist atoms, the `cot2` prompt and a
-2-round IRCoT loop (68.3% / 62.2% before the gist layer). This page separates **protocol** from
+LongMemEval in its paper, and 92.01 on the 2026 public leaderboard. ATLAS's own headline is 75.5% on
+the 1,540 non-adversarial LoCoMo questions (79.3% on all 1,986 including the 446 adversarial, which
+Hindsight's protocol excludes), at k=20 turns + 10 gists with per-session gist atoms, the `cot3`
+prompt and a 2-round IRCoT loop (68.3% / 62.2% before the gist layer). This page separates **protocol** from
 **architecture** and lists what Hindsight does that ATLAS does not.
 
 Everything below is from Hindsight's own paper, README, release notes and benchmark page, fetched
@@ -121,6 +121,7 @@ because the shipped 300-candidate default took ~57 s per query on this CPU.
 | **ATLAS k=20, evidence-then-answer prompt** | **73.6%** | 45.9% | 78.9% | 52.4% | 75.0% | 89.3% |
 | **Hindsight recall + same plain prompt** | 72.2% | 44.6% | **80.0%** | 23.8% | 75.0% | 88.4% |
 | **Hindsight `reflect` (its own reasoning loop, our judge)** | **82.3%** | **67.6%** | 84.4% | 71.4% | **87.5%** | 83.0% |
+| **ATLAS k=20 turns + 10 gists, `cot3`, IRCoT** | **82.7%** | 59.5 | 87.8 | 71.4 | 85.5 | 91.1 |
 
 | cost of one question | ATLAS | Hindsight |
 |---|---|---|
