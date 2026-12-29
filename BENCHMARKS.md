@@ -62,6 +62,14 @@ evidence-in-top-10). Per-category numbers, the judge check, the caveats and the 
 [docs/LOCOMO-IMPROVEMENTS.md](docs/LOCOMO-IMPROVEMENTS.md), [docs/DESIGN-NEXT.md](docs/DESIGN-NEXT.md).
 Harness: `scripts/atlas-locomo.py`.
 
+## LongMemEval
+
+Oracle split (evidence sessions only), 500 questions, official per-type judge prompts,
+`deepseek-flash` answer and judge: **82.6% overall** (single-session-user 92.9, single-session-assistant
+100.0, single-session-preference 56.7, multi-session 72.9, temporal-reasoning 80.5, knowledge-update
+91.0, abstention 96.7), 0 errors, 3,059 s. Method, split notes and why it is not comparable with
+Hindsight's S-split 91.4%: [docs/BENCHMARK-LONGMEMEVAL.md](docs/BENCHMARK-LONGMEMEVAL.md).
+
 ## How this relates to other memory systems
 
 No head-to-head runtime numbers against Mem0, Zep/Graphiti, Letta or Hindsight
