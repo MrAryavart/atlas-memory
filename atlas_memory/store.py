@@ -548,6 +548,7 @@ class AtlasStore:
         pinned: bool = False,
         dedup: bool = True,
         auto_version: bool = True,
+        embedding: Optional[List[float]] = None,
     ) -> Dict[str, Any]:
         """Insert an atom. Returns the stored record dict.
 
@@ -585,7 +586,8 @@ class AtlasStore:
         # chain must create a new atom (the whole point is a new version),
         # otherwise identical-text updates (e.g. task completion) would merge
         # into the old atom and self-supersede, losing the update.
-        embedding = self._embed([text])[0]
+        if embedding is None:
+            embedding = self._embed([text])[0]
         auto_superseded: Optional[str] = None
         if dedup and not supersedes:
             existing = self._dedup_candidate(text, embedding)
@@ -667,6 +669,13 @@ class AtlasStore:
         if auto_superseded:
             row["auto_superseded"] = auto_superseded
         return row
+
+    def embed_batch(self, texts: List[str], batch_size: int = 256) -> List[List[float]]:
+        """Embed many texts in batches (same model as put) — for bulk ingest."""
+        out: List[List[float]] = []
+        for i in range(0, len(texts), batch_size):
+            out.extend(self._embed(texts[i:i + batch_size]))
+        return out
 
     def _dedup_candidate(self, text: str, emb: Optional[List[float]] = None,
                          threshold: Optional[float] = None) -> Optional[sqlite3.Row]:

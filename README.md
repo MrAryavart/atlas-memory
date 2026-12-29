@@ -16,6 +16,12 @@ https://github.com/user-attachments/assets/3f5457f3-4950-4161-a924-b6fabc1c2b18
 [atlas-explainer.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-explainer.mp4) ·
 [docs/media/atlas-explainer.mp4](docs/media/atlas-explainer.mp4).*
 
+*Memory walk-through — 2:03, one memory from message to answer to update (`$2.99` → `$3.15` → "as of May" `$2.99`), 1080p, 5 MB:
+[atlas-demo.mp4 on the v0.8.0 release](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-demo.mp4) ·
+[docs/media/atlas-demo.mp4](docs/media/atlas-demo.mp4).*
+
+[![memory walk-through](docs/media/atlas-demo-poster.jpg)](https://github.com/MrAryavart/atlas-memory/releases/download/v0.8.0/atlas-demo.mp4)
+
 ---
 
 ## The problem, in one paragraph
@@ -92,6 +98,11 @@ block to paste into it.
 | **thoughts** | Proactive recall: on every turn ATLAS searches quietly and only surfaces a memory if it clears a similarity floor, a 12-hour cooldown and your own past verdicts. |
 
 > A claim cannot exist twice in two places, and every claim can be traced to the sentence it came from.
+
+**What changed in the recall stack (Dec 2026):** verbatim turn atoms plus one gist pass per session
+(6–10 bullet facts per session, same store), a two-quota search (top 20 turns **and** top 10 gists),
+an IRCoT answer loop (the model writes `Search: <query>` when a fact is missing), and the `cot3`
+two-line answer prompt. Worked example, plain language: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md).
 
 ## How it works — for engineers
 

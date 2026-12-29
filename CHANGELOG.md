@@ -57,6 +57,10 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 - ATLAS's own reflect loop re-measured at k=20 / 3 rounds / evidence-then-answer prompt on the same
   497 questions: **73.2% vs 73.6%** without the loop (no gain; planner re-queried ~19% of questions
   once) — `reports/locomo-k20-cot-reflect.json`, `docs/LOCOMO-IMPROVEMENTS.md`
+- New 2:03 memory walk-through video (`docs/media/atlas-demo.mp4`, 5 MB, 1080p; source
+  `~/Documents/Video/atlas-demo`): what happens to one fact — the turn atom, the gist layer, the
+  two-quota recall, the IRCoT loop, the `cot3` answer, `supersedes` ($2.99 → $3.15) and `as_of`
+  ($2.99 on a past date). New `docs/HOW-IT-WORKS.md` is the same story in plain text.
 - LongMemEval oracle split measured with `scripts/atlas-longmemeval.py` (official per-type judge
   prompts, deepseek-flash judge, 500 q, 0 errors): **82.6%** overall — knowledge-update 91.0,
   single-session-user 92.9, single-session-assistant 100.0, single-session-preference 56.7,
