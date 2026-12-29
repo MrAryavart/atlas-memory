@@ -8,6 +8,10 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [0.9.0] - 2026-12-29
+
 ### Changed
 
 - README rewritten for a general audience: plain-language explanation first, engineering detail
@@ -135,6 +139,14 @@ number and a fix bumps the patch — see [docs/RELEASING.md](docs/RELEASING.md).
   tested and ruled out (59.4% vs 64.8% on the same subset); reranker end-to-end probe at k=20 was
   flat-to-worse (65.3% vs 66.3% on one conversation, evidence@20 76.1% vs 82.7%) so it stays
   opt-in; harness now records evidence hits and accepts `--rerank`
+- `ATLAS_EMBED_THREADS`: optional onnxruntime thread cap (`atlas_memory/embedding.py`) so several
+  processes can share one CPU instead of oversubscribing it; `scripts/atlas-longmemeval.py --offset`
+  for sharded LongMemEval runs
+- LongMemEval **S split** (500 questions, 45–50 sessions each) attempted on a 4-core laptop at
+  ~16 min/question: stopped at **200/500** (partial slice, **77.5%** — knowledge-update 96.4,
+  single-session-user 84.4, single-session-assistant 100, single-session-preference 42.1,
+  multi-session 61.2, temporal-reasoning 82.0, abstention 100). Not a headline number and not
+  merged as one; the full S run stays open.
 
 ## [0.8.0] - 2026-12-27
 
@@ -226,7 +238,8 @@ curl -fsSL https://raw.githubusercontent.com/MrAryavart/atlas-memory/main/instal
 - Dedup guard: similarity is not equivalence (`claims_compatible()`)
 - 7 test suites, 139 checks
 
-[Unreleased]: https://github.com/MrAryavart/atlas-memory/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/MrAryavart/atlas-memory/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/MrAryavart/atlas-memory/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/MrAryavart/atlas-memory/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/MrAryavart/atlas-memory/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/MrAryavart/atlas-memory/compare/v0.5.0...v0.6.0

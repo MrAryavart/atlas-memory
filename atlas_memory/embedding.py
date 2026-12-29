@@ -29,6 +29,13 @@ def get_embedder():
         kwargs = dict(model_name=config.EMBEDDING_MODEL)
         if cache_dir:
             kwargs["cache_dir"] = cache_dir
+        # optional: cap onnxruntime threads (ATLAS_EMBED_THREADS=1 lets N processes share a CPU)
+        _threads = os.environ.get("ATLAS_EMBED_THREADS", "").strip()
+        if _threads:
+            try:
+                kwargs["threads"] = int(_threads)
+            except ValueError:
+                pass
         _embedder = TextEmbedding(**kwargs)
     return _embedder
 
