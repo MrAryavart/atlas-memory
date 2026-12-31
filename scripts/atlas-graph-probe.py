@@ -17,8 +17,9 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, "/path/to/atlas-memory")
-spec = importlib.util.spec_from_file_location("L", "/path/to/atlas-memory/scripts/atlas-locomo.py")
+_HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(_HERE))
+spec = importlib.util.spec_from_file_location("L", os.path.join(_HERE, "atlas-locomo.py"))
 L = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(L)
 from atlas_memory.store import AtlasStore  # noqa: E402

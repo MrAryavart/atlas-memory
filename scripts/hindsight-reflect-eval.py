@@ -14,7 +14,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-spec = importlib.util.spec_from_file_location("locomo", "/path/to/atlas-memory/scripts/atlas-locomo.py")
+_HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location("locomo", str(_HERE / "atlas-locomo.py"))
 L = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(L)
 
